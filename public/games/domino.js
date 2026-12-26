@@ -160,4 +160,4 @@ class Domino {
     };
   }
 }
-module.exports = Domino;
+export default Domino;

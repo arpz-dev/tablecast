@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TableCast</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='22' width='100' height='100' fill='%238b5cf6'/><circle cx='30' cy='30' r='10' fill='white'/><circle cx='70' cy='70' r='10' fill='white'/><circle cx='50' cy='50' r='10' fill='white'/></svg>">
-<link rel="stylesheet" href="/host.css">
+<link rel="stylesheet" href="host.css">
 <script type="importmap">
-{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
 </script>
 </head>
 <body>
@@ -75,6 +75,7 @@
 <canvas id="confetti"></canvas>
 <div class="toast" id="toast"></div>
 <div class="loader" id="loader"><div class="logo"><span class="logo-mark"><i></i><i></i><i></i></span>Table<b>Cast</b></div><div class="bar"><i></i></div></div>
-<script type="module" src="/host.js"></script>
+<script src="config.js"></script>
+<script type="module" src="host.js"></script>
 </body>
 </html>

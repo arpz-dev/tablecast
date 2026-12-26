@@ -3,6 +3,7 @@ import ParcheesiView from './scenes/parcheesi.js';
 import DominoView from './scenes/domino.js';
 import ChessView from './scenes/chess.js';
 import GooseView from './scenes/goose.js';
+import { hostConnection } from './net.js';
 import { t, fmt, formatSan, gameName, setLang, getLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
 
 const VIEWS = { parcheesi: ParcheesiView, domino: DominoView, chess: ChessView, goose: GooseView };
@@ -16,13 +17,11 @@ setLang(localStorage.getItem('tc-lang') || DEFAULT_LANG);
 const thumbs = {};
 
 // ---------- connection ----------
+let conn = null;
 function connect() {
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'host', code: sessionStorage.getItem('tablecast-room'), lang: getLang() }));
-  ws.onmessage = e => onMsg(JSON.parse(e.data));
-  ws.onclose = () => { toast(t('reconnecting')); setTimeout(connect, 1500); };
+  conn = hostConnection({ onMessage: onMsg, onStatus: key => toast(t(key)), lang: getLang });
 }
-const send = m => ws?.readyState === 1 && ws.send(JSON.stringify(m));
+const send = m => conn?.send(m);
 
 function onMsg(m) {
   if (m.t === 'lobby') {

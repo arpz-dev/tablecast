@@ -250,4 +250,4 @@ class Chess {
     };
   }
 }
-module.exports = Chess;
+export default Chess;

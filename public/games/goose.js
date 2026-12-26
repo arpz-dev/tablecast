@@ -95,4 +95,4 @@ class Goose {
       msg: this.msg, turnName: this.cur.name, over: this.over, winner: this.winner };
   }
 }
-module.exports = Goose;
+export default Goose;

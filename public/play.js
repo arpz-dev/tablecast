@@ -1,3 +1,4 @@
+import { playerConnection } from './net.js';
 import { t, fmt, gameName, setLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
 
 const $ = id => document.getElementById(id);
@@ -6,7 +7,7 @@ const PIPS = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2
 const GLYPH = { wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙', bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟' };
 
 const params = new URLSearchParams(location.search);
-let ws, pid = null, code = (params.get('r') || localStorage.getItem('tc-code') || '').toUpperCase();
+let conn = null, connOpen = false, pid = null, code = (params.get('r') || localStorage.getItem('tc-code') || '').toUpperCase();
 let name = localStorage.getItem('tc-name') || '', avatar = localStorage.getItem('tc-avatar') || AVATARS[Math.floor(Math.random() * 12)];
 let lobby = null, game = null, st = null, pub = null, wasMyTurn = false, lastRoll = -1, chessSel = null, errKey = '';
 
@@ -40,25 +41,32 @@ $('joinBtn').onclick = () => {
   if (code.length !== 4) return showErr('codeLen');
   if (!name) return showErr('typeName');
   localStorage.setItem('tc-code', code); localStorage.setItem('tc-name', name); localStorage.setItem('tc-avatar', avatar);
+  $('joinBtn').disabled = true; showErr('');
   join();
 };
 function showErr(key) { errKey = key; $('err').textContent = key ? t(key) : ''; }
 
-function connect(onOpen) {
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
-  ws.onopen = onOpen;
-  ws.onmessage = e => onMsg(JSON.parse(e.data));
-  ws.onclose = () => { if (pid) setTimeout(() => connect(join), 1200); };
-}
+// (re)connects to the room and sends the join message; once joined, a dropped connection retries on its own
 function join() {
-  const go = () => ws.send(JSON.stringify({ t: 'join', code, name, avatar, pid: localStorage.getItem('tc-pid-' + code) }));
-  if (!ws || ws.readyState > 1) connect(go); else if (ws.readyState === 1) go(); else ws.onopen = go;
+  conn?.close(); connOpen = false;
+  const c = conn = playerConnection({
+    code,
+    onOpen: () => { if (conn !== c) return; connOpen = true; c.send({ t: 'join', code, name, avatar, pid: localStorage.getItem('tc-pid-' + code) }); },
+    onMessage: m => conn === c && onMsg(m),
+    onClose: () => { if (conn !== c) return; connOpen = false; if (pid) { toast(t('reconnecting')); setTimeout(() => conn === c && join(), 1500); } },
+    onError: key => {
+      if (conn !== c) return;
+      connOpen = false;
+      if (pid) return setTimeout(() => conn === c && join(), 2500); // the big screen may be reloading
+      showErr(key); show('sJoin'); $('joinBtn').disabled = false;
+    },
+  });
 }
-const send = m => ws?.readyState === 1 && ws.send(JSON.stringify(m));
+const send = m => connOpen && conn.send(m);
 
 function onMsg(m) {
-  if (m.t === 'error') { showErr(m.msg); if (!pid) show('sJoin'); return; }
-  if (m.t === 'joined') { pid = m.pid; localStorage.setItem('tc-pid-' + m.code, pid); showErr(''); requestWake(); return; }
+  if (m.t === 'error') { $('joinBtn').disabled = false; showErr(m.msg); if (!pid) show('sJoin'); return; }
+  if (m.t === 'joined') { $('joinBtn').disabled = false; pid = m.pid; localStorage.setItem('tc-pid-' + m.code, pid); showErr(''); requestWake(); return; }
   if (m.t === 'toast') return toast(t(m.msg));
   if (m.t === 'lobby') {
     lobby = m;
@@ -93,7 +101,7 @@ function renderLobby() {
 }
 $('bots').onchange = e => send({ t: 'fillBots', value: e.target.checked });
 $('startBtn').onclick = () => send({ t: 'start' });
-$('leaveBtn').onclick = () => { send({ t: 'leave' }); localStorage.removeItem('tc-pid-' + code); pid = null; ws.close(); show('sJoin'); };
+$('leaveBtn').onclick = () => { send({ t: 'leave' }); localStorage.removeItem('tc-pid-' + code); pid = null; conn?.close(); conn = null; connOpen = false; show('sJoin'); };
 $('endBtn').onclick = () => { if (confirm(t('confirmEndAll'))) send({ t: 'end' }); };
 
 // ---------- game ----------

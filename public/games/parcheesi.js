@@ -201,4 +201,4 @@ class Parcheesi {
     };
   }
 }
-module.exports = Parcheesi;
+export default Parcheesi;
