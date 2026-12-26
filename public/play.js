@@ -41,9 +41,10 @@ $('joinBtn').onclick = () => {
   if (code.length !== 4) return showErr('codeLen');
   if (!name) return showErr('typeName');
   localStorage.setItem('tc-code', code); localStorage.setItem('tc-name', name); localStorage.setItem('tc-avatar', avatar);
-  $('joinBtn').disabled = true; showErr('');
+  setJoining(true); showErr('');
   join();
 };
+function setJoining(on) { const b = $('joinBtn'); b.disabled = on; b.textContent = t(on ? 'connecting' : 'join'); }
 function showErr(key) { errKey = key; $('err').textContent = key ? t(key) : ''; }
 
 // (re)connects to the room and sends the join message; once joined, a dropped connection retries on its own
@@ -58,15 +59,15 @@ function join() {
       if (conn !== c) return;
       connOpen = false;
       if (pid) return setTimeout(() => conn === c && join(), 2500); // the big screen may be reloading
-      showErr(key); show('sJoin'); $('joinBtn').disabled = false;
+      showErr(key); show('sJoin'); setJoining(false);
     },
   });
 }
 const send = m => connOpen && conn.send(m);
 
 function onMsg(m) {
-  if (m.t === 'error') { $('joinBtn').disabled = false; showErr(m.msg); if (!pid) show('sJoin'); return; }
-  if (m.t === 'joined') { $('joinBtn').disabled = false; pid = m.pid; localStorage.setItem('tc-pid-' + m.code, pid); showErr(''); requestWake(); return; }
+  if (m.t === 'error') { setJoining(false); showErr(m.msg); if (!pid) show('sJoin'); return; }
+  if (m.t === 'joined') { setJoining(false); pid = m.pid; localStorage.setItem('tc-pid-' + m.code, pid); showErr(''); requestWake(); return; }
   if (m.t === 'toast') return toast(t(m.msg));
   if (m.t === 'lobby') {
     lobby = m;
