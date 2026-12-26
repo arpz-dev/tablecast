@@ -1,20 +1,20 @@
 import { Engine } from './scenes/common.js';
-import ParcheesiView from './scenes/parcheesi.js';
-import DominoView from './scenes/domino.js';
-import ChessView from './scenes/chess.js';
-import GooseView from './scenes/goose.js';
+import { VIEWS } from './scenes/index.js';
 import { hostConnection } from './net.js';
 import { t, fmt, formatSan, gameName, setLang, getLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
 
-const VIEWS = { parcheesi: ParcheesiView, domino: DominoView, chess: ChessView, goose: GooseView };
-const ORDER = ['parcheesi', 'domino', 'chess', 'goose'];
+const CATS = ['board', 'sports', 'solo'];
 const $ = id => document.getElementById(id);
 const canvas = $('gl');
 const engine = new Engine(canvas);
 
-let ws, lobby = null, gameKey = null, view = null, focus = 0, lastMsg = '', overShown = false, lastState = null;
+let lobby = null, gameKey = null, view = null, focus = 0, cat = 'board', lastMsg = '', overShown = false, lastState = null;
 setLang(localStorage.getItem('tc-lang') || DEFAULT_LANG);
 const thumbs = {};
+
+// games of the current category, in catalogue order
+const catOf = k => lobby?.games?.[k]?.cat || 'board';
+const list = () => Object.keys(VIEWS).filter(k => catOf(k) === cat);
 
 // ---------- connection ----------
 let conn = null;
@@ -61,45 +61,83 @@ function renderLobby(first) {
     grid.appendChild(d);
   }
   $('pCount').textContent = `${lobby.players.length}/10`;
+  if (first) { buildTabs(); }
   if (first || !lobby.playing) {
-    const idx = ORDER.indexOf(lobby.selected);
-    if (idx >= 0 && idx !== focus) setFocus(idx, false);
-    else if (first) setFocus(idx < 0 ? 0 : idx, false, true);
+    // follow a game picked on a phone, switching category if needed
+    const sel = lobby.selected;
+    if (VIEWS[sel] && catOf(sel) !== cat) { cat = sel ? catOf(sel) : cat; buildTabs(); buildCards(); }
+    const idx = list().indexOf(sel);
+    if (idx >= 0 && (idx !== focus || first)) setFocus(idx, false, first);
+    else if (first) setFocus(0, false, true);
   }
   updatePlayBtn();
 }
 
 function updatePlayBtn() {
   const n = lobby?.players.length || 0;
-  const k = ORDER[focus], g = lobby?.games[k];
+  const k = list()[focus], g = lobby?.games[k];
   $('playBtn').disabled = n === 0;
   $('startHint').textContent = n === 0
     ? t('hintJoin')
     : g && n > g.max ? t('seatsLimited', { game: gameName(k), max: g.max }) : n === 1 ? t('readyOne') : t('readyMany', { n });
 }
 
+function buildTabs() {
+  $('cats').innerHTML = CATS.map(c => `<button data-c="${c}" class="${c === cat ? 'on' : ''}">${t('cat.' + c)} <i>${Object.keys(VIEWS).filter(k => catOf(k) === c).length}</i></button>`).join('');
+  [...$('cats').children].forEach(b => b.onclick = () => switchCat(b.dataset.c));
+}
+function switchCat(c, idx = 0) {
+  if (c === cat) return;
+  cat = c; buildTabs(); buildCards(); setFocus(idx, true, true);
+}
+
 function buildCards() {
   const wrap = $('cards'); wrap.innerHTML = '';
-  ORDER.forEach((k, i) => {
-    const meta = lobby?.games?.[k] || { name: k, players: '' };
+  list().forEach((k, i) => {
+    const meta = lobby?.games?.[k] || { players: '' };
     const b = document.createElement('button');
-    b.className = 'card'; b.dataset.i = i;
+    b.className = 'card'; b.dataset.k = k;
     if (thumbs[k]) b.style.backgroundImage = `url(${thumbs[k]})`;
-    b.innerHTML = `<div class="ct"><b>${gameName(k)}</b><span>${t('nPlayers', { n: meta.players })}</span></div>${k === 'goose' ? `<span class="tag">${t('upTo10')}</span>` : ''}`;
+    const tag = meta.tag ? `<span class="tag">${t('tag.' + meta.tag)}</span>` : '';
+    b.innerHTML = `<div class="ct"><b>${gameName(k)}</b><span>${t('nPlayers', { n: meta.players })}</span></div>${tag}`;
     b.onmouseenter = () => setFocus(i);
     b.onfocus = () => setFocus(i);
     b.onclick = () => { setFocus(i); start(); };
     wrap.appendChild(b);
   });
   highlightCard();
+  queueThumbs();
 }
-function highlightCard() { [...$('cards').children].forEach((c, i) => c.classList.toggle('focus', i === focus)); }
+function highlightCard() {
+  [...$('cards').children].forEach((c, i) => {
+    c.classList.toggle('focus', i === focus);
+    if (i === focus) c.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  });
+}
+
+// real 3D thumbnails, rendered one at a time when the machine is idle
+let thumbBusy = false;
+function queueThumbs() {
+  if (thumbBusy) return;
+  const k = list().find(x => !thumbs[x]) || Object.keys(VIEWS).find(x => !thumbs[x]);
+  if (!k) return;
+  thumbBusy = true;
+  (window.requestIdleCallback || (f => setTimeout(f, 30)))(() => {
+    try { const v = new VIEWS[k](engine); v.demo(); thumbs[k] = engine.snapshot(v, 480, 300); v.dispose(); } catch (e) { console.warn('thumb', k, e); thumbs[k] = 'none'; }
+    const card = $('cards').querySelector(`[data-k="${k}"]`);
+    if (card && thumbs[k] !== 'none') card.style.backgroundImage = `url(${thumbs[k]})`;
+    thumbBusy = false;
+    queueThumbs();
+  });
+}
 
 let demoTimer;
 function setFocus(i, notify = true, force = false) {
+  const keys = list();
+  i = Math.max(0, Math.min(keys.length - 1, i));
   if (i === focus && !force) return;
   focus = i;
-  const k = ORDER[i];
+  const k = keys[i];
   const meta = lobby?.games?.[k];
   if (meta) { $('heroTitle').textContent = gameName(k); $('heroDesc').textContent = t('desc.' + k); $('heroPlayers').textContent = t('nPlayers', { n: meta.players }); }
   highlightCard(); updatePlayBtn();
@@ -115,14 +153,15 @@ function setFocus(i, notify = true, force = false) {
 
 function start() {
   if (!lobby?.players.length) { toast(t('joinFirst')); return; }
-  send({ t: 'start', game: ORDER[focus] });
+  send({ t: 'start', game: list()[focus] });
 }
 
 // ---------- game ----------
 function enterGame(k) {
-  gameKey = k; overShown = false;
+  gameKey = k; overShown = false; lastMsg = '';
   clearTimeout(demoTimer);
   document.body.classList.add('in-game');
+  document.body.dataset.game = k;
   $('home').classList.add('hidden'); $('game').classList.remove('hidden'); $('over').classList.add('hidden');
   $('hudGame').textContent = gameName(k);
   canvas.classList.add('fade');
@@ -134,6 +173,7 @@ function enterGame(k) {
 function leaveGame() {
   gameKey = null;
   document.body.classList.remove('in-game');
+  delete document.body.dataset.game;
   $('game').classList.add('hidden'); $('home').classList.remove('hidden');
   setFocus(focus, false, true);
 }
@@ -141,34 +181,36 @@ function leaveGame() {
 function chip(p, { turn, sub, small } = {}) {
   return `<div class="pchip${turn ? ' turn' : ''}${small ? ' small' : ''}" style="--c:${p.color}"><div class="av">${p.avatar || '🙂'}</div><div><div class="nm">${esc(p.name)}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div></div>`;
 }
+const ui = { chip, t, esc, fmt, gameName };
 
 function renderHud(s) {
   const k = gameKey;
   const text = fmt(s.msg);
-  if (text !== lastMsg) { lastMsg = text; const el = $('msg'); el.textContent = text; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
-  let html = '';
+  if (text !== lastMsg) { lastMsg = text; const el = $('msg'); el.textContent = text; el.classList.toggle('hidden', !text); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  let html = '', score = null;
   const sb = $('scorebox');
-  sb.classList.add('hidden');
-  if (k === 'parcheesi') {
+  if (VIEWS[k].hud) {
+    ({ chips: html = '', score = null } = VIEWS[k].hud(s, ui) || {});
+  } else if (k === 'parcheesi') {
     html = s.players.map((p, i) => chip(p, { turn: i === s.turn && !s.over, sub: `🏠 ${p.pieces.filter(x => x === -1).length} · 🏁 ${p.pieces.filter(x => x === 71).length}/4${p.bot ? ' · bot' : ''}` })).join('');
   } else if (k === 'domino') {
     html = s.players.map((p, i) => chip(p, { turn: i === s.turn && s.phase === 'play', sub: `${t('tiles', { n: p.count })}${s.teams ? ` · ${t('team', { x: p.team ? 'B' : 'A' })}` : ''}${p.bot ? ' · bot' : ''}` })).join('');
-    sb.classList.remove('hidden');
     const rows = s.teams ? [[t('team', { x: 'A' }), s.scores[0]], [t('team', { x: 'B' }), s.scores[1]]] : s.players.map((p, i) => [p.name, s.scores[i]]);
-    sb.innerHTML = `<h4>${t('pointsTo', { n: s.target })}</h4>${rows.map(([n, v]) => `<div class="row"><span>${esc(n)}</span><span>${v}</span></div>`).join('')}<h4 style="margin-top:10px">${t('roundInfo', { n: s.round, b: s.boneyard })}</h4>`;
+    score = `<h4>${t('pointsTo', { n: s.target })}</h4>${rows.map(([n, v]) => `<div class="row"><span>${esc(n)}</span><span>${v}</span></div>`).join('')}<h4 style="margin-top:10px">${t('roundInfo', { n: s.round, b: s.boneyard })}</h4>`;
   } else if (k === 'chess') {
     const team = c => s.players.filter(p => p.side === c);
-    html = ['w', 'b'].map(c => `<div class="sub" style="margin:6px 4px 0;font-weight:800;color:#cfc8f3">${c === 'w' ? '♔ ' + t('white') : '♚ ' + t('black')}</div>` +
+    html = ['w', 'b'].map(c => `<div class="sub side-h">${c === 'w' ? '♔ ' + t('white') : '♚ ' + t('black')}</div>` +
       team(c).map(p => chip(p, { turn: p.id === s.turnId && !s.over, small: team(c).length > 2, sub: p.bot ? 'bot' : '' })).join('')).join('');
-    sb.classList.remove('hidden');
     const h = s.history; let txt = '';
     for (let i = 0; i < h.length; i++) txt += (i % 2 === 0 ? '<br>' : ' ') + formatSan(h[i]);
-    sb.innerHTML = `<h4>${t('recentMoves')}</h4><div class="hist">${txt.replace(/^<br>/, '') || '—'}</div>`;
+    score = `<h4>${t('recentMoves')}</h4><div class="hist">${txt.replace(/^<br>/, '') || '—'}</div>`;
   } else if (k === 'goose') {
     const small = s.players.length > 5;
     html = s.players.map((p, i) => chip(p, { turn: i === s.turn && !s.over, small, sub: `${t('square', { n: p.pos })}${p.skip ? ` · ${t('skips', { n: p.skip })}` : ''}` })).join('');
   }
   $('phud').innerHTML = html;
+  sb.classList.toggle('hidden', !score);
+  if (score) sb.innerHTML = score;
   if (s.over && !overShown) {
     overShown = true;
     view.queue.then(() => setTimeout(() => showOver(s), 600));
@@ -179,7 +221,9 @@ function renderHud(s) {
 function showOver(s) {
   if (!s.over || !gameKey) return;
   let title = t('gameOver'), sub = fmt(s.msg).replace('🏆 ', '');
-  if (gameKey === 'chess') title = s.winner ? t('sideWins', { side: t(s.winner === 'w' ? 'white' : 'black') }) : t('draw');
+  const custom = VIEWS[gameKey].overTitle?.(s, ui);
+  if (custom) title = custom;
+  else if (gameKey === 'chess') title = s.winner ? t('sideWins', { side: t(s.winner === 'w' ? 'white' : 'black') }) : t('draw');
   else if (gameKey === 'domino' && s.teams) title = t('teamWins', { x: s.winnerTeam ? 'B' : 'A' });
   else if (s.winner != null && s.players[s.winner]) title = t('playerWins', { name: s.players[s.winner].name });
   $('overTitle').textContent = title; $('overSub').textContent = sub;
@@ -190,7 +234,7 @@ function showOver(s) {
 // ---------- extras ----------
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 let toastT;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
 
 function confetti() {
   const c = $('confetti'), g = c.getContext('2d');
@@ -214,9 +258,12 @@ $('againBtn').onclick = () => { $('over').classList.add('hidden'); send({ t: 'ag
 $('menuBtn').onclick = () => send({ t: 'end' });
 $('fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 addEventListener('keydown', e => {
-  if (gameKey) return;
-  if (e.key === 'ArrowRight') setFocus((focus + 1) % ORDER.length);
-  if (e.key === 'ArrowLeft') setFocus((focus + ORDER.length - 1) % ORDER.length);
+  if (gameKey || !lobby) return;
+  const n = list().length, ci = CATS.indexOf(cat);
+  if (e.key === 'ArrowRight') setFocus((focus + 1) % n);
+  if (e.key === 'ArrowLeft') setFocus((focus + n - 1) % n);
+  if (e.key === 'ArrowDown') switchCat(CATS[(ci + 1) % CATS.length]);
+  if (e.key === 'ArrowUp') switchCat(CATS[(ci + CATS.length - 1) % CATS.length]);
   if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') start();
 });
 // drag to orbit the camera a little
@@ -224,23 +271,21 @@ let drag = null;
 canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: view?.dragYaw || 0, pitch: view?.dragPitch || 0 }; });
 addEventListener('pointerup', () => { drag = null; });
 addEventListener('pointermove', e => {
-  if (!drag || !view) return;
+  if (!drag || !view || view.noOrbit) return;
   view.dragYaw = drag.yaw - (e.clientX - drag.x) * 0.005;
   view.dragPitch = Math.max(-0.45, Math.min(0.5, drag.pitch + (e.clientY - drag.y) * 0.002));
 });
-addEventListener('wheel', e => { if (view) view.camBase.dist = Math.max(6, Math.min(30, view.camBase.dist * (1 + Math.sign(e.deltaY) * 0.06))); }, { passive: true });
+addEventListener('wheel', e => { if (view && !view.noOrbit) view.camBase.dist = Math.max(6, Math.min(30, view.camBase.dist * (1 + Math.sign(e.deltaY) * 0.06))); }, { passive: true });
 
-// ---------- boot ----------
 // ---------- language ----------
-function makeThumbs() {
-  for (const k of ORDER) { const v = new VIEWS[k](engine); v.demo(); thumbs[k] = engine.snapshot(v, 560, 350); v.dispose(); }
-}
 function applyLang() {
   applyDom();
   document.title = 'TableCast · ' + t('tagline');
   document.documentElement.style.setProperty('--their-turn', `' · ${t('theirTurn')}'`);
   if (!lobby) return;
-  makeThumbs(); buildCards(); setFocus(focus, false, true); updatePlayBtn();
+  // thumbnails with text on the board are redrawn in the new language
+  for (const k of Object.keys(thumbs)) if (VIEWS[k].prototype.relabel) delete thumbs[k];
+  buildTabs(); buildCards(); setFocus(focus, false, true); updatePlayBtn();
   if (gameKey && lastState) { $('hudGame').textContent = gameName(gameKey); view.relabel?.(); lastMsg = ''; renderHud(lastState); }
 }
 const sel = langSelect('lang-select');
@@ -248,13 +293,12 @@ $('langSlot').appendChild(sel);
 sel.onchange = () => { setLang(sel.value); localStorage.setItem('tc-lang', sel.value); send({ t: 'lang', lang: sel.value }); };
 onLangChange(applyLang);
 
+// ---------- boot ----------
 (async function boot() {
   applyDom();
   document.title = 'TableCast · ' + t('tagline');
   document.documentElement.style.setProperty('--their-turn', `' · ${t('theirTurn')}'`);
   await document.fonts?.ready;
-  // real 3D thumbnails of each game for the cards
-  makeThumbs();
   connect();
   const wait = setInterval(() => {
     if (!lobby) return;

@@ -8,7 +8,7 @@ const exitOf = arm => 17 * arm + 13;
 const rand6 = () => 1 + Math.floor(Math.random() * 6);
 
 class Parcheesi {
-  static meta = { name: 'Parcheesi', min: 2, max: 4, botFill: 4, players: '2-4', desc: 'The timeless classic: roll a 5 to leave home, capture rivals for 20 bonus steps and bring all four tokens to the goal.' };
+  static meta = { cat: 'board', name: 'Parcheesi', min: 2, max: 4, botFill: 4, players: '2-4', desc: 'The timeless classic: roll a 5 to leave home, capture rivals for 20 bonus steps and bring all four tokens to the goal.' };
 
   constructor(seats) {
     const arms = seats.length === 2 ? [0, 2] : seats.length === 3 ? [0, 1, 2] : [0, 1, 2, 3];

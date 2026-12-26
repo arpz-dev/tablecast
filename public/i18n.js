@@ -2,6 +2,8 @@
 // The server sends game messages as { k, p } and every screen renders them in its own language.
 // To add a language, copy the `en` block, translate it and add it to LANGS.
 
+import EXTRA from './text/index.js';
+
 export const LANGS = [
   { code: 'es', label: 'Español', flag: '🇪🇸' },
   { code: 'en', label: 'English', flag: '🇬🇧' },
@@ -297,6 +299,9 @@ const D = {
   },
 };
 
+// strings of the newer games live in public/text/<game>.js
+for (const [code, dict] of Object.entries(EXTRA)) Object.assign(D[code] ||= {}, dict);
+
 let lang = DEFAULT_LANG;
 const listeners = new Set();
 export const getLang = () => lang;
@@ -330,6 +335,12 @@ export function fmt(m) {
   if (p.name && typeof p.name === 'object') p.name = t('team', { x: p.name.team });
   if (p.side) p.side = t(p.side === 'w' ? 'white' : 'black');
   if (p.san) p.san = formatSan(p.san);
+  // any parameter given as { t: key } is itself translated (e.g. a scorecard box name)
+  // and a parameter that is itself a { k, p } message is rendered too (e.g. a score line)
+  for (const [k, v] of Object.entries(p)) {
+    if (v && typeof v === 'object' && typeof v.t === 'string') p[k] = t(v.t);
+    else if (v && typeof v === 'object' && typeof v.k === 'string') p[k] = fmt(v);
+  }
   let s = t(m.k, p);
   if (m.again) s += ' · ' + t('again');
   return s;

@@ -5,8 +5,23 @@ import Parcheesi from '../games/parcheesi.js';
 import Domino from '../games/domino.js';
 import Chess from '../games/chess.js';
 import Goose from '../games/goose.js';
+import Connect4 from '../games/connect4.js';
+import Checkers from '../games/checkers.js';
+import Reversi from '../games/reversi.js';
+import Battleship from '../games/battleship.js';
+import Yacht from '../games/yacht.js';
+import Bowling from '../games/bowling.js';
+import PingPong from '../games/pingpong.js';
+import Darts from '../games/darts.js';
+import Peg from '../games/peg.js';
+import CodeBreak from '../games/codebreak.js';
+import Fifteen from '../games/fifteen.js';
 
-export const GAMES = { parcheesi: Parcheesi, domino: Domino, chess: Chess, goose: Goose };
+export const GAMES = {
+  parcheesi: Parcheesi, domino: Domino, chess: Chess, goose: Goose, connect4: Connect4, checkers: Checkers, reversi: Reversi, battleship: Battleship, yacht: Yacht,
+  bowling: Bowling, pingpong: PingPong, darts: Darts,
+  peg: Peg, codebreak: CodeBreak, fifteen: Fifteen,
+};
 export const LANGS = ['es', 'en', 'fr', 'pt', 'it'];
 export const MAX_PLAYERS = 10;
 const COLORS = ['#ffcc00', '#2f7bff', '#ff3b4e', '#22c55e', '#a855f7', '#ff8a00', '#14d3e0', '#ff5fb7', '#f5f5f5', '#8b5a2b'];
@@ -117,7 +132,8 @@ export class Room {
         if (this.game && client.pid) {
           const res = this.game.action(client.pid, m);
           if (res && res.error) send(client, { t: 'toast', msg: res.error });
-          this.pushState();
+          // in real-time games the ticker sends the new state; only push now if the game asks for it
+          if (!this.game.tick || res?.push) this.pushState();
           this.scheduleBots();
         }
         break;
@@ -157,17 +173,38 @@ export class Room {
 
   startGame() {
     if (!this.players.length) return;
+    clearInterval(this.ticker);
     const G = GAMES[this.selected];
     this.game = new G(this.seats());
     this.gameKey = this.selected;
     this.pushState();
     this.scheduleBots();
+    if (this.game.tick) this.startTicker();
+  }
+
+  // real-time games (ping pong...) advance 30 times a second. The big screen gets every frame,
+  // phones only when the game flags something they need to see (a point, the end...).
+  startTicker() {
+    const g = this.game;
+    let last = Date.now();
+    this.ticker = setInterval(() => {
+      if (this.game !== g) return clearInterval(this.ticker);
+      const now = Date.now();
+      try { g.tick(Math.min(0.1, (now - last) / 1000)); } catch (e) { console.error('tick', e); }
+      last = now;
+      if (g.over) { clearInterval(this.ticker); return this.pushState(); }
+      send(this.host, { t: 'state', game: this.gameKey, state: g.publicState() });
+      if (g.phoneDirty) { g.phoneDirty = false; this.pushPhones(); }
+    }, 1000 / 30);
   }
 
   pushState() {
     if (!this.game) return;
+    send(this.host, { t: 'state', game: this.gameKey, state: this.game.publicState() });
+    this.pushPhones();
+  }
+  pushPhones() {
     const pub = this.game.publicState();
-    send(this.host, { t: 'state', game: this.gameKey, state: pub });
     for (const p of this.players) if (p.client) send(p.client, { t: 'you', game: this.gameKey, state: this.game.privateState(p.id), pub });
   }
 
@@ -186,10 +223,10 @@ export class Room {
   }
 
   endGame() {
-    clearTimeout(this.botTimer);
+    clearTimeout(this.botTimer); clearInterval(this.ticker);
     this.game = null;
     this.broadcastLobby();
   }
 
-  close() { clearTimeout(this.botTimer); }
+  close() { clearTimeout(this.botTimer); clearInterval(this.ticker); }
 }

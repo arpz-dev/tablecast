@@ -10,7 +10,7 @@ const NAMES = 'abcdefgh';
 const sqName = s => NAMES[fileOf(s)] + (rankOf(s) + 1);
 
 class Chess {
-  static meta = { name: 'Chess', min: 2, max: 10, botFill: 2, players: '1-10', desc: 'Head to head, against the computer or in teams: White versus Black, taking turns move by move.' };
+  static meta = { cat: 'board', name: 'Chess', min: 2, max: 10, botFill: 2, players: '1-10', desc: 'Head to head, against the computer or in teams: White versus Black, taking turns move by move.' };
 
   constructor(seats) {
     this.players = seats.map((s, i) => ({ ...s, side: i % 2 === 0 ? 'w' : 'b' }));

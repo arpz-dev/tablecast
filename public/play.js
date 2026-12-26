@@ -1,4 +1,5 @@
 import { playerConnection } from './net.js';
+import { PADS } from './pads/index.js';
 import { t, fmt, gameName, setLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
 
 const $ = id => document.getElementById(id);
@@ -91,8 +92,10 @@ function renderLobby() {
   $('vipBox').classList.toggle('hidden', !vip);
   $('waitBox').classList.toggle('hidden', vip);
   if (vip) {
-    $('gpick').innerHTML = Object.entries(lobby.games).map(([k, g]) => `<button data-k="${k}" class="${k === lobby.selected ? 'sel' : ''}"><b>${gameName(k)}</b><span>${t('nPlayers', { n: g.players })}</span></button>`).join('');
-    [...$('gpick').children].forEach(b => b.onclick = () => send({ t: 'select', game: b.dataset.k }));
+    const cats = ['board', 'sports', 'solo'];
+    $('gpick').innerHTML = cats.map(c => `<div class="gcat">${t('cat.' + c)}</div>` + Object.entries(lobby.games).filter(([, g]) => (g.cat || 'board') === c)
+      .map(([k, g]) => `<button data-k="${k}" class="${k === lobby.selected ? 'sel' : ''}"><b>${gameName(k)}</b><span>${t('nPlayers', { n: g.players })}</span></button>`).join('')).join('');
+    $('gpick').querySelectorAll('button').forEach(b => b.onclick = () => send({ t: 'select', game: b.dataset.k }));
     $('bots').checked = lobby.fillBots;
   } else {
     const host = lobby.players.find(x => x.vip);
@@ -117,13 +120,22 @@ function renderGame() {
   if (st.spectator) {
     status.className = 'status'; status.innerHTML = `${msg}<small>${t('spectating')}</small>`;
     area.innerHTML = `<div class="bigmsg"><span class="emoji">👀</span>${t('enjoyBig')}</div>`;
+    area.dataset.pad = '';
     return;
   }
   if (st.myTurn && !wasMyTurn) navigator.vibrate?.([60, 40, 60]);
   wasMyTurn = st.myTurn;
   status.className = 'status' + (st.myTurn ? ' mine' : '');
   status.innerHTML = `${st.myTurn ? t('yourTurn') : t('turnOf', { name: esc(st.turnName || '') })}<small>${msg}</small>`;
-  if (st.over) return renderOver(area);
+  if (st.over) { area.dataset.pad = ''; return renderOver(area); }
+  const pad = PADS[game];
+  if (pad) {
+    // plugin controllers build their screen once and then only update it (keeps touch gestures alive)
+    const c = padCtx();
+    if (area.dataset.pad !== game) { area.innerHTML = ''; area.dataset.pad = game; pad.mount?.(area, c); }
+    return pad.update(area, c);
+  }
+  area.dataset.pad = '';
   ({ parcheesi: renderParcheesi, domino: renderDomino, chess: renderChess, goose: renderGoose })[game]?.(area);
 }
 
@@ -204,6 +216,11 @@ function renderGoose(area) {
   const info = st.skip ? `<div class="wait">${t('penalty', { n: st.skip })}</div>` : '';
   rollUI(area, st.myTurn, `<div class="ends"><div>${t('yourSquare')} <b>${st.pos}</b></div><div>${t('goalSq')} <b>63</b></div></div>${info}
     <div class="wait" style="text-align:left;font-size:13.5px">${t('gooseHelp')}</div>`);
+}
+
+// everything a plugin controller (public/pads/) may use
+function padCtx() {
+  return { st, pub, me: me(), send: m => send(m), t, esc, fmt, dieHTML, sheet, toast, vibrate: p => navigator.vibrate?.(p), rerender: () => renderGame() };
 }
 
 // ---------- helpers ----------

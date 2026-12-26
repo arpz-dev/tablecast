@@ -1,0 +1,17 @@
+export default {
+  en: { 'game.pingpong': 'Ping Pong', 'desc.pingpong': 'Real-time table tennis, singles or doubles, with split screen from each end. Slide your finger to move the paddle; hit with the edge for wicked angles.',
+    'pp.serve': '{name} serves', 'pp.point': 'Point for {name}! {a} – {b}', 'pp.out': 'Out! Point for {name}. {a} – {b}', 'pp.win': '🏆 {name} win {a} – {b}', 'pp.wins': '{name} win!',
+    'pp.youServe': 'Your serve', 'pp.slide': 'Slide left and right to move your paddle', 'pp.mate': '{name} plays this point' },
+  es: { 'game.pingpong': 'Ping pong', 'desc.pingpong': 'Tenis de mesa en tiempo real, individual o por parejas, con pantalla dividida desde cada lado. Desliza el dedo para mover la pala; golpea con el borde para ángulos imposibles.',
+    'pp.serve': 'Saca {name}', 'pp.point': '¡Punto para {name}! {a} – {b}', 'pp.out': '¡Fuera! Punto para {name}. {a} – {b}', 'pp.win': '🏆 Gana {name} {a} – {b}', 'pp.wins': '¡Gana {name}!',
+    'pp.youServe': 'Sacas tú', 'pp.slide': 'Desliza a izquierda y derecha para mover la pala', 'pp.mate': '{name} juega este punto' },
+  fr: { 'game.pingpong': 'Ping-pong', 'desc.pingpong': 'Tennis de table en temps réel, en simple ou en double, écran partagé de chaque côté. Glisse le doigt pour bouger la raquette ; frappe avec le bord pour des angles fous.',
+    'pp.serve': '{name} sert', 'pp.point': 'Point pour {name} ! {a} – {b}', 'pp.out': 'Faute ! Point pour {name}. {a} – {b}', 'pp.win': '🏆 {name} gagne {a} – {b}', 'pp.wins': '{name} gagne !',
+    'pp.youServe': 'À toi de servir', 'pp.slide': 'Glisse à gauche et à droite pour bouger ta raquette', 'pp.mate': '{name} joue ce point' },
+  pt: { 'game.pingpong': 'Pingue-pongue', 'desc.pingpong': 'Ténis de mesa em tempo real, individual ou pares, com ecrã dividido de cada lado. Desliza o dedo para mexer a raquete; bate com a borda para ângulos impossíveis.',
+    'pp.serve': '{name} serve', 'pp.point': 'Ponto para {name}! {a} – {b}', 'pp.out': 'Fora! Ponto para {name}. {a} – {b}', 'pp.win': '🏆 Ganha {name} {a} – {b}', 'pp.wins': 'Ganha {name}!',
+    'pp.youServe': 'Serves tu', 'pp.slide': 'Desliza para a esquerda e direita para mexer a raquete', 'pp.mate': '{name} joga este ponto' },
+  it: { 'game.pingpong': 'Ping pong', 'desc.pingpong': 'Tennistavolo in tempo reale, singolo o doppio, con schermo diviso da ogni lato. Scorri il dito per muovere la racchetta; colpisci col bordo per angoli impossibili.',
+    'pp.serve': 'Serve {name}', 'pp.point': 'Punto per {name}! {a} – {b}', 'pp.out': 'Fuori! Punto per {name}. {a} – {b}', 'pp.win': '🏆 Vince {name} {a} – {b}', 'pp.wins': 'Vince {name}!',
+    'pp.youServe': 'Servi tu', 'pp.slide': 'Scorri a sinistra e a destra per muovere la racchetta', 'pp.mate': '{name} gioca questo punto' },
+};

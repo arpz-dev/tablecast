@@ -1,0 +1,17 @@
+export default {
+  en: { 'game.bowling': 'Bowling', 'desc.bowling': 'Ten-pin bowling with up to four lanes at once in split screen. Swipe up on your phone to bowl: aim, power and a curve for the hook.',
+    'bw.first': 'Lanes are ready: swipe to bowl!', 'bw.strike': '💥 STRIKE by {name}!', 'bw.spare': '✨ Spare for {name}!', 'bw.zero': '{name}: gutter ball…', 'bw.pins': '{name} knocks down {n}', 'bw.win': '🏆 {name} wins with {n}',
+    'bw.lane': 'Lane {n}', 'bw.frame': 'Frame {n}/10', 'bw.ball': 'Ball {n}', 'bw.swipe': 'Swipe up on the lane to bowl. Curve your swipe for hook!', 'bw.waitLane': '{name} is bowling on your lane', 'bw.knocked': '{n} pins' },
+  es: { 'game.bowling': 'Bolos', 'desc.bowling': 'Bolos de diez con hasta cuatro pistas a la vez en pantalla dividida. Desliza hacia arriba en el móvil para lanzar: dirección, fuerza y efecto con una curva.',
+    'bw.first': '¡Pistas listas: desliza para lanzar!', 'bw.strike': '💥 ¡PLENO de {name}!', 'bw.spare': '✨ ¡Semipleno de {name}!', 'bw.zero': '{name}: al canal…', 'bw.pins': '{name} tira {n}', 'bw.win': '🏆 Gana {name} con {n}',
+    'bw.lane': 'Pista {n}', 'bw.frame': 'Turno {n}/10', 'bw.ball': 'Bola {n}', 'bw.swipe': 'Desliza hacia arriba en la pista para lanzar. ¡Haz una curva para darle efecto!', 'bw.waitLane': '{name} está lanzando en tu pista', 'bw.knocked': '{n} bolos' },
+  fr: { 'game.bowling': 'Bowling', 'desc.bowling': 'Bowling à dix quilles, jusqu’à quatre pistes en même temps en écran partagé. Glisse vers le haut sur ton téléphone : visée, puissance et effet avec une courbe.',
+    'bw.first': 'Pistes prêtes : glisse pour lancer !', 'bw.strike': '💥 STRIKE de {name} !', 'bw.spare': '✨ Spare pour {name} !', 'bw.zero': '{name} : dans la gouttière…', 'bw.pins': '{name} fait tomber {n}', 'bw.win': '🏆 {name} gagne avec {n}',
+    'bw.lane': 'Piste {n}', 'bw.frame': 'Frame {n}/10', 'bw.ball': 'Boule {n}', 'bw.swipe': 'Glisse vers le haut sur la piste pour lancer. Fais une courbe pour l’effet !', 'bw.waitLane': '{name} lance sur ta piste', 'bw.knocked': '{n} quilles' },
+  pt: { 'game.bowling': 'Bowling', 'desc.bowling': 'Bowling de dez pinos com até quatro pistas ao mesmo tempo em ecrã dividido. Desliza para cima no telemóvel: direção, força e efeito com uma curva.',
+    'bw.first': 'Pistas prontas: desliza para lançar!', 'bw.strike': '💥 STRIKE de {name}!', 'bw.spare': '✨ Spare para {name}!', 'bw.zero': '{name}: na calha…', 'bw.pins': '{name} derruba {n}', 'bw.win': '🏆 Ganha {name} com {n}',
+    'bw.lane': 'Pista {n}', 'bw.frame': 'Jogada {n}/10', 'bw.ball': 'Bola {n}', 'bw.swipe': 'Desliza para cima na pista para lançar. Faz uma curva para dar efeito!', 'bw.waitLane': '{name} está a lançar na tua pista', 'bw.knocked': '{n} pinos' },
+  it: { 'game.bowling': 'Bowling', 'desc.bowling': 'Bowling a dieci birilli con fino a quattro piste insieme in schermo diviso. Scorri verso l’alto sul telefono: mira, potenza ed effetto con una curva.',
+    'bw.first': 'Piste pronte: scorri per tirare!', 'bw.strike': '💥 STRIKE di {name}!', 'bw.spare': '✨ Spare per {name}!', 'bw.zero': '{name}: nel canale…', 'bw.pins': '{name} abbatte {n}', 'bw.win': '🏆 Vince {name} con {n}',
+    'bw.lane': 'Pista {n}', 'bw.frame': 'Frame {n}/10', 'bw.ball': 'Palla {n}', 'bw.swipe': 'Scorri verso l’alto sulla pista per tirare. Curva il gesto per l’effetto!', 'bw.waitLane': '{name} sta tirando sulla tua pista', 'bw.knocked': '{n} birilli' },
+};

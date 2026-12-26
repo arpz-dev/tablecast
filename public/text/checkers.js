@@ -1,0 +1,17 @@
+export default {
+  en: { 'game.checkers': 'Checkers', 'desc.checkers': 'Jump over your rival’s pieces, chain captures and crown your kings. Captures are compulsory! In teams or against the computer.',
+    'ck.first': '{name} starts with White', 'ck.move': '{name} moves', 'ck.capture': '{name} captures {n}!', 'ck.king': '{name} crowns a king! 👑', 'ck.win': '🏆 {name} win the game', 'ck.draw': 'Draw: 50 moves without progress',
+    'ck.reds': 'Red', 'ck.pieces': 'pieces', 'ck.pickFrom': 'Tap one of your pieces', 'ck.pickTo': 'Now tap where it goes' },
+  es: { 'game.checkers': 'Damas', 'desc.checkers': 'Salta sobre las fichas rivales, encadena capturas y corona tus damas. ¡Comer es obligatorio! Por equipos o contra la máquina.',
+    'ck.first': 'Empieza {name} con blancas', 'ck.move': '{name} mueve', 'ck.capture': '¡{name} come {n}!', 'ck.king': '¡{name} corona una dama! 👑', 'ck.win': '🏆 Gana {name}', 'ck.draw': 'Tablas: 50 jugadas sin avances',
+    'ck.reds': 'Rojas', 'ck.pieces': 'fichas', 'ck.pickFrom': 'Toca una de tus fichas', 'ck.pickTo': 'Ahora toca a dónde va' },
+  fr: { 'game.checkers': 'Dames', 'desc.checkers': 'Saute par-dessus les pions adverses, enchaîne les prises et couronne tes dames. La prise est obligatoire ! En équipes ou contre l’ordinateur.',
+    'ck.first': '{name} commence avec les Blancs', 'ck.move': '{name} joue', 'ck.capture': '{name} prend {n} !', 'ck.king': '{name} couronne une dame ! 👑', 'ck.win': '🏆 {name} gagne', 'ck.draw': 'Nulle : 50 coups sans progrès',
+    'ck.reds': 'Rouges', 'ck.pieces': 'pions', 'ck.pickFrom': 'Touche un de tes pions', 'ck.pickTo': 'Touche maintenant la case d’arrivée' },
+  pt: { 'game.checkers': 'Damas', 'desc.checkers': 'Salta por cima das peças rivais, encadeia capturas e coroa as tuas damas. Comer é obrigatório! Em equipas ou contra o computador.',
+    'ck.first': 'Começa {name} com as brancas', 'ck.move': '{name} joga', 'ck.capture': '{name} come {n}!', 'ck.king': '{name} coroa uma dama! 👑', 'ck.win': '🏆 Ganha {name}', 'ck.draw': 'Empate: 50 jogadas sem avanços',
+    'ck.reds': 'Vermelhas', 'ck.pieces': 'peças', 'ck.pickFrom': 'Toca numa das tuas peças', 'ck.pickTo': 'Agora toca no destino' },
+  it: { 'game.checkers': 'Dama', 'desc.checkers': 'Salta le pedine avversarie, concatena le prese e fai dama. Mangiare è obbligatorio! A squadre o contro il computer.',
+    'ck.first': 'Inizia {name} con il Bianco', 'ck.move': '{name} muove', 'ck.capture': '{name} mangia {n}!', 'ck.king': '{name} fa dama! 👑', 'ck.win': '🏆 Vince {name}', 'ck.draw': 'Patta: 50 mosse senza progressi',
+    'ck.reds': 'Rossi', 'ck.pieces': 'pedine', 'ck.pickFrom': 'Tocca una tua pedina', 'ck.pickTo': 'Ora tocca la casella di arrivo' },
+};

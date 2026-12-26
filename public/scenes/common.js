@@ -122,8 +122,40 @@ export class Engine {
     stepAnims(now);
     if (!this.scene) return;
     this.view.tick?.(dt, now / 1000);
-    this.renderer.render(this.scene, this.camera);
+    const vps = this.view.viewports?.();
+    if (vps && vps.length) this.renderSplit(vps);
+    else this.renderer.render(this.scene, this.camera);
     this.adapt(dt);
+  }
+
+  // Split screen: each viewport is { camera, rect: [x, y, w, h] } in 0..1 screen units (origin top-left)
+  renderSplit(vps) {
+    const r = this.renderer, size = new THREE.Vector2(); r.getSize(size);
+    const gap = 3;
+    r.setScissorTest(false); r.setClearColor('#05040f', 1); r.clear();
+    r.setScissorTest(true);
+    for (const vp of vps) {
+      const [x, y, w, h] = vp.rect;
+      const px = Math.round(x * size.x) + (x > 0 ? gap : 0), pw = Math.round(w * size.x) - (x > 0 ? gap : 0) - (x + w < 0.999 ? gap : 0);
+      const pyTop = Math.round(y * size.y) + (y > 0 ? gap : 0), ph = Math.round(h * size.y) - (y > 0 ? gap : 0) - (y + h < 0.999 ? gap : 0);
+      const py = size.y - pyTop - ph;
+      r.setViewport(px, py, pw, ph); r.setScissor(px, py, pw, ph);
+      vp.camera.aspect = pw / ph; vp.camera.updateProjectionMatrix();
+      r.render(this.scene, vp.camera);
+    }
+    r.setScissorTest(false);
+    r.setViewport(0, 0, size.x, size.y);
+  }
+
+  // Standard layouts for n split-screen panes
+  static splitRects(n) {
+    if (n <= 1) return [[0, 0, 1, 1]];
+    if (n === 2) return [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]];
+    if (n === 3) return [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0.25, 0.5, 0.5, 0.5]];
+    if (n === 4) return [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
+    const t = 1 / 3, r = [[0, 0, t, 0.5], [t, 0, t, 0.5], [2 * t, 0, t, 0.5]];
+    if (n === 5) return [...r, [t / 2, 0.5, t, 0.5], [t * 1.5, 0.5, t, 0.5]];
+    return [...r, [0, 0.5, t, 0.5], [t, 0.5, t, 0.5], [2 * t, 0.5, t, 0.5]];
   }
 
   // lower the resolution on slow machines to keep things smooth
@@ -159,7 +191,7 @@ export class Engine {
 
 // ---------- Base scene with table and lights ----------
 export class BaseView {
-  constructor(engine, { felt = '#123a5c', tableRadius = 16 } = {}) {
+  constructor(engine, { felt = '#123a5c', tableRadius = 16, table = true } = {}) {
     this.engine = engine;
     this.camera = engine.camera;
     const s = this.scene = new THREE.Scene();
@@ -176,6 +208,16 @@ export class BaseView {
     s.add(key);
     const rim = new THREE.DirectionalLight('#8a6cff', 0.9); rim.position.set(-14, 8, -14); s.add(rim);
 
+    if (table) this.buildTable(felt, tableRadius); else this.tableTop = 0;
+
+    this.camTarget = new THREE.Vector3(0, 0, 0);
+    this.camBase = { dist: 26, height: 20, angle: 0 };
+    this.orbit = 0; this.autoOrbit = 0;
+    this.dragYaw = 0; this.dragPitch = 0;
+  }
+
+  buildTable(felt, tableRadius) {
+    const s = this.scene;
     // round wooden table with felt
     const wood = new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.55, metalness: 0.05 });
     const table = new THREE.Mesh(new THREE.CylinderGeometry(tableRadius + 1.2, tableRadius + 0.6, 1.2, 96), wood);
@@ -192,11 +234,6 @@ export class BaseView {
       map: canvasTex(256, 256, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(140,90,255,0.45)'); r.addColorStop(1, 'rgba(140,90,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }),
       transparent: true, depthWrite: false }));
     glow.rotation.x = -Math.PI / 2; glow.position.y = -8.9; s.add(glow);
-
-    this.camTarget = new THREE.Vector3(0, 0, 0);
-    this.camBase = { dist: 26, height: 20, angle: 0 };
-    this.orbit = 0; this.autoOrbit = 0;
-    this.dragYaw = 0; this.dragPitch = 0;
   }
 
   // gently swaying camera to keep the scene alive
@@ -223,7 +260,18 @@ export class BaseView {
     this.frame?.(dt, t);
   }
 
+  // DOM layer drawn over the 3D view (split-screen labels, scorecards...). Only game views use it.
+  getOverlay() {
+    if (!this.overlay) {
+      this.overlay = document.createElement('div');
+      this.overlay.className = 'vp-overlay';
+      document.getElementById('game')?.appendChild(this.overlay);
+    }
+    return this.overlay;
+  }
+
   dispose() {
+    this.overlay?.remove(); this.overlay = null;
     this.scene.traverse(o => {
       if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
       const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];

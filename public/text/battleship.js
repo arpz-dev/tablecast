@@ -1,0 +1,17 @@
+export default {
+  en: { 'game.battleship': 'Sea Battle', 'desc.battleship': 'Two hidden fleets, one sea each. Call your shots from your phone, sink all five enemy ships and keep yours afloat. A hit means you fire again!',
+    'bs.first': '{name} fires first', 'bs.miss': '{name}: water…', 'bs.hit': '💥 {name} hits!', 'bs.sunk': '🔥 {name} sinks a ship of {n}!', 'bs.win': '🏆 {name} sink the whole fleet!',
+    'bs.fleetOf': 'Fleet of {name}', 'bs.left': '{n} ships afloat', 'bs.wins': '{name} win!', 'bs.enemyLeft': 'Enemy ships left: {n}', 'bs.tap': 'Tap a square of the enemy sea to fire', 'bs.yourFleet': 'Your fleet' },
+  es: { 'game.battleship': 'Hundir la flota', 'desc.battleship': 'Dos flotas ocultas, un mar cada una. Dispara desde el móvil, hunde los cinco barcos rivales y mantén los tuyos a flote. ¡Si aciertas, repites!',
+    'bs.first': 'Dispara primero {name}', 'bs.miss': '{name}: ¡agua!', 'bs.hit': '💥 ¡{name} toca!', 'bs.sunk': '🔥 ¡{name} hunde un barco de {n}!', 'bs.win': '🏆 ¡{name} hunde toda la flota!',
+    'bs.fleetOf': 'Flota de {name}', 'bs.left': '{n} barcos a flote', 'bs.wins': '¡Gana {name}!', 'bs.enemyLeft': 'Barcos enemigos: {n}', 'bs.tap': 'Toca una casilla del mar enemigo para disparar', 'bs.yourFleet': 'Tu flota' },
+  fr: { 'game.battleship': 'Bataille navale', 'desc.battleship': 'Deux flottes cachées, une mer chacune. Tire depuis ton téléphone, coule les cinq navires ennemis et garde les tiens à flot. Touché, tu rejoues !',
+    'bs.first': '{name} tire en premier', 'bs.miss': '{name} : dans l’eau…', 'bs.hit': '💥 {name} touche !', 'bs.sunk': '🔥 {name} coule un navire de {n} !', 'bs.win': '🏆 {name} coule toute la flotte !',
+    'bs.fleetOf': 'Flotte de {name}', 'bs.left': '{n} navires à flot', 'bs.wins': '{name} gagne !', 'bs.enemyLeft': 'Navires ennemis : {n}', 'bs.tap': 'Touche une case de la mer ennemie pour tirer', 'bs.yourFleet': 'Ta flotte' },
+  pt: { 'game.battleship': 'Batalha naval', 'desc.battleship': 'Duas frotas escondidas, um mar cada uma. Dispara a partir do telemóvel, afunda os cinco navios inimigos e mantém os teus à tona. Se acertares, repetes!',
+    'bs.first': '{name} dispara primeiro', 'bs.miss': '{name}: água…', 'bs.hit': '💥 {name} acerta!', 'bs.sunk': '🔥 {name} afunda um navio de {n}!', 'bs.win': '🏆 {name} afunda a frota toda!',
+    'bs.fleetOf': 'Frota de {name}', 'bs.left': '{n} navios à tona', 'bs.wins': 'Ganha {name}!', 'bs.enemyLeft': 'Navios inimigos: {n}', 'bs.tap': 'Toca numa casa do mar inimigo para disparar', 'bs.yourFleet': 'A tua frota' },
+  it: { 'game.battleship': 'Battaglia navale', 'desc.battleship': 'Due flotte nascoste, un mare ciascuna. Spara dal telefono, affonda le cinque navi nemiche e tieni a galla le tue. Se colpisci, ritiri!',
+    'bs.first': 'Spara per primo {name}', 'bs.miss': '{name}: acqua…', 'bs.hit': '💥 {name} colpisce!', 'bs.sunk': '🔥 {name} affonda una nave da {n}!', 'bs.win': '🏆 {name} affonda tutta la flotta!',
+    'bs.fleetOf': 'Flotta di {name}', 'bs.left': '{n} navi a galla', 'bs.wins': 'Vince {name}!', 'bs.enemyLeft': 'Navi nemiche: {n}', 'bs.tap': 'Tocca una casella del mare nemico per sparare', 'bs.yourFleet': 'La tua flotta' },
+};

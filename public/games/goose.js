@@ -16,7 +16,7 @@ const SPECIAL = {
 const rand6 = () => 1 + Math.floor(Math.random() * 6);
 
 class Goose {
-  static meta = { name: 'Goose Race', min: 1, max: 10, botFill: 2, players: '1-10', desc: 'From goose to goose, roll again! Up to 10 players racing to square 63, dodging the inn, the well and the maze.' };
+  static meta = { cat: 'board', tag: 'upTo10', name: 'Goose Race', min: 1, max: 10, botFill: 2, players: '1-10', desc: 'From goose to goose, roll again! Up to 10 players racing to square 63, dodging the inn, the well and the maze.' };
   static OCAS = OCAS; static SPECIAL = SPECIAL;
 
   constructor(seats) {

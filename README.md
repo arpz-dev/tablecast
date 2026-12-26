@@ -6,12 +6,35 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 
 ## Games
 
-| Game        | Players | Highlights |
-|-------------|---------|------------|
-| Parcheesi   | 2-4     | Spanish *parchís* rules: roll a 5 to leave home, a 6 rolls again (and counts as 7 once all tokens are out), three sixes are punished, blockades, safe squares, capture for +20 steps and reach the goal for +10. |
-| Dominoes    | 2-4     | Double six. With 4 players you play in pairs. Drawing and passing happen automatically, first to 100 points wins. |
-| Chess       | 1-10    | Full rules (castling, en passant, promotion, checkmate, draws). Alone you face the computer; with more people, players split into White and Black teams and take turns. |
-| Goose Race  | 1-10    | The classic Game of the Goose: geese, bridges, the inn, dice, the well, the maze, jail and death. You must land exactly on 63. |
+**Board games**
+
+| Game | Players | Highlights |
+|------|---------|------------|
+| Parcheesi | 2-4 | Spanish *parchís* rules: roll a 5 to leave home, a 6 rolls again (and counts as 7 once all tokens are out), three sixes are punished, blockades, safe squares, capture for +20 steps and reach the goal for +10. |
+| Dominoes | 2-4 | Double six. With 4 players you play in pairs. Drawing and passing happen automatically, first to 100 points wins. |
+| Chess | 1-10 | Full rules (castling, en passant, promotion, checkmate, draws). Alone you face the computer; with more people, players split into White and Black teams and take turns. |
+| Goose Race | 1-10 | The classic Game of the Goose: geese, bridges, the inn, dice, the well, the maze, jail and death. You must land exactly on 63. |
+| Four in a Row | 1-10 | Drop discs into a 7×6 frame and line up four. Teams or against the computer. |
+| Checkers | 1-10 | English draughts: compulsory captures, multi-jumps and kings. |
+| Reversi | 1-10 | Flip your rival's discs by trapping them; passes and a corner-loving computer. |
+| Sea Battle | 1-10 | Two hidden fleets. Fire from your phone, which also shows your own fleet; a hit fires again. |
+| Yacht | 1-8 | Five dice, three rolls, 13 boxes, upper bonus and the 50-point Yacht. |
+
+**Sports** (split screen)
+
+| Game | Players | Highlights |
+|------|---------|------------|
+| Bowling | 1-8 | Ten-pin with full scoring. Up to four lanes at once, each in its own part of the screen. Swipe up on the phone to bowl; curve the swipe for hook. |
+| Ping Pong | 1-4 | Real time, singles or doubles. Slide your finger to move the paddle. With people at both ends the screen splits and each half shows the table from that end. |
+| Darts 301 | 1-8 | Aim on a dartboard on your phone (your hand sways a little) and lift your finger to throw. Bust rule. |
+
+**Solitaires** (play alone, or race with friends on the same puzzle in split screen)
+
+| Game | Players | Highlights |
+|------|---------|------------|
+| Peg Solitaire | 1-6 | The 33-hole English cross, with undo. |
+| Code Breaker | 1-6 | Guess the 4-colour code in 10 tries from the black and white pegs. |
+| 15 Puzzle | 1-6 | Slide the tiles back into order; everyone gets the same shuffle. |
 
 If more people join than a game can seat, the rest watch from their phones.
 
@@ -20,6 +43,8 @@ If more people join than a game can seat, the rest watch from their phones.
 **▶ https://arpz-dev.github.io/tablecast/**
 
 Open it on the TV or computer, then players scan the QR code. Phones can be on any network, even mobile data. There is no game server: the big screen's browser runs the room and phones connect straight to it with WebRTC. The free [PeerJS](https://peerjs.com) broker is only used so the devices can find each other.
+
+Some networks (mobile data, hotel or office Wi-Fi) block direct connections. When a phone can't reach the big screen directly within a few seconds, it switches to a relay through a public MQTT broker (HiveMQ, with EMQX as a backup) and keeps playing. Add `?via=relay` or `?via=direct` to the phone's URL to force one route.
 
 The room lives in the big screen's tab. If that tab is reloaded, the room and its players come back, but the game in progress starts over.
 
@@ -53,11 +78,16 @@ The interface is available in Spanish (default), English, French, Portuguese and
 ## How it works
 
 - `public/core/room.js`: rooms, players, lobby and bots. The same code runs on the Node server and in the big-screen browser.
-- `public/games/`: the rules of each game. Whoever hosts the room (server or big screen) is the source of truth, so nobody can cheat from their phone.
+- `public/games/`: the rules of each game. Whoever hosts the room (server or big screen) is the source of truth, so nobody can cheat from their phone. Real-time games (ping pong) also have a `tick()` that the room runs 30 times a second.
 - `public/net.js`: the connection layer, WebSocket in server mode and WebRTC (PeerJS) in peer-to-peer mode. `config.js` picks the mode.
 - `server.js`: the local server. It serves the files and hosts rooms over WebSocket.
 - `public/index.html`, `host.js`, `host.css`: the big-screen app.
-- `public/scenes/`: the 3D scenes built with Three.js (boards, pieces, dice, animations).
+- `public/scenes/`: the 3D scenes built with Three.js (boards, pieces, dice, animations). A scene can return several cameras from `viewports()` to split the screen.
+- `public/pads/`: the phone controllers of the newer games, one file per game.
+- `public/text/`: the translations of the newer games, one file per game.
+- `public/relay.js`: a tiny MQTT-over-WebSocket client for the relay fallback.
 - `public/play.html`, `play.js`, `play.css`: the phone controller.
 - `public/i18n.js`: translations. The host sends message keys and every screen renders them in its own language.
 - `scripts/build-pages.js`: builds the static site into `dist/`.
+
+To add a game, write its rules in `public/games/`, its scene in `public/scenes/`, its controller in `public/pads/` and its text in `public/text/`, then list it in `core/room.js` and the `index.js` files of those folders.

@@ -7,7 +7,7 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 const pips = t => t.a + t.b;
 
 class Domino {
-  static meta = { name: 'Dominoes', min: 2, max: 4, botFill: 4, players: '2-4', desc: 'Double six. With four players you team up in pairs. Match the ends, block the table and race to 100 points.' };
+  static meta = { cat: 'board', name: 'Dominoes', min: 2, max: 4, botFill: 4, players: '2-4', desc: 'Double six. With four players you team up in pairs. Match the ends, block the table and race to 100 points.' };
 
   constructor(seats) {
     this.players = seats.map((s, i) => ({ ...s, hand: [], team: seats.length === 4 ? i % 2 : i }));

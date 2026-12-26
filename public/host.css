@@ -87,6 +87,28 @@ body.in-game .topbar { display: none; }
 /* game carousel */
 .rail { position: absolute; left: 4vw; right: calc(4vw + 330px); bottom: 5vh; }
 .rail h2 { font-size: 20px; margin: 0 0 14px; font-weight: 800; }
+.cats { display: flex; gap: 8px; margin: 0 0 10px 4px; }
+.cats button { padding: 8px 16px; border-radius: 99px; background: rgba(255,255,255,.07); border: 1px solid var(--line); color: #d9d4f5; font-weight: 800; font-size: 15px; cursor: pointer; }
+.cats button i { font-style: normal; opacity: .6; font-weight: 700; margin-left: 4px; }
+.cats button.on { background: #fff; color: #140f33; }
+.side-h { margin: 6px 4px 0; font-weight: 800; color: #cfc8f3; }
+/* labels drawn over split-screen panes */
+.vp-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.vp-overlay .pane { position: absolute; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px; }
+.vp-overlay .tagline { padding: 8px 16px; border-radius: 14px; background: rgba(12,10,32,.82); border: 2px solid var(--c, #fff); font-weight: 800; font-size: 17px; display: flex; gap: 10px; align-items: center; backdrop-filter: blur(8px); }
+.vp-overlay .tagline small { color: #cfc8f3; font-weight: 700; }
+.vp-overlay .tagline.turn { box-shadow: 0 0 0 3px var(--c), 0 0 30px var(--c); }
+.sheet-table { border-collapse: collapse; font-size: 14px; font-weight: 700; }
+.sheet-table td, .sheet-table th { padding: 3px 8px; text-align: center; border-bottom: 1px solid var(--line); }
+.sheet-table th { color: var(--muted); font-size: 12px; }
+.sheet-table td:first-child, .sheet-table th:first-child { text-align: left; color: #d9d4f5; }
+.sheet-table .tot td { border-top: 2px solid rgba(255,255,255,.3); font-size: 16px; }
+.sheet-table .cur { background: rgba(139,92,246,.25); }
+.frames { display: grid; grid-template-columns: auto repeat(10, 30px) 44px; gap: 2px; font-size: 13px; font-weight: 700; align-items: center; }
+.frames > div { background: rgba(255,255,255,.06); border-radius: 4px; text-align: center; padding: 2px 0; }
+.frames .nm { background: none; text-align: left; padding-right: 8px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frames .cur { background: rgba(139,92,246,.45); }
+.frames .tot { background: rgba(255,255,255,.16); }
 .cards { display: flex; gap: 18px; padding: 8px 4px 12px; overflow-x: auto; scrollbar-width: none; }
 .card { flex: 0 0 auto; width: clamp(200px, 15vw, 280px); aspect-ratio: 16/10; border-radius: var(--radius); position: relative; overflow: hidden; border: 0; padding: 0;
   background: #1a1640 center/cover; box-shadow: 0 10px 30px rgba(0,0,0,.4); transition: transform .25s cubic-bezier(.2,.9,.3,1.2), box-shadow .25s; outline: none; }
@@ -159,3 +181,15 @@ body.in-game .topbar { display: none; }
   .rail { position: static; padding: 0 6vw 30px; }
   #home { overflow-y: auto; }
 }
+.vp-overlay .bigflash { position: absolute; top: 30%; left: 0; right: 0; text-align: center; font-size: clamp(40px, 7vw, 110px); font-weight: 900; letter-spacing: -2px;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,.6)); animation: flash 1.8s both; }
+.vp-overlay .bigflash.small { font-size: clamp(28px, 4vw, 60px); animation: pop .4s both; color: #fff; background: none; }
+@keyframes flash { 0% { transform: scale(.3); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 75% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+.ppscore { display: flex; flex-direction: column; gap: 8px; }
+.ppside { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.06); font-weight: 800; }
+.ppside b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.ppside.srv { box-shadow: inset 4px 0 0 #ffcc00; }
+.ppside.srv span::after { content: ' 🎾'; }
+.dtturn { display: flex; gap: 8px; justify-content: center; }
+.dtturn span { min-width: 54px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.08); text-align: center; font-weight: 800; font-size: 18px; }
+.dtturn span.bust { background: rgba(255,60,80,.4); }
