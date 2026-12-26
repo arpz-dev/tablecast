@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     linear-gradient(180deg, rgba(11,10,29,.7) 0%, rgba(11,10,29,0) 14%); }
 body.in-game .shade { opacity: 0; }
 
-/* ---------- barra superior ---------- */
+/* ---------- top bar ---------- */
 .topbar { position: fixed; top: 0; left: 0; right: 0; height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 4vw; z-index: 5; }
 body.in-game .topbar { display: none; }
 .logo { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 12px; }
@@ -34,12 +34,14 @@ body.in-game .topbar { display: none; }
 .top-right { display: flex; gap: 12px; align-items: center; }
 .room-pill { padding: 9px 18px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(12px); color: var(--muted); }
 .room-pill b { color: var(--text); letter-spacing: 3px; margin-left: 6px; }
+.lang-select { height: 42px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.lang-select option { background: #1b1640; }
 .icon-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 18px; }
 
 .screen { position: fixed; inset: 0; z-index: 2; }
 .hidden { display: none !important; }
 
-/* ---------- portada ---------- */
+/* ---------- home screen ---------- */
 .hero { position: absolute; left: 4vw; top: 15vh; width: min(560px, 44vw); }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #e9ddff;
   padding: 6px 12px; border-radius: 99px; background: rgba(139, 92, 246, .22); border: 1px solid rgba(139, 92, 246, .45); }
@@ -63,7 +65,7 @@ body.in-game .topbar { display: none; }
 .switch input:checked + .slider { background: var(--accent); }
 .switch input:checked + .slider::after { transform: translateX(20px); }
 
-/* tarjeta de unión */
+/* join card */
 .join-card { position: absolute; right: 4vw; top: 96px; width: 300px; padding: 22px; border-radius: 24px; background: var(--panel); border: 1px solid var(--line);
   backdrop-filter: blur(18px); box-shadow: 0 20px 60px rgba(0,0,0,.45); }
 .join-title { font-weight: 800; font-size: 18px; margin-bottom: 14px; }
@@ -82,7 +84,7 @@ body.in-game .topbar { display: none; }
 .pslot .crown { position: absolute; top: -10px; right: -4px; font-size: 13px; }
 @keyframes pop { from { transform: scale(.2); } to { transform: scale(1); } }
 
-/* carrusel de juegos */
+/* game carousel */
 .rail { position: absolute; left: 4vw; right: calc(4vw + 330px); bottom: 5vh; }
 .rail h2 { font-size: 20px; margin: 0 0 14px; font-weight: 800; }
 .cards { display: flex; gap: 18px; padding: 8px 4px 12px; overflow-x: auto; scrollbar-width: none; }
@@ -95,7 +97,7 @@ body.in-game .topbar { display: none; }
 .card.focus { transform: scale(1.07); box-shadow: 0 0 0 3px #fff, 0 16px 50px rgba(150, 80, 255, .55); }
 .card .tag { position: absolute; top: 10px; right: 10px; z-index: 1; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 8px; background: var(--grad); }
 
-/* ---------- partida ---------- */
+/* ---------- game ---------- */
 .hud-top { position: absolute; top: 18px; left: 22px; right: 22px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; pointer-events: none; }
 .hud-top > * { pointer-events: auto; }
 .hud-game { font-weight: 900; font-size: 22px; padding: 10px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(12px); }
@@ -111,7 +113,7 @@ body.in-game .topbar { display: none; }
 .pchip .nm { font-weight: 800; font-size: 16px; }
 .pchip .sub { font-size: 12.5px; color: var(--muted); }
 .pchip.turn { transform: translateX(8px) scale(1.04); background: rgba(40, 28, 90, .92); box-shadow: 0 0 0 2px var(--c), 0 0 30px color-mix(in srgb, var(--c) 60%, transparent); }
-.pchip.turn .nm::after { content: ' · su turno'; color: var(--c); font-size: 12px; }
+.pchip.turn .nm::after { content: var(--their-turn, ' · their turn'); color: var(--c); font-size: 12px; }
 .pchip.small { min-width: 0; padding: 5px 12px 5px 5px; }
 .pchip.small .av { width: 30px; height: 30px; font-size: 16px; border-width: 2px; }
 .pchip.small .nm { font-size: 13px; }

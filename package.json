@@ -1,7 +1,7 @@
 {
-  "name": "mesaplay",
+  "name": "tablecast",
   "version": "1.0.0",
-  "description": "Juegos de mesa en 3D multijugador con el móvil como mando",
+  "description": "3D board games for the big screen, with every player's phone as the controller",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "dependencies": { "qrcode": "^1.5.4", "three": "^0.188.0", "ws": "^8.23.4" }

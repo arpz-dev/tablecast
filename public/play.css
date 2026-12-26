@@ -54,7 +54,7 @@ input:focus { border-color: #8b5cf6; }
 .switch input:checked + .slider { background: #8b5cf6; }
 .switch input:checked + .slider::after { transform: translateX(20px); }
 
-/* partida */
+/* game */
 .gbar { display: flex; justify-content: space-between; align-items: center; }
 .who { display: flex; align-items: center; gap: 10px; font-weight: 800; }
 .who .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; border: 3px solid var(--me); }
@@ -86,7 +86,7 @@ input:focus { border-color: #8b5cf6; }
 .mypieces div { padding: 10px 6px; border-radius: 14px; background: var(--panel); text-align: center; font-size: 13px; color: var(--muted); font-weight: 700; }
 .mypieces b { display: block; font-size: 18px; color: var(--text); }
 
-/* dominó */
+/* dominoes */
 .ends { display: flex; justify-content: space-around; padding: 10px; border-radius: 16px; background: var(--panel); font-weight: 800; }
 .ends b { font-size: 26px; }
 .hand { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 8px 0; }
@@ -99,7 +99,7 @@ input:focus { border-color: #8b5cf6; }
 .tile.no { opacity: .45; }
 .score { display: flex; gap: 10px; justify-content: center; color: var(--muted); font-weight: 700; font-size: 14px; }
 
-/* ajedrez */
+/* chess */
 .board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45); border: 6px solid #3a2112; }
 .board div { display: grid; place-items: center; font-size: min(9.5vw, 46px); line-height: 1; position: relative; }
 .board .l { background: #ead6b0; } .board .d { background: #8a5530; }
@@ -120,3 +120,10 @@ input:focus { border-color: #8b5cf6; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0; padding: 12px 18px; border-radius: 14px; background: #2a2160; font-weight: 700; transition: all .25s; z-index: 20; pointer-events: none; }
 .toast.show { opacity: 1; transform: translateX(-50%); }
 #vipBox { display: flex; flex-direction: column; gap: 12px; }
+
+.toprow { display: flex; justify-content: space-between; align-items: center; }
+.gright { display: flex; align-items: center; gap: 10px; }
+.lang-select { height: 36px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; }
+.lang-select option { background: #1b1640; }
+.gright .lang-select { width: 58px; }
+.wait b { color: #fff; }

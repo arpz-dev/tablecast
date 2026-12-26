@@ -1,9 +1,10 @@
 import { THREE, BaseView, canvasTex, woodTexture, plastic, Die, hop, latheFromPoints, wait } from './common.js';
+import { t } from '../i18n.js';
 
 const S = 1.55;
 const OCAS = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
-const SPECIAL = { 6: ['PUENTE', '#7cc6ff'], 12: ['PUENTE', '#7cc6ff'], 19: ['POSADA', '#ffb36b'], 26: ['DADOS', '#c9a7ff'], 53: ['DADOS', '#c9a7ff'],
-  31: ['POZO', '#6b8cff'], 42: ['LABERINTO', '#ff9ad5'], 56: ['CÁRCEL', '#b0b6c4'], 58: ['MUERTE', '#3b3446'] };
+const SPECIAL = { 6: ['bridge', '#7cc6ff'], 12: ['bridge', '#7cc6ff'], 19: ['inn', '#ffb36b'], 26: ['dice', '#c9a7ff'], 53: ['dice', '#c9a7ff'],
+  31: ['well', '#6b8cff'], 42: ['maze', '#ff9ad5'], 56: ['jail', '#b0b6c4'], 58: ['death', '#3b3446'] };
 const CELLS = (() => {
   const out = []; let l = 0, r = 7, b = 0, t = 7;
   while (l <= r && b <= t) {
@@ -37,8 +38,8 @@ function boardTex() {
       let fill = pastel[i % 4], label = null;
       if (OCAS.includes(i)) fill = '#9be38a';
       if (SPECIAL[i]) { [label, fill] = SPECIAL[i]; }
-      if (i === 0) { fill = '#ffffff'; label = 'SALIDA'; }
-      if (i === 63) { fill = '#ffd34d'; label = 'JARDÍN'; }
+      if (i === 0) { fill = '#ffffff'; label = 'start'; }
+      if (i === 63) { fill = '#ffd34d'; label = 'garden'; }
       g.fillStyle = fill;
       g.beginPath(); g.roundRect(x + 6, y + 6, s - 12, s - 12, 22); g.fill();
       g.strokeStyle = 'rgba(60,40,20,0.35)'; g.lineWidth = 4; g.stroke();
@@ -47,12 +48,13 @@ function boardTex() {
       g.fillText(String(i), x + 22, y + 18);
       if (OCAS.includes(i) || i === 63) goose(g, x + s / 2, y + s * 0.62, 1.45);
       if (label) {
+        const key = label; label = t('board')[key] || key.toUpperCase();
         g.font = `800 ${label.length > 7 ? 30 : 36}px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
         g.fillStyle = i === 58 ? '#fff' : '#3a2a18';
         g.fillText(label, x + s / 2, y + s - 22);
         if (i === 58) { g.font = '80px serif'; g.textBaseline = 'middle'; g.fillText('☠', x + s / 2, y + s / 2 + 8); }
-        if (SPECIAL[i]?.[0] === 'DADOS') { g.font = '86px serif'; g.textBaseline = 'middle'; g.fillText('⚄', x + s / 2, y + s / 2 + 4); }
-        if (SPECIAL[i]?.[0] === 'PUENTE') { g.strokeStyle = '#3a2a18'; g.lineWidth = 8; g.beginPath(); g.arc(x + s / 2, y + s * 0.72, s * 0.28, Math.PI, 0); g.stroke(); }
+        if (SPECIAL[i]?.[0] === 'dice') { g.font = '86px serif'; g.textBaseline = 'middle'; g.fillText('⚄', x + s / 2, y + s / 2 + 4); }
+        if (SPECIAL[i]?.[0] === 'bridge') { g.strokeStyle = '#3a2a18'; g.lineWidth = 8; g.beginPath(); g.arc(x + s / 2, y + s * 0.72, s * 0.28, Math.PI, 0); g.stroke(); }
       }
     });
   });
@@ -66,7 +68,7 @@ export default class OcaView extends BaseView {
     super(engine, { felt: '#3a1e4d' });
     this.camBase = { dist: 14, height: 16, angle: 0 };
     const side = new THREE.MeshStandardMaterial({ map: woodTexture('#6d4020'), roughness: 0.5 });
-    const top = new THREE.MeshStandardMaterial({ map: boardTex(), roughness: 0.55 });
+    const top = this.topMat = new THREE.MeshStandardMaterial({ map: boardTex(), roughness: 0.55 });
     const size = 8 * S * 2048 / (2048 - 80);
     const board = new THREE.Mesh(new THREE.BoxGeometry(size, 0.4, size), [side, side, top, side, side, side]);
     board.position.y = this.tableTop + 0.2; board.receiveShadow = board.castShadow = true;
@@ -78,6 +80,9 @@ export default class OcaView extends BaseView {
     this.queue = Promise.resolve();
     this.rollId = -1;
   }
+
+  // redraw the board labels after a language change
+  relabel() { this.topMat.map.dispose(); this.topMat.map = boardTex(); this.topMat.needsUpdate = true; }
 
   cellPos(i) { const [c, r] = CELLS[i]; return new THREE.Vector3((c - 3.5) * S, this.surface, (3.5 - r) * S); }
 

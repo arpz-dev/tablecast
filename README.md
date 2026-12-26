@@ -1,44 +1,50 @@
-# MesaPlay · Juegos de mesa en 3D con el móvil como mando
+# TableCast 🎲
 
-Una pantalla grande (TV, portátil, proyector) muestra la mesa en 3D y cada jugador usa su móvil como mando escaneando un QR. De 1 a 10 jugadores; si faltan, los huecos se rellenan con bots.
+**3D board games on the big screen. Everyone's phone is the controller.**
 
-## Juegos
+Put TableCast on a TV, laptop or projector and the board appears in 3D. Players scan a QR code with their phones and play from there. No app to install, no accounts: 1 to 10 players, and bots fill any empty seats.
 
-| Juego    | Jugadores | Notas |
-|----------|-----------|-------|
-| Parchís  | 2-4       | Reglas españolas: sale con 5, el 6 repite (y cuenta 7 sin fichas en casa), tres seises castigan, barreras, seguros, se come y se cuentan 20, llegar a meta cuenta 10. |
-| Dominó   | 2-4       | Doble seis. Con 4 jugadores, por parejas. Robo y paso automáticos, partida a 100 puntos. |
-| Ajedrez  | 1-10      | Reglas completas (enroque, al paso, coronación a dama, jaque mate, tablas). Con 1 jugador juegas contra la máquina; con más se forman equipos de blancas y negras que se turnan. |
-| La Oca   | 1-10      | Ocas, puentes, posada, dados, pozo, laberinto, cárcel y muerte. Hay que llegar exacto a la 63. |
+## Games
 
-Si hay más jugadores de los que admite un juego, el resto mira la partida desde el móvil.
+| Game        | Players | Highlights |
+|-------------|---------|------------|
+| Parcheesi   | 2-4     | Spanish *parchís* rules: roll a 5 to leave home, a 6 rolls again (and counts as 7 once all tokens are out), three sixes are punished, blockades, safe squares, capture for +20 steps and reach the goal for +10. |
+| Dominoes    | 2-4     | Double six. With 4 players you play in pairs. Drawing and passing happen automatically, first to 100 points wins. |
+| Chess       | 1-10    | Full rules (castling, en passant, promotion, checkmate, draws). Alone you face the computer; with more people, players split into White and Black teams and take turns. |
+| Goose Race  | 1-10    | The classic Game of the Goose: geese, bridges, the inn, dice, the well, the maze, jail and death. You must land exactly on 63. |
 
-## Cómo arrancarlo
+If more people join than a game can seat, the rest watch from their phones.
 
-Necesitas Node.js 18 o superior.
+## Getting started
+
+You need Node.js 18 or newer.
 
 ```bash
-cd mesaplay
 npm install
 npm start
 ```
 
-1. Abre `http://localhost:3000` en el ordenador o la tele (mejor a pantalla completa con el botón ⛶).
-2. Los móviles escanean el QR. **Tienen que estar en la misma red wifi** que el ordenador.
-3. El primero que entra es el anfitrión (👑): elige el juego y pulsa «Empezar» desde su móvil. También se puede elegir y empezar desde la pantalla (con el ratón, o con las flechas ← → e Intro, como con un mando de TV).
+1. Open `http://localhost:3000` on the computer or TV (use the ⛶ button for full screen).
+2. Players scan the QR code. **Phones must be on the same Wi-Fi network** as the computer.
+3. The first player to join is the host 👑: they pick a game and press *Start game* on their phone. You can also pick and start from the big screen with the mouse, or with ← → and Enter like a TV remote.
 
-Si el QR apunta a una IP que no es la buena (por ejemplo, con varias tarjetas de red), indícala a mano:
+If the QR code points to the wrong IP (for example, on a machine with several network cards), set it by hand:
 
 ```bash
 HOST_IP=192.168.1.50 npm start
 ```
 
-Para jugar con gente fuera de casa, expón el puerto 3000 con un túnel (ngrok, Cloudflare Tunnel…) y arranca con `PUBLIC_URL=https://tu-tunel.example npm start` para que el QR apunte allí.
+To play with people outside your home, expose port 3000 through a tunnel (ngrok, Cloudflare Tunnel…) and start with `PUBLIC_URL=https://your-tunnel.example npm start` so the QR code points there.
 
-## Estructura
+## Languages
 
-- `server.js`: servidor HTTP y WebSocket, salas con código de 4 letras, QR, bots.
-- `games/`: lógica de cada juego (el servidor manda, así nadie hace trampas).
-- `public/index.html`, `host.js` y `host.css`: la pantalla principal.
-- `public/scenes/`: escenas 3D con Three.js (tablero, fichas, dado, animaciones).
-- `public/play.html`, `play.js` y `play.css`: el mando del móvil.
+The interface is available in Spanish (default), English, French, Portuguese and Italian. Pick a language from the top bar on the big screen. Phones follow the big screen's language until a player picks their own on the phone, so everyone at the table can play in a different language. To add a language, copy the `en` block in `public/i18n.js`, translate it and add it to `LANGS`.
+
+## How it works
+
+- `server.js`: HTTP and WebSocket server, rooms with a 4-letter code, QR codes and bots.
+- `games/`: the rules of each game. The server is the source of truth, so nobody can cheat from their phone.
+- `public/index.html`, `host.js`, `host.css`: the big-screen app.
+- `public/scenes/`: the 3D scenes built with Three.js (boards, pieces, dice, animations).
+- `public/play.html`, `play.js`, `play.css`: the phone controller.
+- `public/i18n.js`: translations. The server sends message keys and every screen renders them in its own language.

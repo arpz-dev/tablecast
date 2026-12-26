@@ -24,11 +24,11 @@ function faceMat(a, b) {
   }
   return faceCache.get(key);
 }
-// caras: +x,-x,+y,-y,+z,-z — la superior (+y) muestra la ficha; "a" queda hacia -z
+// faces: +x,-x,+y,-y,+z,-z — the top (+y) shows the pips; "a" points towards -z
 const tileMats = (a, b) => [ivory, ivory, faceMat(a, b), back, ivory, ivory];
 const hiddenMats = [ivory, ivory, back, back, ivory, ivory];
 
-// Calcula posición y rotación de cada ficha de la cadena (forma de serpiente)
+// Position and rotation of every tile in the line of play (snake layout)
 function layoutChain(root, left, right) {
   const out = [];
   if (!root) return out;
@@ -41,7 +41,7 @@ function layoutChain(root, left, right) {
       const dbl = t.inner === t.outer;
       const len = dbl ? W : L;
       if (Math.abs(x + dir * len) > MAXX) {
-        // esquina: ficha en vertical que enlaza con la siguiente fila
+        // corner: a vertical tile links to the next row
         out.push({ id: t.id, a: t.inner, b: t.outer, x: x + dir * W / 2, z: z + side * ROW / 2, rot: side === 1 ? 0 : Math.PI });
         z += side * ROW; dir = -dir; x += dir * GAP;
         continue;
@@ -58,8 +58,8 @@ export default class DominoView extends BaseView {
   constructor(engine) {
     super(engine, { felt: '#0f5a3c', tableRadius: 16 });
     this.camBase = { dist: 15, height: 19, angle: 0 };
-    this.tiles = new Map();     // id -> mesh en la mesa
-    this.hands = [];            // por jugador, fichas de espaldas
+    this.tiles = new Map();     // id -> mesh on the table
+    this.hands = [];            // per player, face-down tiles
     this.labels = [];
     this.queue = Promise.resolve();
     this.playId = -1; this.key = '';
@@ -114,7 +114,7 @@ export default class DominoView extends BaseView {
 
   async apply(state) {
     this.setupPlayers(state.players);
-    // nueva ronda: limpiar mesa
+    // new round: clear the table
     const ids = new Set([state.root?.id, ...state.left.map(t => t.id), ...state.right.map(t => t.id)].filter(x => x != null));
     for (const [id, m] of this.tiles) if (!ids.has(id)) { this.scene.remove(m); this.tiles.delete(id); }
     const layout = layoutChain(state.root, state.left, state.right);
@@ -141,7 +141,7 @@ export default class DominoView extends BaseView {
     }
     this.syncHands(state.players, state.phase !== 'play');
     await Promise.all(anims);
-    // centrar la cámara en la cadena
+    // centre the camera on the line of play
     if (layout.length) {
       const zs = layout.map(t => t.z);
       const cz = (Math.min(...zs) + Math.max(...zs)) / 2;

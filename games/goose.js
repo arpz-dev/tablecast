@@ -1,33 +1,35 @@
-// Juego de la Oca (1-10 jugadores), casillas 0..63 en espiral.
+// Game of the Goose (1-10 players), squares 0..63 laid out in a spiral.
 const OCAS = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
+// Messages are sent as { k: key, p: params } and translated on each screen (see public/i18n.js).
+const msg = (k, p = {}) => ({ k, p });
 const SPECIAL = {
-  6: { kind: 'puente', to: 12, again: true, text: 'De puente a puente y tiro porque me lleva la corriente' },
-  12: { kind: 'puente', to: 6, again: true, text: 'De puente a puente y tiro porque me lleva la corriente' },
-  19: { kind: 'posada', lose: 1, text: 'La posada: pierde un turno' },
-  26: { kind: 'dados', to: 53, again: true, text: 'De dado a dado y tiro porque me ha tocado' },
-  53: { kind: 'dados', to: 26, again: true, text: 'De dado a dado y tiro porque me ha tocado' },
-  31: { kind: 'pozo', lose: 2, text: 'El pozo: pierde dos turnos' },
-  42: { kind: 'laberinto', to: 30, text: 'El laberinto: vuelve a la 30' },
-  56: { kind: 'carcel', lose: 2, text: 'La cárcel: pierde dos turnos' },
-  58: { kind: 'muerte', to: 1, text: 'La muerte: vuelve a empezar' },
+  6: { kind: 'bridge', to: 12, again: true },
+  12: { kind: 'bridge', to: 6, again: true },
+  19: { kind: 'inn', lose: 1 },
+  26: { kind: 'dice', to: 53, again: true },
+  53: { kind: 'dice', to: 26, again: true },
+  31: { kind: 'well', lose: 2 },
+  42: { kind: 'maze', to: 30 },
+  56: { kind: 'jail', lose: 2 },
+  58: { kind: 'death', to: 1 },
 };
 const rand6 = () => 1 + Math.floor(Math.random() * 6);
 
-class Oca {
-  static meta = { name: 'La Oca', min: 1, max: 10, botFill: 2, players: '1-10', desc: 'De oca a oca y tiro porque me toca. Hasta 10 jugadores en la carrera hacia la casilla 63.' };
+class Goose {
+  static meta = { name: 'Goose Race', min: 1, max: 10, botFill: 2, players: '1-10', desc: 'From goose to goose, roll again! Up to 10 players racing to square 63, dodging the inn, the well and the maze.' };
   static OCAS = OCAS; static SPECIAL = SPECIAL;
 
   constructor(seats) {
     this.players = seats.map(s => ({ ...s, pos: 0, skip: 0 }));
     this.turn = 0; this.die = null; this.rollId = 0; this.lastMove = null;
-    this.msg = `Empieza ${this.cur.name}`;
+    this.msg = msg('first', { name: this.cur.name });
     this.over = false; this.winner = null;
     this.advanceSkips();
   }
   get cur() { return this.players[this.turn]; }
 
   advanceSkips() {
-    // salta a los jugadores castigados
+    // skip players who are serving a penalty
     let guard = 0;
     while (this.cur.skip > 0 && guard++ < 50) {
       this.cur.skip--;
@@ -43,11 +45,11 @@ class Oca {
     let pos;
     for (let i = 1; i <= d; i++) { const t = pl.pos + i; path.push(t <= 63 ? t : 126 - t); }
     pos = path[path.length - 1];
-    let again = false, text = `${pl.name} saca un ${d}`;
+    let again = false, text = msg('g.roll', { name: pl.name, n: d });
     const jumps = [];
     if (pos === 63) {
       pl.pos = 63; this.over = true; this.winner = this.turn;
-      this.msg = `🏆 ¡${pl.name} llega al jardín de la oca y gana!`;
+      this.msg = msg('g.win', { name: pl.name });
       this.lastMove = { pi: this.turn, path, jumps, rollId: this.rollId };
       return;
     }
@@ -55,13 +57,13 @@ class Oca {
     if (oi >= 0) {
       const next = OCAS[oi + 1];
       if (next) { jumps.push(next); pos = next; }
-      again = true; text = `${pl.name}: ¡De oca a oca y tiro porque me toca!`;
+      again = true; text = msg('g.goose', { name: pl.name });
     } else if (SPECIAL[pos]) {
       const sp = SPECIAL[pos];
       if (sp.to != null) { jumps.push(sp.to); pos = sp.to; }
       if (sp.again) again = true;
       if (sp.lose) pl.skip = sp.lose;
-      text = `${pl.name}: ${sp.text}`;
+      text = msg('g.' + sp.kind, { name: pl.name });
     }
     pl.pos = pos;
     this.lastMove = { pi: this.turn, path, jumps, rollId: this.rollId };
@@ -71,7 +73,7 @@ class Oca {
 
   action(pid, m) {
     if (this.over) return;
-    if (this.cur.id !== pid) return { error: 'No es tu turno' };
+    if (this.cur.id !== pid) return { error: 'e.notTurn' };
     if (m.a === 'roll') this.roll();
   }
 
@@ -93,4 +95,4 @@ class Oca {
       msg: this.msg, turnName: this.cur.name, over: this.over, winner: this.winner };
   }
 }
-module.exports = Oca;
+module.exports = Goose;

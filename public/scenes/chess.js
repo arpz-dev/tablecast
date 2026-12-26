@@ -1,7 +1,7 @@
 import { THREE, BaseView, canvasTex, woodTexture, hop, animate, latheFromPoints, ease } from './common.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const S = 1.3;           // casilla
+const S = 1.3;           // square size
 const SCALE = 1.05;
 const base = [[0, 0], [0.44, 0], [0.45, 0.06], [0.4, 0.12], [0.33, 0.16], [0.3, 0.2]];
 const PROFILES = {
@@ -60,7 +60,7 @@ function boardTex() {
       const light = (r + f) % 2 === 1;
       g.fillStyle = light ? '#ead6b0' : '#8a5530';
       g.fillRect(m + f * s, m + (7 - r) * s, s, s);
-      // vetas
+      // wood grain
       for (let k = 0; k < 6; k++) {
         g.strokeStyle = light ? 'rgba(160,110,60,0.12)' : 'rgba(40,20,5,0.18)'; g.lineWidth = 2;
         g.beginPath(); const y = m + (7 - r) * s + Math.random() * s;
@@ -107,7 +107,7 @@ export default class ChessView extends BaseView {
   }
 
   trayPos(c) {
-    // piezas capturadas a los lados del tablero
+    // captured pieces sit beside the board
     const i = this.capCount[c]++;
     const x = (c === 'w' ? 1 : -1) * (6.6 + Math.floor(i / 8) * 0.9);
     const z = (c === 'w' ? -1 : 1) * ((i % 8) - 3.5) * 0.95;

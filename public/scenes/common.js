@@ -1,11 +1,11 @@
-// Utilidades 3D compartidas: motor, mesa, dado, animaciones y materiales.
+// Shared 3D helpers: engine, table, die, animations and materials.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export { THREE, RoundedBoxGeometry };
 
-// ---------- Animaciones ----------
+// ---------- Animations ----------
 const anims = new Set();
 export const ease = {
   linear: t => t,
@@ -28,7 +28,7 @@ function stepAnims(now) {
   }
 }
 
-// Mueve un objeto con un salto en arco
+// Moves an object along an arcing hop
 export function hop(obj, to, { height = 0.6, duration = 260, delay = 0 } = {}) {
   const from = obj.position.clone();
   return animate(duration, (e, t) => {
@@ -37,7 +37,7 @@ export function hop(obj, to, { height = 0.6, duration = 260, delay = 0 } = {}) {
   }, { delay });
 }
 
-// ---------- Texturas procedurales ----------
+// ---------- Procedural textures ----------
 export function canvasTex(w, h, draw, { repeat, aniso = 8 } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
@@ -77,7 +77,7 @@ export function feltTexture(color = '#0f5a3c') {
   }, { repeat: [6, 6] });
 }
 
-// ---------- Motor ----------
+// ---------- Engine ----------
 export class Engine {
   constructor(canvas) {
     this.canvas = canvas;
@@ -126,7 +126,7 @@ export class Engine {
     this.adapt(dt);
   }
 
-  // baja la resolución si el equipo va justo, para mantener la fluidez
+  // lower the resolution on slow machines to keep things smooth
   adapt(dt) {
     this.frameTimes.push(dt);
     if (this.frameTimes.length < 90) return;
@@ -136,7 +136,7 @@ export class Engine {
     else if (avg < 1 / 58 && this.dpr < this.maxDpr) { this.dpr = Math.min(this.maxDpr, this.dpr + 0.25); this.renderer.setPixelRatio(this.dpr); this.resize(); }
   }
 
-  // Render puntual a imagen (miniaturas de las tarjetas)
+  // One-off render to an image (card thumbnails)
   snapshot(view, w, h) {
     const prevView = this.view, prevScene = this.scene, prevAspect = this.camera.aspect;
     const size = new THREE.Vector2(); this.renderer.getSize(size);
@@ -157,7 +157,7 @@ export class Engine {
   }
 }
 
-// ---------- Escena base con mesa y luces ----------
+// ---------- Base scene with table and lights ----------
 export class BaseView {
   constructor(engine, { felt = '#123a5c', tableRadius = 16 } = {}) {
     this.engine = engine;
@@ -176,7 +176,7 @@ export class BaseView {
     s.add(key);
     const rim = new THREE.DirectionalLight('#8a6cff', 0.9); rim.position.set(-14, 8, -14); s.add(rim);
 
-    // mesa redonda de madera con tapete
+    // round wooden table with felt
     const wood = new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.55, metalness: 0.05 });
     const table = new THREE.Mesh(new THREE.CylinderGeometry(tableRadius + 1.2, tableRadius + 0.6, 1.2, 96), wood);
     table.position.y = -0.62; table.receiveShadow = true; s.add(table);
@@ -185,7 +185,7 @@ export class BaseView {
     top.position.y = -0.0; top.receiveShadow = true; s.add(top);
     this.tableTop = 0.025;
 
-    // suelo con brillo suave
+    // floor with a soft glow
     const floor = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshStandardMaterial({ color: '#100c26', roughness: 1 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -9; s.add(floor);
     const glow = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshBasicMaterial({
@@ -199,7 +199,7 @@ export class BaseView {
     this.dragYaw = 0; this.dragPitch = 0;
   }
 
-  // cámara con ligera oscilación para dar vida a la escena
+  // gently swaying camera to keep the scene alive
   updateCamera(t) {
     const b = this.camBase;
     const ang = b.angle + this.orbit + this.dragYaw + (this.autoOrbit ? t * this.autoOrbit : Math.sin(t * 0.15) * 0.06);
@@ -209,7 +209,7 @@ export class BaseView {
   }
 
   onResize(aspect) {
-    // en pantallas estrechas alejamos la cámara
+    // pull the camera back on narrow screens
     this.aspectScale = aspect < 1.6 ? Math.min(1.9, 1.6 / aspect) : 1;
   }
 
@@ -232,7 +232,7 @@ export class BaseView {
   }
 }
 
-// ---------- Materiales de fichas ----------
+// ---------- Token materials ----------
 const matCache = new Map();
 export function plastic(color, opts = {}) {
   const key = color + JSON.stringify(opts);
@@ -244,7 +244,7 @@ export function plastic(color, opts = {}) {
   return matCache.get(key);
 }
 
-// ---------- Dado ----------
+// ---------- Die ----------
 const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
 export function pipFace(n, { bg = '#fbfbf7', pip = '#16162a', red = true } = {}) {
   return canvasTex(256, 256, (g, w) => {
@@ -255,7 +255,7 @@ export function pipFace(n, { bg = '#fbfbf7', pip = '#16162a', red = true } = {})
     }
   });
 }
-// caras de BoxGeometry: +x,-x,+y,-y,+z,-z
+// BoxGeometry faces: +x,-x,+y,-y,+z,-z
 const FACE_VALUES = [2, 5, 1, 6, 3, 4];
 const UP_ROT = {
   1: new THREE.Euler(0, 0, 0), 6: new THREE.Euler(Math.PI, 0, 0), 2: new THREE.Euler(0, 0, Math.PI / 2),
@@ -281,7 +281,7 @@ export class Die {
     const tmp = new THREE.Quaternion();
     await animate(1100, (e, t) => {
       m.position.lerpVectors(start, end, e);
-      // dos botes
+      // two bounces
       const b = t < 0.6 ? Math.sin(t / 0.6 * Math.PI) * 2.4 : Math.sin((t - 0.6) / 0.4 * Math.PI) * 0.5;
       m.position.y = h + b;
       tmp.setFromAxisAngle(axis, spin * Math.pow(1 - e, 2));
@@ -290,14 +290,14 @@ export class Die {
   }
 }
 
-// ---------- Fichas de revolución ----------
+// ---------- Lathe-turned pieces ----------
 export function latheFromPoints(pts, segments = 40) {
   const g = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), segments);
   g.computeVertexNormals();
   return g;
 }
 
-// Etiqueta flotante (sprite con texto)
+// Floating label (text sprite)
 export function labelSprite(text, { color = '#fff', bg = 'rgba(15,12,40,0.85)', size = 1, border = null } = {}) {
   const tex = canvasTex(512, 128, (g, w, h) => {
     g.font = '700 64px Inter, system-ui, sans-serif';

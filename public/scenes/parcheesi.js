@@ -1,6 +1,6 @@
 import { THREE, BaseView, canvasTex, woodTexture, plastic, Die, hop, animate, latheFromPoints, labelSprite, wait, ease } from './common.js';
 
-const C = 0.8;                         // tamaño de casilla en unidades del mundo
+const C = 0.8;                         // square size in world units
 const BOARD = 19 * C;
 const CLASSIC = ['#ffcc00', '#2f7bff', '#ff3b4e', '#22c55e'];
 const exitOf = arm => 17 * arm + 13;
@@ -21,7 +21,7 @@ function boardTexture(armColors) {
   const P = (x, y) => [(x + 9.5) * u, (9.5 - y) * u];
   return canvasTex(W, W, g => {
     g.fillStyle = '#f6eedd'; g.fillRect(0, 0, W, W);
-    // casas en las esquinas
+    // home bases in the corners
     for (let arm = 0; arm < 4; arm++) {
       const col = armColors[arm];
       const [cx, cy] = P(...homeCenter(arm));
@@ -32,7 +32,7 @@ function boardTexture(armColors) {
       g.fillStyle = col + '55';
       for (let k = 0; k < 4; k++) { const [x, y] = P(...homeSpot(arm, k)); g.beginPath(); g.arc(x, y, 0.42 * u, 0, Math.PI * 2); g.fill(); }
     }
-    // centro: triángulos hacia cada brazo
+    // centre: triangles pointing at each arm
     const center = [[-1.5, -1.5], [1.5, -1.5]];
     for (let arm = 0; arm < 4; arm++) {
       const [a, b] = center.map(p => P(...rot(p, arm)));
@@ -45,13 +45,13 @@ function boardTexture(armColors) {
       g.fillStyle = fill; g.fillRect(px - u / 2, py - u / 2, u, u);
       g.strokeStyle = stroke; g.lineWidth = 3; g.strokeRect(px - u / 2, py - u / 2, u, u);
     };
-    // pasillos
+    // home lanes
     for (let arm = 0; arm < 4; arm++) for (let j = 0; j < 7; j++) {
       cell(...corridorCell(arm, j), armColors[arm]);
       const [px, py] = P(...corridorCell(arm, j));
       g.fillStyle = 'rgba(255,255,255,0.18)'; g.beginPath(); g.arc(px, py, u * 0.3, 0, Math.PI * 2); g.fill();
     }
-    // recorrido
+    // main track
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i < 68; i++) {
       const [x, y] = trackCell(i);
@@ -131,7 +131,7 @@ export default class ParchisView extends BaseView {
     return trackCell((exitOf(arm) + p) % 68);
   }
 
-  // posiciones finales con separación cuando hay dos fichas en la misma casilla
+  // final positions, spread apart when two tokens share a square
   layout(state) {
     const groups = new Map(), out = new Map();
     state.players.forEach((pl, pi) => pl.pieces.forEach((p, k) => {

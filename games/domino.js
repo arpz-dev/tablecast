@@ -1,11 +1,13 @@
-// Dominó doble seis (2-4 jugadores; con 4 se juega por parejas). Partida a 100 puntos.
+// Double-six dominoes (2-4 players; with 4 it is played in pairs). First to 100 points.
+// Messages are sent as { k: key, p: params } and translated on each screen (see public/i18n.js).
+const msg = (k, p = {}) => ({ k, p });
 const TARGET = 100;
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const pips = t => t.a + t.b;
 
 class Domino {
-  static meta = { name: 'Dominó', min: 2, max: 4, botFill: 4, players: '2-4', desc: 'Doble seis. Con cuatro jugadores, por parejas. Coloca tus fichas, cierra la mesa y llega a 100 puntos.' };
+  static meta = { name: 'Dominoes', min: 2, max: 4, botFill: 4, players: '2-4', desc: 'Double six. With four players you team up in pairs. Match the ends, block the table and race to 100 points.' };
 
   constructor(seats) {
     this.players = seats.map((s, i) => ({ ...s, hand: [], team: seats.length === 4 ? i % 2 : i }));
@@ -32,7 +34,7 @@ class Domino {
       this.players.forEach((p, i) => p.hand.forEach(t => { if (t.a === t.b && t.a * 2 > best) { best = t.a * 2; this.turn = i; } }));
       if (best < 0) this.turn = 0;
     }
-    this.msg = `Ronda ${this.round}: empieza ${this.cur.name}`;
+    this.msg = msg('d.round', { n: this.round, name: this.cur.name });
   }
 
   get cur() { return this.players[this.turn]; }
@@ -56,9 +58,9 @@ class Domino {
   play(id, side) {
     const pl = this.cur;
     const idx = pl.hand.findIndex(t => t.id === id);
-    if (idx < 0) return { error: 'No tienes esa ficha' };
+    if (idx < 0) return { error: 'e.noTile' };
     const t = pl.hand[idx], sides = this.sidesFor(t);
-    if (!sides.length) return { error: 'Esa ficha no encaja' };
+    if (!sides.length) return { error: 'e.noFit' };
     if (!side || !sides.includes(side)) side = sides[0];
     pl.hand.splice(idx, 1);
     if (!this.root) { this.root = { id: t.id, a: t.a, b: t.b }; side = 'C'; }
@@ -69,22 +71,22 @@ class Domino {
     }
     this.passes = 0; this.playId++;
     this.lastPlay = { pi: this.turn, id: t.id, side };
-    this.msg = `${pl.name} coloca ${t.a}|${t.b}`;
+    this.msg = msg('d.play', { name: pl.name, a: t.a, b: t.b });
     if (!pl.hand.length) return this.endRound(this.turn, false);
     this.turn = (this.turn + 1) % this.players.length;
   }
 
-  // Robar automáticamente o pasar
+  // Draw automatically or pass
   autoDrawOrPass() {
     const pl = this.cur;
     if (this.boneyard.length > (this.players.length === 2 ? 0 : 0)) {
       pl.hand.push(this.boneyard.pop());
-      this.msg = `${pl.name} roba ficha`;
+      this.msg = msg('d.draw', { name: pl.name });
       this.playId++;
       return;
     }
     this.passes++;
-    this.msg = `${pl.name} pasa`;
+    this.msg = msg('d.pass', { name: pl.name });
     this.playId++;
     if (this.passes >= this.players.length) return this.endRound(null, true);
     this.turn = (this.turn + 1) % this.players.length;
@@ -95,25 +97,25 @@ class Domino {
     const groups = [...new Set(this.players.map(p => p.team))];
     let wg;
     if (blocked) {
-      // gana quien (o la pareja) tenga menos puntos en mano
+      // the player (or pair) with the fewest pips in hand wins
       wg = groups.reduce((b, g) => groupPips(g) < groupPips(b) ? g : b, groups[0]);
       winnerSeat = this.players.findIndex(p => p.team === wg);
     } else wg = this.players[winnerSeat].team;
     const pts = groups.filter(g => g !== wg).reduce((s, g) => s + groupPips(g), 0);
     this.scores[wg] += pts;
     this.prevWinner = winnerSeat;
-    const wname = this.teams ? `Pareja ${wg === 0 ? 'A' : 'B'}` : this.players[winnerSeat].name;
-    this.msg = `${blocked ? 'Mesa cerrada. ' : '¡Dominó! '}${wname} suma ${pts} puntos`;
+    const wname = this.teams ? { team: wg === 0 ? 'A' : 'B' } : this.players[winnerSeat].name;
+    this.msg = msg(blocked ? 'd.blocked' : 'd.domino', { name: wname, pts });
     this.roundResult = { winnerSeat, team: wg, pts, blocked };
     if (this.scores[wg] >= TARGET) {
       this.over = true; this.phase = 'over'; this.winner = winnerSeat; this.winnerTeam = wg;
-      this.msg = `🏆 ¡${wname} gana la partida con ${this.scores[wg]} puntos!`;
+      this.msg = msg('d.win', { name: wname, pts: this.scores[wg] });
     } else this.phase = 'roundEnd';
   }
 
   action(pid, m) {
     if (this.over || this.phase !== 'play') return;
-    if (this.cur.id !== pid) return { error: 'No es tu turno' };
+    if (this.cur.id !== pid) return { error: 'e.notTurn' };
     if (m.a === 'play') return this.play(Number(m.id), m.side);
   }
 
@@ -121,7 +123,7 @@ class Domino {
     if (this.over) return null;
     if (this.phase === 'roundEnd') return 'system';
     if (this.cur.bot) return this.cur.id;
-    if (!this.playable().length) return 'system'; // humano sin jugada: robar/pasar solo
+    if (!this.playable().length) return 'system'; // human with no legal tile: draw/pass for them
     return null;
   }
   botDelay() { return this.phase === 'roundEnd' ? 5500 : this.cur.bot ? 1200 : 900; }

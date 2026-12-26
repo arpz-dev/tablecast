@@ -1,4 +1,4 @@
-// MesaPlay — servidor de salas: sirve la web, gestiona salas por WebSocket y ejecuta la lógica de los juegos.
+// TableCast — room server: serves the web app, manages rooms over WebSocket and runs the game logic.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -7,18 +7,19 @@ const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
 
 const GAMES = {
-  parchis: require('./games/parchis'),
+  parcheesi: require('./games/parcheesi'),
   domino: require('./games/domino'),
-  ajedrez: require('./games/chess'),
-  oca: require('./games/oca'),
+  chess: require('./games/chess'),
+  goose: require('./games/goose'),
 };
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 const THREE_DIR = path.join(__dirname, 'node_modules', 'three');
 const MAX_PLAYERS = 10;
+const LANGS = ['es', 'en', 'fr', 'pt', 'it'];
 
-// IP de la red local para que el QR apunte a algo accesible desde el móvil.
+// LAN IP so the QR code points somewhere phones can reach.
 function lanIP() {
   if (process.env.HOST_IP) return process.env.HOST_IP;
   const nets = os.networkInterfaces();
@@ -39,7 +40,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 
 function sendFile(res, file) {
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404); res.end('No encontrado'); return; }
+    if (err) { res.writeHead(404); res.end('Not found'); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(data);
   });
@@ -57,10 +58,10 @@ const server = http.createServer((req, res) => {
   sendFile(res, file);
 });
 
-// ---------------- Salas ----------------
+// ---------------- Rooms ----------------
 const rooms = new Map();
 const COLORS = ['#ffcc00', '#2f7bff', '#ff3b4e', '#22c55e', '#a855f7', '#ff8a00', '#14d3e0', '#ff5fb7', '#f5f5f5', '#8b5a2b'];
-const BOT_NAMES = ['Robotina', 'Bitín', 'Chispa', 'Turbo', 'Pixel', 'Nano', 'Rulo', 'Tuerca'];
+const BOT_NAMES = ['Botley', 'Sparky', 'Gizmo', 'Turbo', 'Pixel', 'Nano', 'Widget', 'Bolt'];
 
 function makeCode() {
   const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -73,7 +74,7 @@ const send = (ws, msg) => { if (ws && ws.readyState === 1) ws.send(JSON.stringif
 
 function lobbyInfo(room) {
   return {
-    t: 'lobby', code: room.code, joinUrl: room.joinUrl, qr: room.qr, selected: room.selected, fillBots: room.fillBots,
+    t: 'lobby', code: room.code, joinUrl: room.joinUrl, qr: room.qr, selected: room.selected, fillBots: room.fillBots, lang: room.lang,
     players: room.players.map(p => ({ id: p.id, name: p.name, color: p.color, avatar: p.avatar, online: !!p.ws, vip: p.id === room.vip })),
     playing: !!room.game, games: Object.fromEntries(Object.entries(GAMES).map(([k, g]) => [k, g.meta])),
   };
@@ -140,7 +141,7 @@ const wss = new WebSocketServer({ server });
 wss.on('connection', ws => {
   ws.on('message', async raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
-    try { await handle(ws, m); } catch (e) { console.error(e); send(ws, { t: 'error', msg: 'Error interno' }); }
+    try { await handle(ws, m); } catch (e) { console.error(e); send(ws, { t: 'error', msg: 'e.internal' }); }
   });
   ws.on('close', () => {
     const room = ws.room; if (!room) return;
@@ -157,7 +158,7 @@ async function handle(ws, m) {
       const code = makeCode();
       const joinUrl = `${PUBLIC_URL}/play?r=${code}`;
       const qr = await QRCode.toString(joinUrl, { type: 'svg', margin: 1, color: { dark: '#0b0b24', light: '#ffffff' } });
-      room = { code, joinUrl, qr, players: [], selected: 'parchis', fillBots: true, game: null, vip: null };
+      room = { code, joinUrl, qr, players: [], selected: 'parcheesi', fillBots: true, game: null, vip: null, lang: LANGS.includes(m.lang) ? m.lang : 'es' };
       rooms.set(code, room);
     }
     room.host = ws; ws.room = room; ws.isHost = true;
@@ -168,12 +169,12 @@ async function handle(ws, m) {
 
   if (m.t === 'join') {
     const room = rooms.get(String(m.code || '').toUpperCase());
-    if (!room) return send(ws, { t: 'error', msg: 'Sala no encontrada. Revisa el código.' });
+    if (!room) return send(ws, { t: 'error', msg: 'e.noRoom' });
     let p = m.pid && room.players.find(x => x.id === m.pid);
     if (!p) {
-      if (room.players.length >= MAX_PLAYERS) return send(ws, { t: 'error', msg: 'La sala está llena (10 jugadores).' });
+      if (room.players.length >= MAX_PLAYERS) return send(ws, { t: 'error', msg: 'e.full' });
       const used = new Set(room.players.map(x => x.color));
-      p = { id: uid(), name: String(m.name || 'Jugador').slice(0, 14), avatar: String(m.avatar || '😀').slice(0, 4),
+      p = { id: uid(), name: String(m.name || 'Player').slice(0, 14), avatar: String(m.avatar || '😀').slice(0, 4),
         color: COLORS.find(c => !used.has(c)) };
       room.players.push(p);
       if (!room.vip) room.vip = p.id;
@@ -194,6 +195,9 @@ async function handle(ws, m) {
   switch (m.t) {
     case 'select':
       if (isVip && GAMES[m.game] && !room.game) { room.selected = m.game; broadcastLobby(room); }
+      break;
+    case 'lang':
+      if (ws.isHost && LANGS.includes(m.lang)) { room.lang = m.lang; broadcastLobby(room); }
       break;
     case 'fillBots':
       if (isVip && !room.game) { room.fillBots = !!m.value; broadcastLobby(room); }
@@ -227,7 +231,7 @@ async function handle(ws, m) {
   }
 }
 
-// Limpieza de salas abandonadas
+// Clean up abandoned rooms
 setInterval(() => {
   const now = Date.now();
   for (const [code, r] of rooms) {
@@ -237,7 +241,7 @@ setInterval(() => {
 }, 60 * 1000);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n  MesaPlay listo`);
-  console.log(`  Pantalla (TV/ordenador): http://localhost:${PORT}`);
-  console.log(`  Móviles se unen en:      ${PUBLIC_URL}/play\n`);
+  console.log(`\n  TableCast is ready`);
+  console.log(`  Big screen (TV/computer): http://localhost:${PORT}`);
+  console.log(`  Phones join at:           ${PUBLIC_URL}/play\n`);
 });

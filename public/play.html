@@ -6,47 +6,47 @@
 <meta name="theme-color" content="#0b0a1d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>MesaPlay · Mando</title>
+<title>TableCast · Controller</title>
 <link rel="stylesheet" href="/play.css">
 </head>
 <body>
 <div id="app">
-  <!-- unirse -->
+  <!-- join -->
   <section id="sJoin" class="screen">
-    <div class="brand"><span class="logo-mark"><i></i><i></i><i></i></span>Mesa<b>Play</b></div>
-    <h1>¡A jugar!</h1>
-    <label>Código de sala<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></label>
-    <label>Tu nombre<input id="name" maxlength="14" autocomplete="nickname" placeholder="¿Cómo te llamas?"></label>
-    <div class="lbl">Elige avatar</div>
+    <div class="toprow"><div class="brand"><span class="logo-mark"><i></i><i></i><i></i></span>Table<b>Cast</b></div><span id="langJoin"></span></div>
+    <h1 data-i18n="letsPlay">Let’s play!</h1>
+    <label><span data-i18n="roomCode">Room code</span><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></label>
+    <label><span data-i18n="yourName">Your name</span><input id="name" maxlength="14" autocomplete="nickname" data-i18n-ph="namePh"></label>
+    <div class="lbl" data-i18n="pickAvatar">Pick an avatar</div>
     <div class="avatars" id="avatars"></div>
-    <button class="btn primary big" id="joinBtn">Entrar</button>
+    <button class="btn primary big" id="joinBtn" data-i18n="join">Join</button>
     <div class="err" id="err"></div>
   </section>
 
-  <!-- sala de espera -->
+  <!-- lobby -->
   <section id="sLobby" class="screen hidden">
     <div class="me" id="meCard"></div>
     <div id="vipBox" class="hidden">
-      <div class="lbl">Elige el juego</div>
+      <div class="lbl" data-i18n="chooseGame">Choose a game</div>
       <div class="gpick" id="gpick"></div>
-      <label class="switch"><input type="checkbox" id="bots"><span class="slider"></span>Completar con bots</label>
-      <button class="btn primary big" id="startBtn">▶ Empezar partida</button>
+      <label class="switch"><input type="checkbox" id="bots"><span class="slider"></span><span data-i18n="fillBots">Fill empty seats with bots</span></label>
+      <button class="btn primary big" id="startBtn">▶ <span data-i18n="startGame">Start game</span></button>
     </div>
     <div id="waitBox" class="wait hidden"></div>
-    <div class="lbl">En la sala</div>
+    <div class="lbl" data-i18n="inRoom">In the room</div>
     <div class="plist" id="plist"></div>
-    <button class="btn ghost" id="leaveBtn">Salir de la sala</button>
+    <button class="btn ghost" id="leaveBtn" data-i18n="leaveRoom">Leave the room</button>
   </section>
 
-  <!-- partida -->
+  <!-- game -->
   <section id="sGame" class="screen hidden">
     <header class="gbar">
       <div class="who" id="who"></div>
-      <div class="gname" id="gname"></div>
+      <div class="gright"><div class="gname" id="gname"></div><span id="langGame"></span></div>
     </header>
     <div class="status" id="status"></div>
     <div class="area" id="area"></div>
-    <footer class="gfoot hidden" id="vipFoot"><button class="btn ghost small" id="endBtn">Terminar partida</button></footer>
+    <footer class="gfoot hidden" id="vipFoot"><button class="btn ghost small" id="endBtn" data-i18n="endGame">End game</button></footer>
   </section>
 </div>
 <div class="sheet hidden" id="sheet"><div class="sheet-card" id="sheetCard"></div></div>

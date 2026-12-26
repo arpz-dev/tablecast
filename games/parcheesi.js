@@ -1,12 +1,14 @@
-// Parchís (reglas españolas, 2-4 jugadores)
-// Progreso de cada ficha: -1 = casa, 0..63 = recorrido (desde su salida), 64..70 = pasillo, 71 = meta.
+// Parcheesi (Spanish parchís rules, 2-4 players)
+// Token progress: -1 = home, 0..63 = main track (from its start square), 64..70 = home lane, 71 = goal.
+// Messages are sent as { k: key, p: params } and translated on each screen (see public/i18n.js).
+const msg = (k, p = {}) => ({ k, p });
 const TRACK = 68, GOAL = 71, LAST_TRACK = 63;
 const isSafe = abs => [3, 8, 13].includes(abs % 17);
 const exitOf = arm => 17 * arm + 13;
 const rand6 = () => 1 + Math.floor(Math.random() * 6);
 
-class Parchis {
-  static meta = { name: 'Parchís', min: 2, max: 4, botFill: 4, players: '2-4', desc: 'El clásico de toda la vida: saca con un 5, come, cuenta 20 y llega a casa con tus cuatro fichas.' };
+class Parcheesi {
+  static meta = { name: 'Parcheesi', min: 2, max: 4, botFill: 4, players: '2-4', desc: 'The timeless classic: roll a 5 to leave home, capture rivals for 20 bonus steps and bring all four tokens to the goal.' };
 
   constructor(seats) {
     const arms = seats.length === 2 ? [0, 2] : seats.length === 3 ? [0, 1, 2] : [0, 1, 2, 3];
@@ -16,7 +18,7 @@ class Parchis {
     this.die = null; this.rollId = 0; this.moveId = 0;
     this.sixes = 0; this.bonus = []; this.steps = 0;
     this.lastMoved = null; this.lastMove = null;
-    this.msg = `Empieza ${this.cur.name}`;
+    this.msg = msg('first', { name: this.cur.name });
     this.over = false; this.winner = null;
   }
   get cur() { return this.players[this.turn]; }
@@ -31,7 +33,7 @@ class Parchis {
 
   corridorCount(pl, p) { return pl.pieces.filter(x => x === p).length; }
 
-  // Devuelve {to, capture} o null
+  // Returns {to, capture} or null
   tryMove(pi, k, steps, isExitRoll) {
     const pl = this.players[pi], p = pl.pieces[k];
     if (p === GOAL) return null;
@@ -81,8 +83,8 @@ class Parchis {
       if (k != null && pl.pieces[k] >= 0 && pl.pieces[k] <= LAST_TRACK) {
         pl.pieces[k] = -1; this.moveId++;
         this.lastMove = { pi: this.turn, k, penalty: true };
-        this.msg = `¡Tres seises! ${pl.name} vuelve a casa una ficha`;
-      } else this.msg = `¡Tres seises! ${pl.name} pierde el turno`;
+        this.msg = msg('p.six3home', { name: pl.name });
+      } else this.msg = msg('p.six3lose', { name: pl.name });
       return this.nextTurn();
     }
     const allOut = !pl.pieces.includes(-1);
@@ -90,16 +92,16 @@ class Parchis {
     this.phase = 'move';
     const opts = this.options();
     if (!opts.length) {
-      this.msg = `${pl.name} sacó un ${this.die} y no puede mover`;
+      this.msg = msg('p.noMove', { name: pl.name, n: this.die });
       return this.afterMove();
     }
-    this.msg = `${pl.name} sacó un ${this.die}${this.steps === 7 ? ' (cuenta 7)' : ''}`;
+    this.msg = msg(this.steps === 7 ? 'p.rolled7' : 'p.rolled', { name: pl.name, n: this.die });
   }
 
   doMove(k) {
     const opts = this.options();
     const o = opts.find(x => x.k === k);
-    if (!o) return { error: 'Esa ficha no puede moverse' };
+    if (!o) return { error: 'e.cantMove' };
     const pl = this.cur, from = pl.pieces[k];
     pl.pieces[k] = o.r.to;
     this.lastMoved = k; this.moveId++;
@@ -110,14 +112,14 @@ class Parchis {
       const v = this.players[o.r.capture.pi];
       v.pieces[o.r.capture.k] = -1;
       this.bonus.push(20);
-      this.msg = `¡${pl.name} se come a ${v.name}! Cuenta 20`;
+      this.msg = msg('p.capture', { name: pl.name, victim: v.name });
     } else if (o.r.to === GOAL) {
       this.bonus.push(10);
-      this.msg = `¡${pl.name} llega a meta! Cuenta 10`;
-    } else if (from === -1) this.msg = `${pl.name} saca ficha`;
+      this.msg = msg('p.goal', { name: pl.name });
+    } else if (from === -1) this.msg = msg('p.out', { name: pl.name });
     if (pl.pieces.every(p => p === GOAL)) {
       this.over = true; this.phase = 'over'; this.winner = this.turn;
-      this.msg = `🏆 ¡${pl.name} gana la partida!`;
+      this.msg = msg('win', { name: pl.name });
       return;
     }
     this.afterMove();
@@ -131,7 +133,7 @@ class Parchis {
     }
     if (this.die === 6 && this.sixes > 0 && this.sixes < 3) {
       this.phase = 'roll';
-      this.msg += ' · ¡Repite tirada!';
+      this.msg = { ...this.msg, again: true };
       return;
     }
     this.nextTurn();
@@ -145,7 +147,7 @@ class Parchis {
 
   action(pid, m) {
     if (this.over) return;
-    if (this.cur.id !== pid) return { error: 'No es tu turno' };
+    if (this.cur.id !== pid) return { error: 'e.notTurn' };
     if (m.a === 'roll' && this.phase === 'roll') { this.roll(); return; }
     if (m.a === 'move' && (this.phase === 'move' || this.phase === 'bonus')) return this.doMove(Number(m.k));
   }
@@ -199,4 +201,4 @@ class Parchis {
     };
   }
 }
-module.exports = Parchis;
+module.exports = Parcheesi;

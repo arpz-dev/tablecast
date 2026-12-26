@@ -1,4 +1,6 @@
-// Ajedrez. 2 jugadores o por equipos (blancas/negras se reparten a los jugadores y se turnan). Con 1 jugador, contra la máquina.
+// Chess. 1v1 or in teams (players are split into White and Black and take turns). With a single player, you face the computer.
+// Messages are sent as { k: key, p: params } and translated on each screen (see public/i18n.js).
+const msg = (k, p = {}) => ({ k, p });
 const VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
 const N_OFF = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
 const K_OFF = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -6,10 +8,9 @@ const sq = (f, r) => r * 8 + f;
 const fileOf = s => s & 7, rankOf = s => s >> 3;
 const NAMES = 'abcdefgh';
 const sqName = s => NAMES[fileOf(s)] + (rankOf(s) + 1);
-const PIECE_ES = { P: '', N: 'C', B: 'A', R: 'T', Q: 'D', K: 'R' };
 
 class Chess {
-  static meta = { name: 'Ajedrez', min: 2, max: 10, botFill: 2, players: '1-10', desc: 'Uno contra uno, contra la máquina o por equipos: blancas contra negras, turnándoos cada jugada.' };
+  static meta = { name: 'Chess', min: 2, max: 10, botFill: 2, players: '1-10', desc: 'Head to head, against the computer or in teams: White versus Black, taking turns move by move.' };
 
   constructor(seats) {
     this.players = seats.map((s, i) => ({ ...s, side: i % 2 === 0 ? 'w' : 'b' }));
@@ -29,13 +30,13 @@ class Chess {
     this.lastMove = null; this.moveId = 0; this.history = [];
     this.captured = { w: [], b: [] };
     this.over = false; this.winner = null; this.result = null;
-    this.msg = 'Empiezan las blancas';
+    this.msg = msg('c.first');
   }
 
   team(c) { return this.players.filter(p => p.side === c); }
   get curPlayer() { const t = this.team(this.side); return t[this.teamPtr[this.side] % t.length]; }
 
-  // ---------- motor ----------
+  // ---------- engine ----------
   attacked(s, by, B = this.board) {
     const f0 = fileOf(s), r0 = rankOf(s);
     const at = (f, r) => (f >= 0 && f < 8 && r >= 0 && r < 8) ? B[sq(f, r)] : undefined;
@@ -144,11 +145,13 @@ class Chess {
 
   inCheck(c = this.side) { return this.attacked(this.kingSq(c), c === 'w' ? 'b' : 'w'); }
 
-  // ---------- partida ----------
+  // ---------- game flow ----------
   apply(m) {
     const p = this.board[m.from];
     const capBefore = m.ep ? this.board[m.to + (p.c === 'w' ? -8 : 8)] : this.board[m.to];
-    const san = m.castle ? (m.castle === 'K' ? 'O-O' : 'O-O-O') : `${PIECE_ES[p.t]}${capBefore ? (p.t === 'P' ? NAMES[fileOf(m.from)] : '') + 'x' : ''}${sqName(m.to)}${m.promo ? '=D' : ''}`;
+    // move notation: the piece letter (t) is localised on screen, the rest (s) is universal
+    const san = m.castle ? { t: null, s: m.castle === 'K' ? 'O-O' : 'O-O-O' }
+      : { t: p.t, s: `${capBefore ? (p.t === 'P' ? NAMES[fileOf(m.from)] : '') + 'x' : ''}${sqName(m.to)}`, promo: !!m.promo };
     const mover = this.curPlayer;
     this.make(m);
     if (capBefore) this.captured[capBefore.c].push(capBefore.t);
@@ -158,27 +161,26 @@ class Chess {
     this.history.push(san);
     const legal = this.legal();
     const check = this.inCheck();
-    const sideName = c => c === 'w' ? 'blancas' : 'negras';
     if (!legal.length) {
       this.over = true;
-      if (check) { this.winner = p.c; this.result = 'mate'; this.msg = `🏆 ¡Jaque mate! Ganan las ${sideName(p.c)}`; }
-      else { this.result = 'tablas'; this.msg = 'Tablas por ahogado'; }
-    } else if (this.board.filter(Boolean).length === 2) { this.over = true; this.result = 'tablas'; this.msg = 'Tablas: sólo quedan los reyes'; }
-    else if (this.half >= 100) { this.over = true; this.result = 'tablas'; this.msg = 'Tablas por la regla de 50 movimientos'; }
-    else this.msg = `${mover.name}: ${san}${check ? ' · ¡Jaque!' : ''}`;
+      if (check) { this.winner = p.c; this.result = 'mate'; this.msg = msg('c.mate', { side: p.c }); }
+      else { this.result = 'draw'; this.msg = msg('c.stalemate'); }
+    } else if (this.board.filter(Boolean).length === 2) { this.over = true; this.result = 'draw'; this.msg = msg('c.kings'); }
+    else if (this.half >= 100) { this.over = true; this.result = 'draw'; this.msg = msg('c.fifty'); }
+    else this.msg = msg(check ? 'c.check' : 'c.move', { name: mover.name, san });
     this.check = check && !this.over;
   }
 
   action(pid, m) {
     if (this.over) return;
-    if (this.curPlayer.id !== pid) return { error: 'No es tu turno' };
+    if (this.curPlayer.id !== pid) return { error: 'e.notTurn' };
     if (m.a !== 'move') return;
     const mv = this.legal().find(x => x.from === Number(m.from) && x.to === Number(m.to));
-    if (!mv) return { error: 'Movimiento no válido' };
+    if (!mv) return { error: 'e.illegal' };
     this.apply(mv);
   }
 
-  // ---------- IA ----------
+  // ---------- AI ----------
   evaluate() {
     let s = 0;
     for (let i = 0; i < 64; i++) {
