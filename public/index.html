@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MesaPlay · Juegos de mesa en 3D</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='22' width='100' height='100' fill='%238b5cf6'/><circle cx='30' cy='30' r='10' fill='white'/><circle cx='70' cy='70' r='10' fill='white'/><circle cx='50' cy='50' r='10' fill='white'/></svg>">
+<link rel="stylesheet" href="/host.css">
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="shade" id="shade"></div>
+
+<header class="topbar">
+  <div class="logo"><span class="logo-mark"><i></i><i></i><i></i></span>Mesa<b>Play</b></div>
+  <div class="top-right">
+    <div class="room-pill" id="roomPill">Sala <b id="roomCode">····</b></div>
+    <button class="icon-btn" id="fsBtn" title="Pantalla completa">⛶</button>
+  </div>
+</header>
+
+<main id="home" class="screen">
+  <section class="hero">
+    <div class="eyebrow" id="heroPlayers">2-4 jugadores</div>
+    <h1 id="heroTitle">Parchís</h1>
+    <p id="heroDesc"></p>
+    <div class="hero-actions">
+      <button class="btn primary" id="playBtn"><span>▶</span> Jugar ahora</button>
+      <label class="switch"><input type="checkbox" id="botsChk" checked><span class="slider"></span>Completar con bots</label>
+    </div>
+    <div class="hint" id="startHint">Escanea el QR con el móvil para unirte. Mínimo 1 jugador, máximo 10.</div>
+  </section>
+
+  <aside class="join-card">
+    <div class="join-title">Únete desde tu móvil</div>
+    <div class="qr" id="qr"></div>
+    <div class="join-code"><span>Código</span><b id="joinCode">····</b></div>
+    <div class="join-url" id="joinUrl"></div>
+    <div class="players-head"><span>Jugadores</span><b id="pCount">0/10</b></div>
+    <div class="players-grid" id="playersGrid"></div>
+  </aside>
+
+  <section class="rail">
+    <h2>Juegos de mesa</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+
+<main id="game" class="screen hidden">
+  <div class="hud-top">
+    <div class="hud-game" id="hudGame"></div>
+    <div class="msg" id="msg"></div>
+    <button class="btn ghost small" id="exitBtn">✕ Salir</button>
+  </div>
+  <div class="phud" id="phud"></div>
+  <div class="scorebox hidden" id="scorebox"></div>
+  <div class="mini-join"><div class="mini-qr" id="miniQr"></div><div><span>Únete</span><b id="miniCode"></b></div></div>
+  <div class="overlay hidden" id="over">
+    <div class="over-card">
+      <div class="trophy">🏆</div>
+      <h2 id="overTitle"></h2>
+      <p id="overSub"></p>
+      <div class="over-actions">
+        <button class="btn primary" id="againBtn">↻ Otra partida</button>
+        <button class="btn ghost" id="menuBtn">Volver al menú</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+<div class="loader" id="loader"><div class="logo"><span class="logo-mark"><i></i><i></i><i></i></span>Mesa<b>Play</b></div><div class="bar"><i></i></div></div>
+<script type="module" src="/host.js"></script>
+</body>
+</html>
