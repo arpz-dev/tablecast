@@ -48,13 +48,32 @@ import Golf from '../games/golf.js';
 import Archery from '../games/archery.js';
 import Bocce from '../games/bocce.js';
 import RPS from '../games/rps.js';
+import Sketch from '../games/sketch.js';
+import { Blind } from '../games/sketch.js';
+import Telephone from '../games/telephone.js';
+import Forehead from '../games/forehead.js';
+import Rounds from '../games/rounds.js';
+import Wheel from '../games/wheel.js';
+import Basta from '../games/basta.js';
+import Secret from '../games/secret.js';
+import Bluff from '../games/bluff.js';
+import Phrases from '../games/phrases.js';
+import Karaoke from '../games/karaoke.js';
+import Bingo from '../games/bingo.js';
+import Faces from '../games/faces.js';
+import Brisca from '../games/brisca.js';
+import Chinchon from '../games/chinchon.js';
+import Poker from '../games/poker.js';
+import Sticks from '../games/sticks.js';
+import CardHouse from '../games/cardhouse.js';
 
 export const GAMES = {
   parcheesi: Parcheesi, domino: Domino, chess: Chess, goose: Goose, connect4: Connect4, checkers: Checkers, reversi: Reversi, battleship: Battleship, tictactoe: TicTacToe, mancala: Mancala,
-  ur: Ur, morris: Morris, gomoku: Gomoku, dots: Dots, tower: Tower, backgammon: Backgammon, go: Go, nim: Nim,
-  blackjack: Blackjack, memory: Memory, hilo: HiLo, market: Market, eights: Eights, seven: Seven, hearts: Hearts,
+  ur: Ur, morris: Morris, gomoku: Gomoku, dots: Dots, tower: Tower, backgammon: Backgammon, go: Go, nim: Nim, faces: Faces, sticks: Sticks, cardhouse: CardHouse,
+  blackjack: Blackjack, memory: Memory, hilo: HiLo, market: Market, eights: Eights, seven: Seven, hearts: Hearts, poker: Poker, brisca: Brisca, chinchon: Chinchon,
   yacht: Yacht, pig: Pig, liar: Liar, snakes: Snakes, farkle: Farkle, shutbox: ShutBox,
-  reflex: Reflex, horses: Horses, rps: RPS,
+  reflex: Reflex, horses: Horses, rps: RPS, karaoke: Karaoke, bingo: Bingo,
+  sketch: Sketch, blind: Blind, telephone: Telephone, forehead: Forehead, rounds: Rounds, wheel: Wheel, basta: Basta, secret: Secret, bluff: Bluff, phrases: Phrases,
   bowling: Bowling, pingpong: PingPong, darts: Darts, penalty: Penalty, hockey: Hockey, hoops: Hoops, golf: Golf, archery: Archery, bocce: Bocce,
   peg: Peg, codebreak: CodeBreak, fifteen: Fifteen, mines: Mines,
 };
@@ -211,7 +230,7 @@ export class Room {
     if (!this.players.length) return;
     clearInterval(this.ticker);
     const G = GAMES[this.selected];
-    this.game = new G(this.seats());
+    this.game = new G(this.seats(), { lang: this.lang });
     this.gameKey = this.selected;
     this.pushState();
     this.scheduleBots();
@@ -240,7 +259,8 @@ export class Room {
     this.pushPhones();
   }
   pushPhones() {
-    const pub = this.game.publicState();
+    // games with bulky public state (drawings) can send phones a lighter copy
+    const pub = this.game.phonePublic ? this.game.phonePublic() : this.game.publicState();
     for (const p of this.players) if (p.client) send(p.client, { t: 'you', game: this.gameKey, state: this.game.privateState(p.id), pub });
   }
 

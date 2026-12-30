@@ -1,6 +1,7 @@
 // Playing-card meshes shared by the card games: a thin rounded slab with a printed face and a patterned back.
 import { THREE, RoundedBoxGeometry, canvasTex } from './common.js';
 import { SUITS, RANKS, red } from '../games/cards.js';
+import { PALO_SYM, PALO_COL } from '../games/spanish.js';
 
 export const CARD = { w: 1.25, h: 1.75, t: 0.025 };
 let geo, backMat, sideMat;
@@ -25,6 +26,16 @@ function faceTexture(card) {
     g.strokeStyle = '#ddd6c8'; g.lineWidth = 4; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 16); g.stroke();
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (card.sym) { g.font = '150px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; g.fillText(card.sym, w / 2, h / 2 + 8); return; }
+    if (card.es) {
+      // Spanish deck: the suit's colour as a frame, the number in the corners, the suit (and the figure) in the middle
+      const col = PALO_COL[card.s], emo = '"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+      g.strokeStyle = col; g.lineWidth = 10; g.beginPath(); g.roundRect(22, 22, w - 44, h - 44, 12); g.stroke();
+      g.fillStyle = col; g.font = '900 56px Inter, system-ui, sans-serif'; g.fillText(card.r, 52, 58);
+      g.save(); g.translate(w - 52, h - 58); g.rotate(Math.PI); g.fillText(card.r, 0, 0); g.restore();
+      if (card.r > 7) { g.font = `100px ${emo}`; g.fillText(card.r === 12 ? '👑' : card.r === 11 ? '🐴' : '🧒', w / 2, h / 2 - 50); g.font = `86px ${emo}`; g.fillText(PALO_SYM[card.s], w / 2, h / 2 + 70); }
+      else { g.font = `${card.r === 1 ? 150 : 110}px ${emo}`; g.fillText(PALO_SYM[card.s], w / 2, h / 2 + 8); if (card.r > 1) { g.font = '800 40px Inter, sans-serif'; g.fillText('×' + card.r, w / 2, h - 70); } }
+      return;
+    }
     const col = red(card) ? '#d01c32' : '#15152a', rank = RANKS[card.r], suit = SUITS[card.s];
     g.fillStyle = col;
     g.font = '800 58px Inter, system-ui, sans-serif'; g.fillText(rank, 46, 50);
@@ -34,7 +45,7 @@ function faceTexture(card) {
     g.fillText(card.r > 10 ? rank : suit, w / 2, h / 2 + 6);
   });
 }
-const keyOf = c => c.sym || `${c.r}${c.s}`;
+const keyOf = c => c.sym || `${c.es ? 'es' : ''}${c.r}${c.s}`;
 function faceMat(card) {
   const k = keyOf(card);
   if (!faces.has(k)) { const m = new THREE.MeshStandardMaterial({ map: faceTexture(card), roughness: 0.5 }); m.userData.shared = true; faces.set(k, m); }

@@ -93,7 +93,7 @@ function renderLobby() {
   $('vipBox').classList.toggle('hidden', !vip);
   $('waitBox').classList.toggle('hidden', vip);
   if (vip) {
-    const cats = ['board', 'cards', 'dice', 'party', 'sports', 'solo'];
+    const cats = ['board', 'cards', 'dice', 'party', 'words', 'sports', 'solo'];
     $('gpick').innerHTML = cats.map(c => `<div class="gcat">${t('cat.' + c)}</div>` + Object.entries(lobby.games).filter(([, g]) => (g.cat || 'board') === c)
       .map(([k, g]) => `<button data-k="${k}" class="${k === lobby.selected ? 'sel' : ''}"><b>${gameName(k)}</b><span>${t('nPlayers', { n: g.players })}</span></button>`).join('')).join('');
     $('gpick').querySelectorAll('button').forEach(b => b.onclick = () => send({ t: 'select', game: b.dataset.k }));

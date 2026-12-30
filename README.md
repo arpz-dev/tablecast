@@ -6,7 +6,7 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 
 ## Games
 
-47 games in six categories, from games played 4,500 years ago to modern party games. The home screen shows every game as a grid of cards, category by category: scroll down (or use the arrow keys) to browse them all.
+65 games in seven categories, from games played 4,500 years ago to modern party games. The home screen shows every game as a grid of cards, category by category: scroll down (or use the arrow keys) to browse them all.
 
 **Board games**
 
@@ -31,6 +31,9 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Backgammon | 1-10 | Full rules: doubles play four times, hits send checkers to the bar, you must use as many dice as possible, bearing off and gammons. |
 | Go 9×9 | 1-10 | Captures, ko, passing and area scoring with 6.5 komi; the territory is shown when the game ends. |
 | Nim | 2-10 | Take sticks from one row; whoever takes the last loses. First to 3 games. |
+| Face Detective | 2-10 | Two teams, 24 faces on two 3D boards. Ask yes/no questions to find the other team's secret person. |
+| Pick-up Sticks | 1-6 | Lift sticks out of the heap without moving the others. With motion controls, keep the phone still. |
+| House of Cards | 1-10 | Build a five-storey card castle together, one card per turn. Whoever knocks it down loses. |
 
 **Card games**
 
@@ -43,6 +46,9 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Crazy Eights | 2-8 | Follow the suit or the rank; eights are wild and change the suit. First out of cards wins. |
 | Seven and a Half | 1-7 | The Spanish-deck classic against the bank: get close to 7½ without going over; face cards are worth ½. |
 | Hearts | 4 | Tricks for four (bots fill the table): avoid hearts and the queen of spades, or take them all to shoot the moon. Up to 50 points. |
+| Texas Hold'em | 2-10 | Poker with play chips: blinds that rise every 6 hands, side pots for all-ins, bots that bluff now and then. |
+| Brisca | 2-4 | The Spanish-deck classic with trumps; in pairs with four players. |
+| Chinchón | 2-4 | Spanish-deck rummy: groups and runs, close with 5 points or less, seven in a row wins at once. |
 
 **Dice**
 
@@ -61,6 +67,23 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Reflexes | 1-10 | Tap the moment the big button turns green. Fastest scores most; too soon loses a point. 8 rounds. |
 | Horse Race | 1-10 | Tap as fast as you can to make your horse gallop. Real time. |
 | Rock Paper Scissors | 2-10 | Everybody plays everybody at once: a point for each hand you beat. With motion controls, pick a hand and shake your fist three times. 10 rounds. |
+| Karaoke | 1-10 | Sing any song into your phone: the TV draws your voice live and scores how you hold the notes, then the room votes. |
+| Bingo | 1-10 | 90-ball bingo with a spinning cage on the TV and your card on the phone. |
+
+**Words & drawing** (everyone plays at once, up to 10)
+
+| Game | Players | Highlights |
+| --- | --- | --- |
+| Draw & Guess | 2-10 | Draw on your phone, it appears live on the TV, everyone else types guesses. |
+| Blind Drawing | 2-10 | The same, but the artist's phone shows nothing. |
+| Broken Telephone | 3-10 | Draw, guess the drawing, draw the guess… then watch every chain on the TV. |
+| Who Am I? | 2-10 | Phone on your forehead; tilt your head down when you guess it, up to pass. |
+| Three Rounds | 4-10 | Two teams, one pile of words: describe it, then one word, then mime. |
+| Letter Wheel | 1-10 | A clue for every letter of the alphabet; pass to come back to it later. |
+| Stop! | 1-10 | A letter comes up: a name, an animal, a food, a country, a thing and a job. First to finish shouts STOP. |
+| Secret Word | 1-10 | Everyone races to find the same five-letter word in six tries. |
+| Truth or Bluff | 3-10 | Strange questions, one true answer and many invented ones; the detective hunts the fakes. |
+| Silly Phrases | 3-10 | Fill the gap with the funniest card in your hand; the judge picks blind. |
 
 **Sports**
 

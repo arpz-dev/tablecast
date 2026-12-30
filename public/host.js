@@ -3,7 +3,7 @@ import { VIEWS } from './scenes/index.js';
 import { hostConnection } from './net.js';
 import { t, fmt, formatSan, gameName, setLang, getLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
 
-const CATS = ['board', 'cards', 'dice', 'party', 'sports', 'solo'];
+const CATS = ['board', 'cards', 'dice', 'party', 'words', 'sports', 'solo'];
 const $ = id => document.getElementById(id);
 const canvas = $('gl');
 const engine = new Engine(canvas);
@@ -12,7 +12,7 @@ engine.setMode('home');
 let lobby = null, gameKey = null, view = null, focus = 0, lastMsg = '', overShown = false, lastState = null;
 setLang(localStorage.getItem('tc-lang') || DEFAULT_LANG);
 // thumbnails are kept between visits (bump THUMB_V when the scenes change) so the menu fills in at once
-const THUMB_V = 'tc-thumbs-v10';
+const THUMB_V = 'tc-thumbs-v11';
 const thumbs = (() => { try { return JSON.parse(localStorage.getItem(THUMB_V)) || {}; } catch { return {}; } })();
 const saveThumbs = () => { try { Object.keys(localStorage).filter(k => k.startsWith('tc-thumbs-') && k !== THUMB_V).forEach(k => localStorage.removeItem(k)); localStorage.setItem(THUMB_V, JSON.stringify(thumbs)); } catch {} };
 
@@ -186,7 +186,7 @@ function start() {
 
 // ---------- game ----------
 function enterGame(k) {
-  gameKey = k; overShown = false; lastMsg = '';
+  gameKey = k; overShown = false; lastMsg = null;
   clearTimeout(demoTimer);
   document.body.classList.add('in-game');
   document.body.dataset.game = k;
@@ -323,7 +323,7 @@ function applyLang() {
   // thumbnails with text on the board are redrawn in the new language
   for (const k of Object.keys(thumbs)) if (VIEWS[k].prototype.relabel) delete thumbs[k];
   buildCards(); setFocus(focus, false, true); updatePlayBtn();
-  if (gameKey && lastState) { $('hudGame').textContent = gameName(gameKey); view.relabel?.(); lastMsg = ''; renderHud(lastState); }
+  if (gameKey && lastState) { $('hudGame').textContent = gameName(gameKey); view.relabel?.(); lastMsg = null; renderHud(lastState); }
 }
 const sel = langSelect('lang-select');
 $('langSlot').appendChild(sel);
