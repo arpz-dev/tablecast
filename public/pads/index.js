@@ -58,5 +58,12 @@ import chinchon from './chinchon.js';
 import poker from './poker.js';
 import sticks from './sticks.js';
 import cardhouse from './cardhouse.js';
+import marbles from './marbles.js';
+import carrom from './carrom.js';
+import frog from './frog.js';
+import senet from './senet.js';
+import escoba from './escoba.js';
+import tute from './tute.js';
+import chinos from './chinos.js';
 
-export const PADS = { connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, peg, codebreak, fifteen, tictactoe, mancala, blackjack, memory, pig, reflex, horses, penalty, ur, morris, gomoku, dots, liar, hilo, snakes, hockey, hoops, mines, tower, backgammon, go, nim, farkle, shutbox, market, eights, seven: blackjack, hearts, golf, archery, bocce, rps, sketch, telephone, forehead, rounds, wheel, basta, secret, bluff, phrases, karaoke, bingo, faces, brisca, chinchon, poker, sticks, cardhouse, blind: sketch };
+export const PADS = { connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, peg, codebreak, fifteen, tictactoe, mancala, blackjack, memory, pig, reflex, horses, penalty, ur, morris, gomoku, dots, liar, hilo, snakes, hockey, hoops, mines, tower, backgammon, go, nim, farkle, shutbox, market, eights, seven: blackjack, hearts, golf, archery, bocce, rps, sketch, telephone, forehead, rounds, wheel, basta, secret, bluff, phrases, karaoke, bingo, faces, brisca, chinchon, poker, sticks, cardhouse, blind: sketch, marbles, carrom, frog, senet, escoba, tute, chinos };

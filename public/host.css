@@ -310,3 +310,44 @@ body.lowfx .card { transition: none; }
 .sp-board { flex: 0 1 auto; width: 100%; max-width: 74%; max-height: 100%; aspect-ratio: 4/3; }
 .sp-panel .sp-board:only-child, .tp-strip ~ .sp-board, .sp-panel > .sp-board { max-width: 100%; align-self: center; height: auto; flex: 1 1 0; min-height: 0; width: auto; }
 @media (max-width: 1200px) { .sp-panel { left: 230px; right: 18px; } .bi-board { right: 18px; } }
+
+/* ---------- catalogue grid + game sheet (v2) ---------- */
+/* the grid draws no 3D at all: the canvas and its shades only appear behind a game sheet or in a game */
+body:not(.detail-open):not(.in-game) #gl, body:not(.detail-open):not(.in-game) .shade { visibility: hidden; }
+body:not(.in-game) { background: radial-gradient(120% 90% at 50% -10%, #2a1d66 0%, #120e33 45%, var(--bg) 80%) fixed; }
+.shade2 { display: none; }
+#home { padding-top: 84px; }
+.filters { position: sticky; top: 0; z-index: 3; margin: 0 4vw 10px; padding: 12px 14px; border-radius: 20px; background: rgba(18, 14, 46, .9); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.fgroup { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.flabel { font-weight: 800; color: var(--muted); font-size: 14px; margin-right: 4px; min-width: 120px; }
+.fchip { border: 1px solid var(--line); background: rgba(255,255,255,.06); border-radius: 99px; padding: 8px 14px; font-weight: 700; font-size: 15px; transition: background .15s, transform .15s; }
+.fchip i { font-style: normal; color: var(--muted); font-size: 12px; margin-left: 2px; }
+.fchip:hover, .fchip:focus-visible { background: rgba(255,255,255,.14); outline: none; transform: translateY(-1px); }
+.fchip.on { background: var(--grad); border-color: transparent; box-shadow: 0 6px 20px rgba(170,70,255,.4); } .fchip.on i { color: #fff; }
+.rail, body.qr-hidden .rail { margin: 0 4vw; }
+.cards { grid-template-columns: repeat(auto-fill, minmax(clamp(200px, 15vw, 280px), 1fr)); }
+.card { transition: transform .18s, box-shadow .18s; will-change: transform; contain: layout paint; background-color: #1d1748; }
+.card:hover { transform: translateY(-3px); }
+.card.focus { transform: scale(1.05); }
+.empty { text-align: center; color: var(--muted); font-weight: 700; font-size: 20px; padding: 10vh 0; }
+#rail > .row { contain-intrinsic-size: auto 420px; }
+
+.detail { position: fixed; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 4vw; padding: 90px 4vw 6vh;
+  background: linear-gradient(90deg, rgba(11,10,29,.95) 0%, rgba(11,10,29,.7) 38%, rgba(11,10,29,.15) 62%, rgba(11,10,29,.55) 100%); animation: fadein .25s; }
+.detail .hero { margin: 0; padding: 0; width: min(620px, 48vw); min-height: 0; }
+.detail .join-card { position: static; flex: none; }
+.eyebrow-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.eyebrow.cat { background: rgba(255,255,255,.08); border-color: var(--line); }
+.detail-close { position: absolute; top: 88px; left: 4vw; z-index: 1; font-size: 16px; }
+.detail .hero { margin-top: 30px; }
+.detail-nav { position: absolute; bottom: 4vh; left: 4vw; display: flex; gap: 10px; }
+.detail-nav .icon-btn { font-size: 26px; line-height: 1; }
+body.detail-open .room-pill { pointer-events: none; }
+body.detail-open #home { visibility: hidden; }
+body.qr-hidden .detail .join-card { display: block; }
+@media (max-width: 900px) {
+  .detail { flex-direction: column; justify-content: center; overflow-y: auto; }
+  .detail .hero { width: auto; }
+  .flabel { min-width: 0; width: 100%; }
+}

@@ -63,5 +63,12 @@ import chinchon from './chinchon.js';
 import poker from './poker.js';
 import sticks from './sticks.js';
 import cardhouse from './cardhouse.js';
+import marbles from './marbles.js';
+import carrom from './carrom.js';
+import frog from './frog.js';
+import senet from './senet.js';
+import escoba from './escoba.js';
+import tute from './tute.js';
+import chinos from './chinos.js';
 
-export const VIEWS = { parcheesi, domino, chess, goose, connect4, checkers, reversi, battleship, tictactoe, mancala, ur, morris, gomoku, dots, tower, backgammon, go, nim, faces, sticks, cardhouse, blackjack, memory, hilo, market, eights, seven, hearts, poker, brisca, chinchon, yacht, pig, liar, snakes, farkle, shutbox, reflex, horses, rps, karaoke, bingo, sketch, blind, telephone, forehead, rounds, wheel, basta, secret, bluff, phrases, bowling, pingpong, darts, penalty, hockey, hoops, golf, archery, bocce, peg, codebreak, fifteen, mines };
+export const VIEWS = { parcheesi, domino, chess, goose, connect4, checkers, reversi, battleship, tictactoe, mancala, ur, senet, carrom, morris, gomoku, dots, tower, backgammon, go, nim, faces, sticks, cardhouse, blackjack, memory, hilo, market, eights, seven, hearts, poker, brisca, tute, escoba, chinchon, yacht, pig, liar, snakes, farkle, shutbox, reflex, horses, rps, chinos, karaoke, bingo, sketch, blind, telephone, forehead, rounds, wheel, basta, secret, bluff, phrases, bowling, pingpong, darts, penalty, hockey, hoops, golf, archery, bocce, marbles, frog, peg, codebreak, fifteen, mines };

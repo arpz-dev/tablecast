@@ -66,15 +66,22 @@ import Chinchon from '../games/chinchon.js';
 import Poker from '../games/poker.js';
 import Sticks from '../games/sticks.js';
 import CardHouse from '../games/cardhouse.js';
+import Marbles from '../games/marbles.js';
+import Carrom from '../games/carrom.js';
+import Frog from '../games/frog.js';
+import Senet from '../games/senet.js';
+import Escoba from '../games/escoba.js';
+import Tute from '../games/tute.js';
+import Chinos from '../games/chinos.js';
 
 export const GAMES = {
   parcheesi: Parcheesi, domino: Domino, chess: Chess, goose: Goose, connect4: Connect4, checkers: Checkers, reversi: Reversi, battleship: Battleship, tictactoe: TicTacToe, mancala: Mancala,
-  ur: Ur, morris: Morris, gomoku: Gomoku, dots: Dots, tower: Tower, backgammon: Backgammon, go: Go, nim: Nim, faces: Faces, sticks: Sticks, cardhouse: CardHouse,
-  blackjack: Blackjack, memory: Memory, hilo: HiLo, market: Market, eights: Eights, seven: Seven, hearts: Hearts, poker: Poker, brisca: Brisca, chinchon: Chinchon,
+  ur: Ur, senet: Senet, carrom: Carrom, morris: Morris, gomoku: Gomoku, dots: Dots, tower: Tower, backgammon: Backgammon, go: Go, nim: Nim, faces: Faces, sticks: Sticks, cardhouse: CardHouse,
+  blackjack: Blackjack, memory: Memory, hilo: HiLo, market: Market, eights: Eights, seven: Seven, hearts: Hearts, poker: Poker, brisca: Brisca, tute: Tute, escoba: Escoba, chinchon: Chinchon,
   yacht: Yacht, pig: Pig, liar: Liar, snakes: Snakes, farkle: Farkle, shutbox: ShutBox,
-  reflex: Reflex, horses: Horses, rps: RPS, karaoke: Karaoke, bingo: Bingo,
+  reflex: Reflex, horses: Horses, rps: RPS, chinos: Chinos, karaoke: Karaoke, bingo: Bingo,
   sketch: Sketch, blind: Blind, telephone: Telephone, forehead: Forehead, rounds: Rounds, wheel: Wheel, basta: Basta, secret: Secret, bluff: Bluff, phrases: Phrases,
-  bowling: Bowling, pingpong: PingPong, darts: Darts, penalty: Penalty, hockey: Hockey, hoops: Hoops, golf: Golf, archery: Archery, bocce: Bocce,
+  bowling: Bowling, pingpong: PingPong, darts: Darts, penalty: Penalty, hockey: Hockey, hoops: Hoops, golf: Golf, archery: Archery, bocce: Bocce, marbles: Marbles, frog: Frog,
   peg: Peg, codebreak: CodeBreak, fifteen: Fifteen, mines: Mines,
 };
 export const LANGS = ['es', 'en', 'fr', 'pt', 'it'];

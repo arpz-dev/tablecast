@@ -25,28 +25,35 @@
 </header>
 
 <main id="home" class="screen">
+  <nav class="filters" id="filters">
+    <div class="fgroup" id="fCats"></div>
+    <div class="fgroup" id="fPlayers"></div>
+  </nav>
+  <section class="rail" id="rail"></section>
+  <div class="empty hidden" id="empty" data-i18n="filter.none">No games match</div>
+</main>
+<section id="detail" class="detail hidden" role="dialog" aria-modal="true">
+  <button class="icon-btn detail-close" id="detailClose" data-i18n-title="close">✕</button>
+  <div class="detail-nav"><button class="icon-btn" id="detailPrev">‹</button><button class="icon-btn" id="detailNext">›</button></div>
   <section class="hero">
-    <div class="eyebrow" id="heroPlayers">2-4 players</div>
+    <div class="eyebrow-row"><span class="eyebrow" id="heroPlayers">2-4 players</span><span class="eyebrow cat" id="heroCat"></span></div>
     <h1 id="heroTitle">Parcheesi</h1>
     <p id="heroDesc"></p>
     <div class="hero-actions">
-      <button class="btn primary" id="playBtn"><span>▶</span> <span data-i18n="playNow">Play now</span></button>
+      <button class="btn primary" id="playBtn"><span>▶</span> <span id="playLabel" data-i18n="playNow">Play now</span></button>
       <label class="switch"><input type="checkbox" id="botsChk" checked><span class="slider"></span><span data-i18n="fillBots">Fill empty seats with bots</span></label>
     </div>
     <div class="hint" id="startHint"></div>
   </section>
-
   <aside class="join-card">
-    <div class="join-title"><span data-i18n="joinTitle">Join from your phone</span><button class="qr-toggle" id="qrToggle" data-i18n-title="qr.toggle">▾</button></div>
+    <div class="join-title"><span data-i18n="joinTitle">Join from your phone</span></div>
     <div class="qr" id="qr"></div>
     <div class="join-code"><span data-i18n="code">Code</span><b id="joinCode">····</b></div>
     <div class="join-url" id="joinUrl"></div>
     <div class="players-head"><span data-i18n="players">Players</span><b id="pCount">0/10</b></div>
     <div class="players-grid" id="playersGrid"></div>
   </aside>
-
-  <section class="rail" id="rail"></section>
-</main>
+</section>
 
 <main id="game" class="screen hidden">
   <div class="hud-top">

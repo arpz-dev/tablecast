@@ -606,3 +606,27 @@ input:focus { border-color: #8b5cf6; }
 .strisk { font-weight: 700; } .strisk b.ok { color: #8bff9c; } .strisk b.mid { color: #ffd84d; } .strisk b.bad { color: #ff6b7a; }
 .chcard { text-align: center; } .chcard .kbig { font-size: 64px; letter-spacing: -6px; }
 .kmain .btn:not(.primary):not(.ghost):not(.danger), .bibtns .btn:not(.primary), .stpull .btn:not(.primary), .sheet .btn:not(.primary):not(.ghost) { background: var(--panel2); color: var(--text); }
+
+/* ---------- world update: marbles, carrom, frog, senet, escoba, tute, chinos ---------- */
+.flcv, .frcv { width: min(100%, 340px); height: min(52vh, 440px); border-radius: 14px; touch-action: none; display: block; margin: 8px auto; }
+.mo-hold.small { width: min(190px, 52vw); font-size: 17px; }
+.flcv + .mo-pad, .frcv + .mo-pad { padding: 2px 0; }
+.snboard { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; margin: 10px 0; }
+.snboard i { aspect-ratio: 1; border-radius: 4px; background: #efe1bf; display: grid; place-items: center; position: relative; font-style: normal; }
+.snboard i small { position: absolute; top: 1px; left: 2px; font-size: 9px; color: #8a2b0e; font-weight: 800; }
+.snboard i.water { background: #5aa0c8; } .snboard i.water small { color: #fff; }
+.snboard i.to { box-shadow: 0 0 0 3px #8bff9c inset; cursor: pointer; }
+.snboard b { width: 66%; height: 66%; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.snboard b.s-a { background: #f2e8d0; border-radius: 50% 50% 4px 4px; border: 2px solid #b9a780; } .snboard b.s-b { background: #262030; border: 2px solid #c9a13b; }
+.snboard b.mine { outline: 2px solid #8bff9c; }
+.stk { width: 12px; height: 46px; border-radius: 6px; background: #8a5a2b; display: inline-block; } .stk.on { background: #f2e8d0; }
+.estable { flex-wrap: wrap; gap: 6px; } .estable .glow .pcard { box-shadow: 0 0 0 3px #ffd84d, 0 0 14px #ffd84d; }
+.cardhand .hc.sel .pcard { transform: translateY(-12px); box-shadow: 0 0 0 3px #ffd84d, 0 8px 18px rgba(0,0,0,.5); }
+.esopts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; } .esopts .btn { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
+.esopts .pcard { transform: scale(.7); margin: -10px -6px; }
+.estop { display: flex; justify-content: space-around; align-items: center; }
+.chbtns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 14px 0; }
+.chbtns.grid { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.chbtns .chc { min-height: 110px; font-size: 22px; line-height: 1.3; } .chbtns .chc b { font-size: 30px; }
+.chbtns .chn { font-size: 22px; font-weight: 900; padding: 14px 0; } .chbtns .chn:disabled { opacity: .3; text-decoration: line-through; }
+.chtop { text-align: center; margin: 6px 0; }

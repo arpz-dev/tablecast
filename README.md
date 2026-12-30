@@ -6,7 +6,7 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 
 ## Games
 
-65 games in seven categories, from games played 4,500 years ago to modern party games. The home screen shows every game as a grid of cards, category by category: scroll down (or use the arrow keys) to browse them all.
+72 games in seven categories, from games played 4,500 years ago to modern party games and the classics of Spanish bars and playgrounds. The home screen shows only the games, as a grid of cards: filter them by category or by how many people are playing, scroll down (or use the arrow keys) to browse. Click a game (or press Enter) to open its sheet: the name, a short explanation, the 3D table behind it and the QR code on the side to join. ‹ › go to the previous or next game, Esc closes it.
 
 **Board games**
 
@@ -23,6 +23,8 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Tic-Tac-Toe | 1-10 | Played as a match, first to 3 games. A computer that plays well but can slip. |
 | Mancala | 1-10 | Kalah rules: sow, land in your store to go again, capture from an empty pit. |
 | Royal Game of Ur | 1-10 | The oldest known board game (Mesopotamia, about 2500 BC): four binary dice, rosettes that grant another roll and safe squares. |
+| Senet | 1-10 | Ancient Egypt: four throwing sticks, five pawns each along 30 squares, swap places with a lone enemy, the House of Beauty and the Water. |
+| Carrom | 1-4 | From India: flick the striker to pocket your coins; the red queen is worth 3. In teams; flick the phone with motion controls. |
 | Nine Men's Morris | 1-10 | From the Roman Empire: place, move and finally fly your men; three in a row removes an enemy piece. |
 | Five in a Row | 1-10 | Stones on a 15×15 grid: first to line up five wins. |
 | Dots and Boxes | 1-6 | Draw lines between dots; close a box to score it and draw again. |
@@ -48,6 +50,8 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Hearts | 4 | Tricks for four (bots fill the table): avoid hearts and the queen of spades, or take them all to shoot the moon. Up to 50 points. |
 | Texas Hold'em | 2-10 | Poker with play chips: blinds that rise every 6 hands, side pots for all-ins, bots that bluff now and then. |
 | Brisca | 2-4 | The Spanish-deck classic with trumps; in pairs with four players. |
+| Tute | 2-4 | Brisca's big brother: six cards, sing 20 or 40 with king and knight, and once the deck is gone follow suit and beat it. |
+| Escoba | 2-4 | Take cards adding up to 15; clear the table for an escoba. Cards, oros, sevens and the gold seven score each hand. |
 | Chinchón | 2-4 | Spanish-deck rummy: groups and runs, close with 5 points or less, seven in a row wins at once. |
 
 **Dice**
@@ -69,6 +73,7 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Rock Paper Scissors | 2-10 | Everybody plays everybody at once: a point for each hand you beat. With motion controls, pick a hand and shake your fist three times. 10 rounds. |
 | Karaoke | 1-10 | Sing any song into your phone: the TV draws your voice live and scores how you hold the notes, then the room votes. |
 | Bingo | 1-10 | 90-ball bingo with a spinning cage on the TV and your card on the phone. |
+| Hidden Coins | 2-8 | The Spanish bar game *chinos*: hide 0-3 coins in your fist and guess the total without repeating a number. The last one left pays. |
 
 **Words & drawing** (everyone plays at once, up to 10)
 
@@ -98,6 +103,8 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Mini Golf | 1-8 | Six holes with walls and obstacles. Drag back like a slingshot, or aim on the map and swing the phone like a putter. Fewest strokes wins. |
 | Archery | 1-8 | Six arrows each, three at a time, with wind. Drag to aim while the sight sways, or raise the phone like a bow and tilt it to aim. |
 | Bocce | 1-8 | Red against blue, four balls each: get closest to the jack or knock the other team's balls away. Underarm swing with motion controls. First to 9. |
+| Marbles | 1-6 | The playground game: flick your marble, touch the others and drop into the hole. Pull back on the screen, or flick the phone. |
+| Frog Toss | 1-8 | The Spanish tavern game *la rana*: toss coins at a table of holes; the brass frog's mouth is worth 50. Underarm toss with motion controls. |
 
 **Solitaires** (play alone, or race with friends on the same puzzle in split screen)
 
@@ -112,14 +119,14 @@ If more people join than a game can seat, the rest watch from their phones.
 
 ## Motion controls
 
-In the sports and party games the phone can be used like the real thing: swing it to hit the ball in Ping Pong, swing your arm and let go to bowl, throw to shoot a dart or a basketball, kick in Penalties, putt in Mini Golf, roll a bocce ball underarm, raise the phone like a bow in Archery, hold it perfectly still to pull a block from the Tower, tilt to steer the Air Hockey mallet, shake your fist for Rock Paper Scissors, and shake to roll the dice or make your horse gallop. Games that support it show a 🎮 badge; the first time, the phone asks whether to use movement or the touch screen, and the 🎮 button switches at any time.
+In the sports and party games the phone can be used like the real thing: swing it to hit the ball in Ping Pong, swing your arm and let go to bowl, throw to shoot a dart or a basketball, kick in Penalties, putt in Mini Golf, roll a bocce ball underarm, flick a marble or the carrom striker, toss coins at the frog, raise the phone like a bow in Archery, hold it perfectly still to pull a block from the Tower, tilt to steer the Air Hockey mallet, shake your fist for Rock Paper Scissors, and shake to roll the dice or make your horse gallop. Games that support it show a 🎮 badge; the first time, the phone asks whether to use movement or the touch screen, and the 🎮 button switches at any time.
 
 Motion sensors only work on secure pages (the online version at GitHub Pages, or `localhost`). iPhones ask for permission the first time. A phone without sensors falls back to touch.
 
 ## Big-screen tips
 
-- The ▾ button on the QR panel (or the **Q** key) hides the whole panel, so the game cards fill the screen; click the room code at the top or in the corner to show it again.
-- The 3D view adapts to the machine: it lowers its resolution, then its shadows and blur effects, when frames come in slowly. The home screen draws at 30 fps, and nothing is drawn while the tab is hidden.
+- During a game the corner QR (or the **Q** key) hides itself; click the room code to show it again.
+- The 3D view adapts to the machine: it lowers its resolution, then its shadows and blur effects, when frames come in slowly. The game grid draws no 3D at all (thumbnails are rendered once and kept); the 3D table only runs behind a game sheet and in a game, and nothing is drawn while the tab is hidden.
 
 ## Play online
 

@@ -12,14 +12,18 @@ engine.setMode('home');
 let lobby = null, gameKey = null, view = null, focus = 0, lastMsg = '', overShown = false, lastState = null;
 setLang(localStorage.getItem('tc-lang') || DEFAULT_LANG);
 // thumbnails are kept between visits (bump THUMB_V when the scenes change) so the menu fills in at once
-const THUMB_V = 'tc-thumbs-v11';
+const THUMB_V = 'tc-thumbs-v12';
 const thumbs = (() => { try { return JSON.parse(localStorage.getItem(THUMB_V)) || {}; } catch { return {}; } })();
 const saveThumbs = () => { try { Object.keys(localStorage).filter(k => k.startsWith('tc-thumbs-') && k !== THUMB_V).forEach(k => localStorage.removeItem(k)); localStorage.setItem(THUMB_V, JSON.stringify(thumbs)); } catch {} };
 
-// every game, grouped by category (one row each on the home screen), in catalogue order inside a row
+// every game, grouped by category (one row each on the home screen), in catalogue order inside a row,
+// narrowed down by the filter bar: a category and/or a number of players
+const PLAYER_OPTS = [0, 1, 2, 3, 4, 5, 6, 8, 10];
+const filter = (() => { try { return { cat: 'all', n: 0, ...JSON.parse(localStorage.getItem('tc-filter')) }; } catch { return { cat: 'all', n: 0 }; } })();
 const catOf = k => lobby?.games?.[k]?.cat || 'board';
-const inCat = c => Object.keys(VIEWS).filter(k => catOf(k) === c);
-const rows = () => CATS.map(inCat).filter(r => r.length);
+const fits = (k, n = filter.n) => { const g = lobby?.games?.[k]; return !n || !g || (g.min <= n && n <= g.max); };
+const inCat = c => Object.keys(VIEWS).filter(k => catOf(k) === c && fits(k));
+const rows = () => CATS.filter(c => filter.cat === 'all' || filter.cat === c).map(inCat).filter(r => r.length);
 const list = () => rows().flat();
 
 // ---------- connection ----------
@@ -67,13 +71,11 @@ function renderLobby(first) {
     grid.appendChild(d);
   }
   $('pCount').textContent = `${lobby.players.length}/10`;
-  if (first) buildCards();
-  if (first || !lobby.playing) {
-    // follow a game picked on a phone
-    const sel = lobby.selected;
-    const idx = list().indexOf(sel);
-    if (idx >= 0 && (idx !== focus || first)) setFocus(idx, false, first);
-    else if (first) setFocus(0, false, true);
+  if (first) { buildFilters(); buildCards(); }
+  if (!first && !lobby.playing && lobby.selected && lobby.selected !== list()[focus]) {
+    // follow a game picked on a phone (clearing the filter if it hides that game)
+    if (!list().includes(lobby.selected)) { filter.cat = 'all'; filter.n = 0; buildFilters(); buildCards(); }
+    setFocus(list().indexOf(lobby.selected), false, true);
   }
   updatePlayBtn();
 }
@@ -81,18 +83,35 @@ function renderLobby(first) {
 function updatePlayBtn() {
   const n = lobby?.players.length || 0;
   const k = list()[focus], g = lobby?.games[k];
+  // no players yet: the button simply waits for the first phone (the QR is right next to it)
   $('playBtn').disabled = n === 0;
-  $('startHint').textContent = n === 0
-    ? t('hintJoin')
-    : g && n > g.max ? t('seatsLimited', { game: gameName(k), max: g.max }) : n === 1 ? t('readyOne') : t('readyMany', { n });
+  $('playLabel').textContent = n === 0 ? t('waitingPlayers') : t('playNow');
+  $('startHint').textContent = n === 0 ? '' : g && n > g.max ? t('seatsLimited', { game: gameName(k), max: g.max }) : n === 1 ? t('readyOne') : t('readyMany', { n });
 }
+
+// ---------- filter bar ----------
+function buildFilters() {
+  const all = Object.keys(VIEWS);
+  const count = c => all.filter(k => (c === 'all' || catOf(k) === c) && fits(k)).length;
+  $('fCats').innerHTML = `<span class="flabel">🗂 ${t('filter.cats')}</span>` + ['all', ...CATS].map(c =>
+    `<button class="fchip ${filter.cat === c ? 'on' : ''}" data-cat="${c}">${c === 'all' ? t('filter.all') : t('cat.' + c)} <i>${count(c)}</i></button>`).join('');
+  $('fPlayers').innerHTML = `<span class="flabel">👥 ${t('filter.players')}</span>` + PLAYER_OPTS.map(n =>
+    `<button class="fchip ${filter.n === n ? 'on' : ''}" data-n="${n}">${n ? n : t('filter.any')}</button>`).join('');
+}
+$('filters').addEventListener('click', e => {
+  const b = e.target.closest('.fchip'); if (!b) return;
+  if (b.dataset.cat) filter.cat = b.dataset.cat; else filter.n = +b.dataset.n;
+  localStorage.setItem('tc-filter', JSON.stringify(filter));
+  buildFilters(); buildCards(); focus = 0; highlightCard(false);
+  $('home').scrollTo({ top: 0 });
+});
 
 // one row per category; the whole page scrolls down
 function buildCards() {
   const rail = $('rail'); rail.innerHTML = '';
   let i = 0;
-  for (const c of CATS) {
-    const keys = inCat(c); if (!keys.length) continue;
+  for (const keys of rows()) {
+    const c = catOf(keys[0]);
     const row = document.createElement('section'); row.className = 'row'; row.dataset.c = c;
     row.innerHTML = `<h2>${t('cat.' + c)} <i>${keys.length}</i></h2><div class="cards"></div>`;
     const wrap = row.querySelector('.cards');
@@ -104,24 +123,21 @@ function buildCards() {
       if (thumbs[k] && thumbs[k] !== 'none') b.style.backgroundImage = `url(${thumbs[k]})`;
       const tag = meta.tag ? `<span class="tag">${t('tag.' + meta.tag)}</span>` : '';
       b.innerHTML = `<div class="ct"><b>${gameName(k)}</b><span>${t('nPlayers', { n: meta.players })}</span></div>${tag}`;
-      b.onmouseenter = () => setFocus(idx, true, false, false);
-      b.onfocus = () => setFocus(idx);
-      b.onclick = () => { setFocus(idx); start(); };
+      b.onfocus = () => setFocus(idx, false, false, false);
+      b.onclick = () => { setFocus(idx, true); openDetail(); };
       wrap.appendChild(b);
     }
     rail.appendChild(row);
   }
-  highlightCard();
+  $('empty').classList.toggle('hidden', i > 0);
+  highlightCard(false);
   queueThumbs();
 }
 function highlightCard(scroll = true) {
   const cards = [...$('rail').querySelectorAll('.card')];
   cards.forEach((c, i) => c.classList.toggle('focus', i === focus));
   const c = cards[focus]; if (!c || !scroll) return;
-  // keep the focused card in the page's view (the first line of cards keeps the hero above it visible)
-  const home = $('home');
-  if (Math.abs(c.getBoundingClientRect().top - cards[0].getBoundingClientRect().top) < 8) home.scrollTo({ top: 0, behavior: 'smooth' });
-  else c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 // arrow keys move to the nearest card on screen in that direction (the rows wrap into a grid)
 function moveFocus(dx, dy) {
@@ -159,28 +175,55 @@ function queueThumbs() {
   }, { timeout: 250 });
 }
 
+// ---------- game sheet: name, short explanation, the 3D table behind and the QR beside it ----------
+const detailOpen = () => !$('detail').classList.contains('hidden');
 let demoTimer;
+function fillDetail() {
+  const k = list()[focus], meta = lobby?.games?.[k]; if (!meta) return;
+  $('heroTitle').textContent = gameName(k); $('heroDesc').textContent = t('desc.' + k);
+  $('heroPlayers').textContent = t('nPlayers', { n: meta.players }); $('heroCat').textContent = t('cat.' + meta.cat);
+  updatePlayBtn();
+  clearTimeout(demoTimer);
+  canvas.classList.add('fade');
+  demoTimer = setTimeout(() => {
+    if (!detailOpen() || gameKey) return;
+    const v = new VIEWS[k](engine); v.demo(); engine.setView(v); view = v;
+    canvas.classList.remove('fade');
+  }, 180);
+}
+function openDetail() {
+  if (gameKey || !list().length) return;
+  $('detail').classList.remove('hidden'); document.body.classList.add('detail-open');
+  engine.setMode('home'); engine.pause(false);
+  fillDetail();
+  setTimeout(() => $('playBtn').focus({ preventScroll: true }), 50);
+}
+function closeDetail() {
+  if (!detailOpen()) return;
+  $('detail').classList.add('hidden'); document.body.classList.remove('detail-open');
+  clearTimeout(demoTimer); canvas.classList.add('fade');
+  engine.pause(true);
+  $('rail').querySelectorAll('.card')[focus]?.focus({ preventScroll: true });
+  highlightCard();
+}
+function stepDetail(d) { const n = list().length; setFocus((focus + d + n) % n); }
+$('detailClose').onclick = closeDetail;
+$('detailPrev').onclick = () => stepDetail(-1);
+$('detailNext').onclick = () => stepDetail(1);
+$('detail').addEventListener('click', e => { if (e.target === $('detail')) closeDetail(); });
+
 function setFocus(i, notify = true, force = false, scroll = true) {
   const keys = list();
   i = Math.max(0, Math.min(keys.length - 1, i));
   if (i === focus && !force) return;
   focus = i;
-  const k = keys[i];
-  const meta = lobby?.games?.[k];
-  if (meta) { $('heroTitle').textContent = gameName(k); $('heroDesc').textContent = t('desc.' + k); $('heroPlayers').textContent = t('nPlayers', { n: meta.players }); }
-  highlightCard(scroll); updatePlayBtn();
-  if (notify) send({ t: 'select', game: k });
-  if (gameKey) return;
-  clearTimeout(demoTimer);
-  canvas.classList.add('fade');
-  demoTimer = setTimeout(() => {
-    const v = new VIEWS[k](engine); v.demo(); engine.setView(v); view = v;
-    canvas.classList.remove('fade');
-  }, force ? 0 : 280);
+  highlightCard(scroll && !detailOpen()); updatePlayBtn();
+  if (notify) send({ t: 'select', game: keys[i] });
+  if (detailOpen()) fillDetail();
 }
 
 function start() {
-  if (!lobby?.players.length) { toast(t('joinFirst')); return; }
+  if (!lobby?.players.length) return;
   send({ t: 'start', game: list()[focus] });
 }
 
@@ -188,6 +231,8 @@ function start() {
 function enterGame(k) {
   gameKey = k; overShown = false; lastMsg = null;
   clearTimeout(demoTimer);
+  $('detail').classList.add('hidden'); document.body.classList.remove('detail-open');
+  engine.pause(false);
   document.body.classList.add('in-game');
   document.body.dataset.game = k;
   $('home').classList.add('hidden'); $('game').classList.remove('hidden'); $('over').classList.add('hidden');
@@ -199,11 +244,13 @@ function enterGame(k) {
 }
 
 function leaveGame() {
-  gameKey = null; engine.setMode('home');
+  const k = gameKey; gameKey = null; engine.setMode('home');
   document.body.classList.remove('in-game');
   delete document.body.dataset.game;
   $('game').classList.add('hidden'); $('home').classList.remove('hidden');
-  setFocus(focus, false, true);
+  // back on the sheet of the game just played, so "play again" is one press away
+  const i = list().indexOf(k); if (i >= 0) focus = i;
+  openDetail();
 }
 
 function chip(p, { turn, sub, small } = {}) {
@@ -278,14 +325,11 @@ function confetti() {
   })(t0);
 }
 
-// darken the 3D backdrop as the list scrolls up over it
-$('home').addEventListener('scroll', () => { $('shade2').style.opacity = Math.min(1, $('home').scrollTop / (innerHeight * 0.45)); }, { passive: true });
 
 // ---------- QR on or off ----------
 function setQr(hidden) { document.body.classList.toggle('qr-hidden', hidden); localStorage.setItem('tc-qr-hidden', hidden ? '1' : ''); }
 setQr(!!localStorage.getItem('tc-qr-hidden'));
 const toggleQr = () => setQr(!document.body.classList.contains('qr-hidden'));
-$('qrToggle').onclick = toggleQr;
 $('miniJoin').onclick = toggleQr;
 document.querySelector('.room-pill')?.addEventListener('click', toggleQr);
 addEventListener('keydown', e => { if (e.key === 'q' || e.key === 'Q') toggleQr(); });
@@ -299,9 +343,15 @@ $('menuBtn').onclick = () => send({ t: 'end' });
 $('fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 addEventListener('keydown', e => {
   if (gameKey || !lobby) return;
+  if (detailOpen()) {
+    if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'BrowserBack') { e.preventDefault(); closeDetail(); }
+    else if (e.key === 'ArrowLeft' && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); stepDetail(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepDetail(1); }
+    return;
+  }
   const dir = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
   if (dir) { e.preventDefault(); moveFocus(...dir); }
-  if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') start();
+  if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); openDetail(); }
 });
 // drag to orbit the camera a little
 let drag = null;
@@ -322,7 +372,7 @@ function applyLang() {
   if (!lobby) return;
   // thumbnails with text on the board are redrawn in the new language
   for (const k of Object.keys(thumbs)) if (VIEWS[k].prototype.relabel) delete thumbs[k];
-  buildCards(); setFocus(focus, false, true); updatePlayBtn();
+  buildFilters(); buildCards(); updatePlayBtn(); if (detailOpen()) fillDetail();
   if (gameKey && lastState) { $('hudGame').textContent = gameName(gameKey); view.relabel?.(); lastMsg = null; renderHud(lastState); }
 }
 const sel = langSelect('lang-select');
@@ -340,7 +390,7 @@ onLangChange(applyLang);
   const wait = setInterval(() => {
     if (!lobby) return;
     clearInterval(wait);
-    buildCards();
+    engine.pause(!detailOpen() && !gameKey);
     $('loader').classList.add('done');
   }, 50);
 })();

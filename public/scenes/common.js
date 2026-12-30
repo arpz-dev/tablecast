@@ -108,10 +108,14 @@ export class Engine {
     addEventListener('resize', () => this.resize());
     this.renderer.setAnimationLoop(() => this.loop());
     // nothing to draw while the tab is hidden; the clock restarts so animations don't jump on return
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) this.renderer.setAnimationLoop(null);
-      else { this.clock.getDelta(); this.renderer.setAnimationLoop(() => this.loop()); }
-    });
+    document.addEventListener('visibilitychange', () => this.pause(this.paused));
+  }
+
+  // stop drawing altogether (the catalogue grid shows no 3D); also stopped while the tab is hidden
+  pause(on) {
+    this.paused = !!on;
+    if (on || document.hidden) this.renderer.setAnimationLoop(null);
+    else { this.clock.getDelta(); this.renderer.setAnimationLoop(() => this.loop()); }
   }
 
   // 'home': the catalogue's dimmed background demo, drawn at 30 fps and a lower resolution; 'game': full quality
