@@ -1,4 +1,4 @@
-// Original avatars: cute 3D-style video-game characters, saved as small round images in public/avatars/.
+// Original avatars: cute matte toy-style video-game characters, saved as small round images in public/avatars/.
 // Players store a short id ('a00'…'a34'); bots use 'bot'. Old emoji avatars map to one of these.
 
 export const AVATAR_IDS = Array.from({ length: 35 }, (_, i) => 'a' + String(i).padStart(2, '0'));
