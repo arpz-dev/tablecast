@@ -1,8 +1,10 @@
-# TableCast 🎲
+# tablerov
+
+<img src="public/brand/tablerov.svg" alt="tablerov" width="360">
 
 **3D board games on the big screen. Everyone's phone is the controller.**
 
-Put TableCast on a TV, laptop or projector and the board appears in 3D. Players scan a QR code with their phones and play from there. No app to install, no accounts: 1 to 10 players, and bots fill any empty seats.
+Put tablerov on a TV, laptop or projector and the board appears in 3D. Players scan a QR code with their phones and play from there. No app to install, no accounts: 1 to 10 players, and bots fill any empty seats.
 
 ## Games
 
@@ -138,7 +140,7 @@ Motion sensors only work on secure pages (the online version at GitHub Pages, or
 
 **▶ https://arpz-dev.github.io/tablecast/**
 
-Name and logo ideas for the project: [logos.html](https://arpz-dev.github.io/tablecast/logos.html).
+The name plays on *tablero* (board) and *TV*: it starts with a T and ends with a V, and in English it begins with "Table". Logo files are in `public/brand/`, and the logo sheet is at [brand/](https://arpz-dev.github.io/tablecast/brand/). The other ideas that were considered are in [logos.html](https://arpz-dev.github.io/tablecast/logos.html).
 
 Open it on the TV or computer, then players scan the QR code. Phones can be on any network, even mobile data. There is no game server: the big screen's browser runs the room and phones connect straight to it with WebRTC. The free [PeerJS](https://peerjs.com) broker is only used so the devices can find each other.
 

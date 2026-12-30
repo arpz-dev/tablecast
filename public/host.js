@@ -345,7 +345,7 @@ addEventListener('wheel', e => { if (view && !view.noOrbit) view.camBase.dist = 
 // ---------- language ----------
 function applyLang() {
   applyDom();
-  document.title = 'TableCast · ' + t('tagline');
+  document.title = 'tablerov · ' + t('tagline');
   document.documentElement.style.setProperty('--their-turn', `' · ${t('theirTurn')}'`);
   if (!lobby) return;
   buildFilters(); buildCards(); updatePlayBtn(); if (detailOpen()) fillDetail();
@@ -359,7 +359,7 @@ onLangChange(applyLang);
 // ---------- boot ----------
 (async function boot() {
   applyDom();
-  document.title = 'TableCast · ' + t('tagline');
+  document.title = 'tablerov · ' + t('tagline');
   document.documentElement.style.setProperty('--their-turn', `' · ${t('theirTurn')}'`);
   await document.fonts?.ready;
   connect();

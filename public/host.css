@@ -28,11 +28,9 @@ body.in-game .shade2 { display: none; }
 /* ---------- top bar ---------- */
 .topbar { position: fixed; top: 0; left: 0; right: 0; height: 76px; background: linear-gradient(rgba(11,10,29,.85), rgba(11,10,29,0)); display: flex; align-items: center; justify-content: space-between; padding: 0 4vw; z-index: 5; }
 body.in-game .topbar { display: none; }
-.logo { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 12px; }
-.logo b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.logo-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--grad); position: relative; box-shadow: 0 6px 24px rgba(160, 80, 255, .5); }
-.logo-mark i { position: absolute; width: 7px; height: 7px; background: #fff; border-radius: 50%; }
-.logo-mark i:nth-child(1) { left: 7px; top: 7px; } .logo-mark i:nth-child(2) { left: 13.5px; top: 13.5px; } .logo-mark i:nth-child(3) { right: 7px; bottom: 7px; }
+.logo { font-size: 28px; font-weight: 600; letter-spacing: -0.3px; display: flex; align-items: center; gap: 12px; color: #fff; }
+.logo b { color: #e5484d; font-weight: 600; }
+.logo-mark { width: 46px; height: 30px; color: #fff; flex: none; }
 .top-right { display: flex; gap: 12px; align-items: center; }
 .room-pill { padding: 9px 18px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(12px); color: var(--muted); }
 .room-pill b { color: var(--text); letter-spacing: 3px; margin-left: 6px; }

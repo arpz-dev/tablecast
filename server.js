@@ -1,4 +1,4 @@
-// TableCast local server: serves the web app and hosts rooms over WebSocket on your own network.
+// tablerov local server: serves the web app and hosts rooms over WebSocket on your own network.
 // The room and game logic lives in public/core/room.js and is shared with the peer-to-peer mode used on GitHub Pages.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -102,7 +102,7 @@ setInterval(() => {
 }, 60 * 1000);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n  TableCast is ready`);
+  console.log(`\n  tablerov is ready`);
   console.log(`  Big screen (TV/computer): http://localhost:${PORT}`);
   console.log(`  Phones join at:           ${PUBLIC_URL}/play.html\n`);
 });
