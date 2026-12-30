@@ -240,7 +240,7 @@ export class BaseView {
     s.background = new THREE.Color('#00000f');
     s.fog = new THREE.Fog('#00000f', 40, 90);
 
-    s.add(new THREE.HemisphereLight('#c9d6ff', '#2a1a3a', 0.6));
+    s.add(new THREE.HemisphereLight('#c9d6ff', '#1e1e22', 0.6));
     const key = this.key = new THREE.DirectionalLight('#fff4e0', 2.2);
     key.position.set(8, 22, 12);
     key.castShadow = true;
@@ -248,7 +248,7 @@ export class BaseView {
     const sc = key.shadow.camera; sc.left = sc.bottom = -16; sc.right = sc.top = 16; sc.near = 1; sc.far = 60;
     key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
     s.add(key);
-    const rim = new THREE.DirectionalLight('#8a6cff', 0.9); rim.position.set(-14, 8, -14); s.add(rim);
+    const rim = new THREE.DirectionalLight('#ff8a7a', 0.9); rim.position.set(-14, 8, -14); s.add(rim);
 
     if (table) this.buildTable(felt, tableRadius); else this.tableTop = 0;
 
@@ -270,7 +270,7 @@ export class BaseView {
     this.tableTop = 0.025;
 
     // floor with a soft glow
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshStandardMaterial({ color: '#100c26', roughness: 1 }));
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshStandardMaterial({ color: '#0a0a10', roughness: 1 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -9; s.add(floor);
     const glow = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshBasicMaterial({
       map: canvasTex(256, 256, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(140,90,255,0.45)'); r.addColorStop(1, 'rgba(140,90,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }),
