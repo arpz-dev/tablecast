@@ -116,7 +116,8 @@ function renderGame() {
   if (p) $('who').innerHTML = `<div class="av">${p.avatar}</div>${esc(p.name)}`;
   $('gname').textContent = gameName(game);
   $('vipFoot').classList.toggle('hidden', !p?.vip);
-  const status = $('status'), area = $('area');
+  const status = $('status');
+  let area = $('area');
   const msg = esc(fmt(st.msg));
   if (st.spectator) {
     status.className = 'status'; status.innerHTML = `${msg}<small>${t('spectating')}</small>`;
@@ -134,7 +135,11 @@ function renderGame() {
   if (pad) {
     // plugin controllers build their screen once and then only update it (keeps touch gestures alive)
     const c = padCtx();
-    if (area.dataset.pad !== game) { area.innerHTML = ''; area.dataset.pad = game; pad.mount?.(area, c); }
+    if (area.dataset.pad !== game) {
+      // a fresh element each time: listeners a previous controller put on the area itself go away with it
+      const fresh = area.cloneNode(false); area.replaceWith(fresh); area = fresh;
+      area.dataset.pad = game; pad.mount?.(area, c);
+    }
     return pad.update(area, c);
   }
   area.dataset.pad = '';
@@ -227,7 +232,7 @@ function padCtx() {
 
 // ---------- motion controls ----------
 // Games whose controller has `motion: true` are played by moving the phone; dice games roll with a shake.
-const SHAKE_GAMES = new Set(['parcheesi', 'goose', 'yacht', 'pig', 'snakes', 'ur', 'liar']);
+const SHAKE_GAMES = new Set(['parcheesi', 'goose', 'yacht', 'pig', 'snakes', 'ur', 'liar', 'backgammon', 'farkle', 'shutbox']);
 const useMotion = () => motion.enabled && motion.wanted;
 let motionAsked = false, motionKey = '';
 function renderMotion(pad) {

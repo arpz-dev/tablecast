@@ -12,8 +12,9 @@ import solo from './solo.js';
 import more from './more.js';
 import motion from './motion.js';
 import games2 from './games2.js';
+import games3 from './games3.js';
 
 const EXTRA = {};
-for (const part of [core, connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, solo, more, motion, games2])
+for (const part of [core, connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, solo, more, motion, games2, games3])
   for (const [lang, dict] of Object.entries(part)) Object.assign(EXTRA[lang] ||= {}, dict);
 export default EXTRA;

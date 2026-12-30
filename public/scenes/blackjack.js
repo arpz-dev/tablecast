@@ -15,17 +15,21 @@ export default class BlackjackView extends BaseView {
     return { chips: turnHud(s, ui, p => `🪙 ${p.chips}${p.bet ? ` · ${ui.t('bj.betX', { n: p.bet })}` : ''}`), score: `<h4>${ui.t('round', { n: s.round })} / ${s.rounds}</h4>` };
   }
 
+  // the felt's printing, the bust limit and the demo hands: Seven and a Half reuses this table with its own
+  static FELT = { color: '#0d6b45', line1: 'BLACKJACK PAYS 3 TO 2', line2: 'DEALER STANDS ON 17' };
+  static LIMIT = 21;
   constructor(engine) {
     super(engine, { table: false });
     this.camBase = { dist: 10.5, height: 11.5, angle: 0 };
     this.camTarget.set(0, 0, 0.6);
     const felt = new THREE.MeshStandardMaterial({ roughness: 0.95, map: canvasTex(1024, 640, (g, w, h) => {
-      g.fillStyle = '#0d6b45'; g.fillRect(0, 0, w, h);
+      const F = this.constructor.FELT;
+      g.fillStyle = F.color; g.fillRect(0, 0, w, h);
       g.strokeStyle = 'rgba(255,230,160,.55)'; g.lineWidth = 6;
       g.beginPath(); g.arc(w / 2, h * 0.08, h * 0.72, 0.2, Math.PI - 0.2); g.stroke();
       g.fillStyle = 'rgba(255,230,160,.7)'; g.font = '700 38px Georgia, serif'; g.textAlign = 'center';
-      g.fillText('BLACKJACK PAYS 3 TO 2', w / 2, h * 0.5);
-      g.font = '600 24px Georgia, serif'; g.fillText('DEALER STANDS ON 17', w / 2, h * 0.57);
+      g.fillText(F.line1, w / 2, h * 0.5);
+      g.font = '600 24px Georgia, serif'; g.fillText(F.line2, w / 2, h * 0.57);
     }) });
     // half-moon: the straight edge on the dealer's side (far), the curve towards the players
     const shape = new THREE.Shape(); shape.moveTo(-8, 4.2); shape.lineTo(8, 4.2); shape.absarc(0, 4.2, 8, 0, Math.PI, true);
@@ -106,13 +110,16 @@ export default class BlackjackView extends BaseView {
       this.label('n' + i, p.name, new THREE.Vector3(st.x * 1.12, 0.6, st.z + 1.15), { bg: 'rgba(15,12,40,0.6)', color: p.color });
       this.stack('c' + i, p.bet, st.x * 0.83 + 0.0, st.z - 1.5 + 0.3, p.color);
     });
-    this.label('dealer', s.dealerValue != null ? `${s.dealerValue}${s.dealerValue > 21 ? ' ✕' : ''}` : s.dealer.length ? '?' : '', new THREE.Vector3(0, 1.6, -2.6), { bg: 'rgba(139,92,246,.9)' });
+    this.label('dealer', s.dealerValue != null ? `${s.dealerValue}${s.dealerValue > this.constructor.LIMIT ? ' ✕' : ''}` : s.dealer.length ? '?' : '', new THREE.Vector3(0, 1.6, -2.6), { bg: 'rgba(139,92,246,.9)' });
   }
 
-  demo() {
+  demoState() {
     const C = (r, s) => ({ r, s });
-    this.apply({ round: 1, dealer: [C(10, 1), null], dealerValue: null, turnId: 'a',
+    return ({ round: 1, dealer: [C(10, 1), null], dealerValue: null, turnId: 'a',
       players: [{ id: 'a', name: 'Ana', color: '#ff3b4e', hand: [C(1, 0), C(13, 2)], value: 21, status: 'bj', bet: 50, inRound: true }, { id: 'b', name: 'Leo', color: '#2f7bff', hand: [C(7, 3), C(9, 1)], value: 16, bet: 20, inRound: true }, { id: 'c', name: 'Mia', color: '#22c55e', hand: [C(5, 2), C(6, 0), C(10, 3)], value: 21, bet: 30, inRound: true }] });
+  }
+  demo() {
+    this.apply(this.demoState());
     this.camBase = { dist: 8, height: 8, angle: 0.25 };
   }
 }

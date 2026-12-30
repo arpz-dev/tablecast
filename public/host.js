@@ -12,7 +12,7 @@ engine.setMode('home');
 let lobby = null, gameKey = null, view = null, focus = 0, lastMsg = '', overShown = false, lastState = null;
 setLang(localStorage.getItem('tc-lang') || DEFAULT_LANG);
 // thumbnails are kept between visits (bump THUMB_V when the scenes change) so the menu fills in at once
-const THUMB_V = 'tc-thumbs-v9';
+const THUMB_V = 'tc-thumbs-v10';
 const thumbs = (() => { try { return JSON.parse(localStorage.getItem(THUMB_V)) || {}; } catch { return {}; } })();
 const saveThumbs = () => { try { Object.keys(localStorage).filter(k => k.startsWith('tc-thumbs-') && k !== THUMB_V).forEach(k => localStorage.removeItem(k)); localStorage.setItem(THUMB_V, JSON.stringify(thumbs)); } catch {} };
 
@@ -118,20 +118,28 @@ function highlightCard(scroll = true) {
   const cards = [...$('rail').querySelectorAll('.card')];
   cards.forEach((c, i) => c.classList.toggle('focus', i === focus));
   const c = cards[focus]; if (!c || !scroll) return;
-  // keep the focused card in its row's view, and the row in the page's view
-  const strip = c.parentElement;
-  strip.scrollTo({ left: Math.max(0, c.offsetLeft - strip.clientWidth / 2 + c.clientWidth / 2), behavior: 'smooth' });
-  const home = $('home'), row = c.closest('.row');
-  if (row === $('rail').firstElementChild) home.scrollTo({ top: 0, behavior: 'smooth' });
-  else row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  // keep the focused card in the page's view (the first line of cards keeps the hero above it visible)
+  const home = $('home');
+  if (Math.abs(c.getBoundingClientRect().top - cards[0].getBoundingClientRect().top) < 8) home.scrollTo({ top: 0, behavior: 'smooth' });
+  else c.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
-// arrow keys: left/right inside a row, up/down to the same spot in the next row
+// arrow keys move to the nearest card on screen in that direction (the rows wrap into a grid)
 function moveFocus(dx, dy) {
-  const R = rows(), k = list()[focus];
-  let r = R.findIndex(x => x.includes(k)), col = R[r].indexOf(k);
-  if (dy) { r = (r + dy + R.length) % R.length; col = Math.min(col, R[r].length - 1); }
-  else col = (col + dx + R[r].length) % R[r].length;
-  setFocus(list().indexOf(R[r][col]));
+  const cards = [...$('rail').querySelectorAll('.card')], cur = cards.find(c => c.dataset.k === list()[focus]);
+  if (!cur) return setFocus(0);
+  const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let best = null, bestD = Infinity;
+  for (const c of cards) {
+    if (c === cur) continue;
+    const b = c.getBoundingClientRect(), x = b.left + b.width / 2 - ax, y = b.top + b.height / 2 - ay;
+    const along = dx ? x * dx : y * dy, across = dx ? Math.abs(y) : Math.abs(x);
+    if (along < 4) continue;
+    const d = along + across * (dx ? 4 : 1.5);
+    if (d < bestD) { bestD = d; best = c; }
+  }
+  // past the end of a line, wrap to the next or previous card in reading order
+  if (!best && dx) best = cards[(cards.indexOf(cur) + dx + cards.length) % cards.length];
+  if (best) setFocus(list().indexOf(best.dataset.k));
 }
 
 // real 3D thumbnails, rendered one at a time when the machine is idle
@@ -279,6 +287,7 @@ setQr(!!localStorage.getItem('tc-qr-hidden'));
 const toggleQr = () => setQr(!document.body.classList.contains('qr-hidden'));
 $('qrToggle').onclick = toggleQr;
 $('miniJoin').onclick = toggleQr;
+document.querySelector('.room-pill')?.addEventListener('click', toggleQr);
 addEventListener('keydown', e => { if (e.key === 'q' || e.key === 'Q') toggleQr(); });
 
 // ---------- controls ----------

@@ -110,9 +110,8 @@ body.in-game .topbar { display: none; }
 .frames .nm { background: none; text-align: left; padding-right: 8px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .frames .cur { background: rgba(139,92,246,.45); }
 .frames .tot { background: rgba(255,255,255,.16); }
-.cards { display: flex; gap: 18px; padding: 10px 6px 14px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
-.cards .card { scroll-snap-align: start; }
-.card { flex: 0 0 auto; width: clamp(200px, 15vw, 280px); aspect-ratio: 16/10; border-radius: var(--radius); position: relative; overflow: hidden; border: 0; padding: 0;
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(190px, 14vw, 260px), 1fr)); gap: 18px; padding: 10px 6px 14px; }
+.card { width: 100%; aspect-ratio: 16/10; border-radius: var(--radius); position: relative; overflow: hidden; border: 0; padding: 0;
   background: #1a1640 center/cover; box-shadow: 0 10px 30px rgba(0,0,0,.4); transition: transform .25s cubic-bezier(.2,.9,.3,1.2), box-shadow .25s; outline: none; }
 .card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,6,25,.92) 0%, rgba(8,6,25,0) 60%); }
 .card .ct { position: absolute; left: 14px; bottom: 12px; z-index: 1; text-align: left; }
@@ -199,8 +198,12 @@ body.in-game .topbar { display: none; }
 .join-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .qr-toggle { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.08); font-size: 14px; transition: transform .2s; }
 body.qr-hidden .qr-toggle { transform: rotate(-90deg); }
-body.qr-hidden .qr, body.qr-hidden .join-url, body.qr-hidden .mini-qr { display: none; }
-body.qr-hidden .join-card { padding-bottom: 16px; }
+/* hidden QR: the whole join panel goes and the catalogue takes the full width; the room pill brings it back */
+body.qr-hidden .join-card, body.qr-hidden .mini-qr { display: none; }
+body.qr-hidden .rail { margin-right: 4vw; }
+.room-pill { cursor: pointer; }
+body.qr-hidden .room-pill { background: var(--grad); color: #fff; border-color: transparent; }
+body.qr-hidden .room-pill::before { content: '📱 '; }
 .mini-join { cursor: pointer; }
 body.qr-hidden .mini-join { padding: 8px 14px; opacity: .8; }
 
@@ -208,4 +211,4 @@ body.qr-hidden .mini-join { padding: 8px 14px; opacity: .8; }
 body.lowfx * { backdrop-filter: none !important; }
 body.lowfx .card { transition: none; }
 /* the home page's background demo is dimmed anyway: let the browser skip the cards that are off screen */
-#rail > .row { content-visibility: auto; contain-intrinsic-size: auto 300px; }
+#rail > .row { content-visibility: auto; contain-intrinsic-size: auto 600px; }

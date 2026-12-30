@@ -6,7 +6,7 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 
 ## Games
 
-33 games in six categories, from games played 4,500 years ago to modern party games. The home screen lists every category as a row: scroll down (or use the arrow keys) to browse them all.
+47 games in six categories, from games played 4,500 years ago to modern party games. The home screen shows every game as a grid of cards, category by category: scroll down (or use the arrow keys) to browse them all.
 
 **Board games**
 
@@ -27,6 +27,10 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Five in a Row | 1-10 | Stones on a 15×15 grid: first to line up five wins. |
 | Dots and Boxes | 1-6 | Draw lines between dots; close a box to score it and draw again. |
 | Snakes and Ladders | 1-10 | The ancient Indian race game: ladders lift you, snakes drop you; exact roll to reach 100. |
+| Tower | 1-10 | Stack of 54 wooden blocks: pull one from below and lay it on top. The phone shows how risky each block is; hold your hand (or, with motion controls, the whole phone) steady while you pull. Whoever knocks it down loses. |
+| Backgammon | 1-10 | Full rules: doubles play four times, hits send checkers to the bar, you must use as many dice as possible, bearing off and gammons. |
+| Go 9×9 | 1-10 | Captures, ko, passing and area scoring with 6.5 komi; the territory is shown when the game ends. |
+| Nim | 2-10 | Take sticks from one row; whoever takes the last loses. First to 3 games. |
 
 **Card games**
 
@@ -35,6 +39,10 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Blackjack | 1-7 | Against the dealer, 6 rounds with 100 chips each. Bet, hit, stand or double down; blackjack pays 3:2. |
 | Memory | 1-6 | 12 pairs face down. A pair scores and plays again; alone, finish in as few turns as you can. |
 | Higher or Lower | 1-10 | Everyone guesses at once whether the next card is higher or lower. 15 cards. |
+| Fruit Market | 2-8 | An original pick-and-pass game: everyone keeps one card at the same time and passes the rest. Apples, baskets, grape bunches, a watermelon race, bananas for variety, worms and the birds that eat them. 3 rounds. |
+| Crazy Eights | 2-8 | Follow the suit or the rank; eights are wild and change the suit. First out of cards wins. |
+| Seven and a Half | 1-7 | The Spanish-deck classic against the bank: get close to 7½ without going over; face cards are worth ½. |
+| Hearts | 4 | Tricks for four (bots fill the table): avoid hearts and the queen of spades, or take them all to shoot the moon. Up to 50 points. |
 
 **Dice**
 
@@ -43,6 +51,8 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Yacht | 1-8 | Five dice, three rolls, 13 boxes, upper bonus and the 50-point Yacht. |
 | Pig | 1-10 | Roll as long as you dare and bank your points, but a 1 loses the turn. First to 100. |
 | Liar's Dice | 2-8 | Hidden dice under cups. Raise the bid or call "liar"; whoever is wrong loses a die. |
+| Farkle | 1-10 | Six dice: set aside 1s, 5s and sets, roll the rest or bank. Score all six for a fresh roll; a roll with nothing loses the turn's points. First to 5,000. |
+| Shut the Box | 1-10 | Shut tiles that add up to your roll; one die once the rest is 6 or less. Open tiles count against you over 3 rounds. |
 
 **Party** (everyone plays at once, up to 10)
 
@@ -50,6 +60,7 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 |------|---------|------------|
 | Reflexes | 1-10 | Tap the moment the big button turns green. Fastest scores most; too soon loses a point. 8 rounds. |
 | Horse Race | 1-10 | Tap as fast as you can to make your horse gallop. Real time. |
+| Rock Paper Scissors | 2-10 | Everybody plays everybody at once: a point for each hand you beat. With motion controls, pick a hand and shake your fist three times. 10 rounds. |
 
 **Sports**
 
@@ -61,6 +72,9 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Air Hockey | 1-4 | Real time, one-on-one or two-on-two. Drag your mallet, or tilt the phone. First to 7. |
 | Hoops | 1-8 | Ten shots from ten spots: flick the ball up, or make a real throwing motion. |
 | Penalties | 1-10 | A shoot-out, team against team: aim at the goal on your phone and hold to charge, or pick your dive in goal. Five each, then sudden death. |
+| Mini Golf | 1-8 | Six holes with walls and obstacles. Drag back like a slingshot, or aim on the map and swing the phone like a putter. Fewest strokes wins. |
+| Archery | 1-8 | Six arrows each, three at a time, with wind. Drag to aim while the sight sways, or raise the phone like a bow and tilt it to aim. |
+| Bocce | 1-8 | Red against blue, four balls each: get closest to the jack or knock the other team's balls away. Underarm swing with motion controls. First to 9. |
 
 **Solitaires** (play alone, or race with friends on the same puzzle in split screen)
 
@@ -75,13 +89,13 @@ If more people join than a game can seat, the rest watch from their phones.
 
 ## Motion controls
 
-In the sports and party games the phone can be used like the real thing: swing it to hit the ball in Ping Pong, swing your arm and let go to bowl, throw to shoot a dart or a basketball, kick in Penalties, tilt to steer the Air Hockey mallet, and shake to roll the dice or make your horse gallop. Games that support it show a 🎮 badge; the first time, the phone asks whether to use movement or the touch screen, and the 🎮 button switches at any time.
+In the sports and party games the phone can be used like the real thing: swing it to hit the ball in Ping Pong, swing your arm and let go to bowl, throw to shoot a dart or a basketball, kick in Penalties, putt in Mini Golf, roll a bocce ball underarm, raise the phone like a bow in Archery, hold it perfectly still to pull a block from the Tower, tilt to steer the Air Hockey mallet, shake your fist for Rock Paper Scissors, and shake to roll the dice or make your horse gallop. Games that support it show a 🎮 badge; the first time, the phone asks whether to use movement or the touch screen, and the 🎮 button switches at any time.
 
 Motion sensors only work on secure pages (the online version at GitHub Pages, or `localhost`). iPhones ask for permission the first time. A phone without sensors falls back to touch.
 
 ## Big-screen tips
 
-- The ▾ button next to the QR code (or the **Q** key) hides it; click the small code in the corner to show it again.
+- The ▾ button on the QR panel (or the **Q** key) hides the whole panel, so the game cards fill the screen; click the room code at the top or in the corner to show it again.
 - The 3D view adapts to the machine: it lowers its resolution, then its shadows and blur effects, when frames come in slowly. The home screen draws at 30 fps, and nothing is drawn while the tab is hidden.
 
 ## Play online

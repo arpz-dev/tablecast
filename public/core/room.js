@@ -34,14 +34,28 @@ import Snakes from '../games/snakes.js';
 import Hockey from '../games/hockey.js';
 import Hoops from '../games/hoops.js';
 import Mines from '../games/mines.js';
+import Tower from '../games/tower.js';
+import Backgammon from '../games/backgammon.js';
+import Go from '../games/go.js';
+import Nim from '../games/nim.js';
+import Farkle from '../games/farkle.js';
+import ShutBox from '../games/shutbox.js';
+import Market from '../games/market.js';
+import Eights from '../games/eights.js';
+import Seven from '../games/seven.js';
+import Hearts from '../games/hearts.js';
+import Golf from '../games/golf.js';
+import Archery from '../games/archery.js';
+import Bocce from '../games/bocce.js';
+import RPS from '../games/rps.js';
 
 export const GAMES = {
   parcheesi: Parcheesi, domino: Domino, chess: Chess, goose: Goose, connect4: Connect4, checkers: Checkers, reversi: Reversi, battleship: Battleship, tictactoe: TicTacToe, mancala: Mancala,
-  ur: Ur, morris: Morris, gomoku: Gomoku, dots: Dots,
-  blackjack: Blackjack, memory: Memory, hilo: HiLo,
-  yacht: Yacht, pig: Pig, liar: Liar, snakes: Snakes,
-  reflex: Reflex, horses: Horses,
-  bowling: Bowling, pingpong: PingPong, darts: Darts, penalty: Penalty, hockey: Hockey, hoops: Hoops,
+  ur: Ur, morris: Morris, gomoku: Gomoku, dots: Dots, tower: Tower, backgammon: Backgammon, go: Go, nim: Nim,
+  blackjack: Blackjack, memory: Memory, hilo: HiLo, market: Market, eights: Eights, seven: Seven, hearts: Hearts,
+  yacht: Yacht, pig: Pig, liar: Liar, snakes: Snakes, farkle: Farkle, shutbox: ShutBox,
+  reflex: Reflex, horses: Horses, rps: RPS,
+  bowling: Bowling, pingpong: PingPong, darts: Darts, penalty: Penalty, hockey: Hockey, hoops: Hoops, golf: Golf, archery: Archery, bocce: Bocce,
   peg: Peg, codebreak: CodeBreak, fifteen: Fifteen, mines: Mines,
 };
 export const LANGS = ['es', 'en', 'fr', 'pt', 'it'];
