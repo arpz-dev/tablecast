@@ -177,7 +177,7 @@ The interface is available in 12 languages: Spanish (default), English, French, 
 
 Pick a language from the settings button (gear, top right) on the big screen or on the phone. The same panel holds the game categories and a short how-to-play. Phones follow the big screen's language until a player picks their own, so everyone at the table can play in a different language. To add a language, add a file in `public/lang/`, import it in `public/i18n.js` and add it to `LANGS`, and add its flag in `public/flags.js`.
 
-Players pick one of 36 original avatars: original video-game style characters (knight, wizard, pirate, astronaut, ninja, alien…) modelled and rendered in 3D with three.js and saved as small images in `public/avatars/`. Bots appear as a 3D robot. To change or add avatars, see `scripts/avatars/` (the renderer and a tiny local saver).
+Players pick one of 35 original avatars: cute 3D-style video-game characters (knight, wizard, pirate, astronaut, ninja, alien, princess, vampire…), saved as small round WebP images in `public/avatars/` (a00–a34). Bots appear as a little robot (`bot.webp`).
 
 ## How it works
 
