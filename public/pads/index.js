@@ -10,5 +10,13 @@ import darts from './darts.js';
 import peg from './peg.js';
 import codebreak from './codebreak.js';
 import fifteen from './fifteen.js';
+import tictactoe from './tictactoe.js';
+import mancala from './mancala.js';
+import blackjack from './blackjack.js';
+import memory from './memory.js';
+import pig from './pig.js';
+import reflex from './reflex.js';
+import horses from './horses.js';
+import penalty from './penalty.js';
 
-export const PADS = { connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, peg, codebreak, fifteen };
+export const PADS = { connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, peg, codebreak, fifteen, tictactoe, mancala, blackjack, memory, pig, reflex, horses, penalty };

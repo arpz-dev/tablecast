@@ -6,6 +6,8 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 
 ## Games
 
+23 games in six categories. The home screen lists every category as a row: scroll down (or use the arrow keys) to browse them all.
+
 **Board games**
 
 | Game | Players | Highlights |
@@ -18,15 +20,38 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Checkers | 1-10 | English draughts: compulsory captures, multi-jumps and kings. |
 | Reversi | 1-10 | Flip your rival's discs by trapping them; passes and a corner-loving computer. |
 | Sea Battle | 1-10 | Two hidden fleets. Fire from your phone, which also shows your own fleet; a hit fires again. |
-| Yacht | 1-8 | Five dice, three rolls, 13 boxes, upper bonus and the 50-point Yacht. |
+| Tic-Tac-Toe | 1-10 | Played as a match, first to 3 games. A computer that plays well but can slip. |
+| Mancala | 1-10 | Kalah rules: sow, land in your store to go again, capture from an empty pit. |
 
-**Sports** (split screen)
+**Card games**
+
+| Game | Players | Highlights |
+|------|---------|------------|
+| Blackjack | 1-7 | Against the dealer, 6 rounds with 100 chips each. Bet, hit, stand or double down; blackjack pays 3:2. |
+| Memory | 1-6 | 12 pairs face down. A pair scores and plays again; alone, finish in as few turns as you can. |
+
+**Dice**
+
+| Game | Players | Highlights |
+|------|---------|------------|
+| Yacht | 1-8 | Five dice, three rolls, 13 boxes, upper bonus and the 50-point Yacht. |
+| Pig | 1-10 | Roll as long as you dare and bank your points, but a 1 loses the turn. First to 100. |
+
+**Party** (everyone plays at once, up to 10)
+
+| Game | Players | Highlights |
+|------|---------|------------|
+| Reflexes | 1-10 | Tap the moment the big button turns green. Fastest scores most; too soon loses a point. 8 rounds. |
+| Horse Race | 1-10 | Tap as fast as you can to make your horse gallop. Real time. |
+
+**Sports**
 
 | Game | Players | Highlights |
 |------|---------|------------|
 | Bowling | 1-8 | Ten-pin with full scoring. Up to four lanes at once, each in its own part of the screen. Swipe up on the phone to bowl; curve the swipe for hook. |
 | Ping Pong | 1-4 | Real time, singles or doubles. Slide your finger to move the paddle. With people at both ends the screen splits and each half shows the table from that end. |
 | Darts 301 | 1-8 | Aim on a dartboard on your phone (your hand sways a little) and lift your finger to throw. Bust rule. |
+| Penalties | 1-10 | A shoot-out, team against team: aim at the goal on your phone and hold to charge, or pick your dive in goal. Five each, then sudden death. |
 
 **Solitaires** (play alone, or race with friends on the same puzzle in split screen)
 

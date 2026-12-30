@@ -30,7 +30,7 @@ export function totals(sheet) {
 }
 
 export default class Yacht {
-  static meta = { cat: 'board', name: 'Yacht', min: 1, max: 8, botFill: 2, players: '1-8' };
+  static meta = { cat: 'dice', name: 'Yacht', min: 1, max: 8, botFill: 2, players: '1-8' };
 
   constructor(seats) {
     this.players = seats.map(s => ({ ...s, sheet: {} }));

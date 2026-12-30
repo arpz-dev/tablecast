@@ -92,7 +92,7 @@ function renderLobby() {
   $('vipBox').classList.toggle('hidden', !vip);
   $('waitBox').classList.toggle('hidden', vip);
   if (vip) {
-    const cats = ['board', 'sports', 'solo'];
+    const cats = ['board', 'cards', 'dice', 'party', 'sports', 'solo'];
     $('gpick').innerHTML = cats.map(c => `<div class="gcat">${t('cat.' + c)}</div>` + Object.entries(lobby.games).filter(([, g]) => (g.cat || 'board') === c)
       .map(([k, g]) => `<button data-k="${k}" class="${k === lobby.selected ? 'sel' : ''}"><b>${gameName(k)}</b><span>${t('nPlayers', { n: g.players })}</span></button>`).join('')).join('');
     $('gpick').querySelectorAll('button').forEach(b => b.onclick = () => send({ t: 'select', game: b.dataset.k }));
@@ -126,7 +126,7 @@ function renderGame() {
   if (st.myTurn && !wasMyTurn) navigator.vibrate?.([60, 40, 60]);
   wasMyTurn = st.myTurn;
   status.className = 'status' + (st.myTurn ? ' mine' : '');
-  status.innerHTML = `${st.myTurn ? t('yourTurn') : t('turnOf', { name: esc(st.turnName || '') })}<small>${msg}</small>`;
+  status.innerHTML = `${st.myTurn ? t('yourTurn') : st.turnName ? t('turnOf', { name: esc(st.turnName) }) : t('waiting')}<small>${msg}</small>`;
   if (st.over) { area.dataset.pad = ''; return renderOver(area); }
   const pad = PADS[game];
   if (pad) {

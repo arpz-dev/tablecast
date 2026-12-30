@@ -3,18 +3,20 @@ import { VIEWS } from './scenes/index.js';
 import { hostConnection } from './net.js';
 import { t, fmt, formatSan, gameName, setLang, getLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
 
-const CATS = ['board', 'sports', 'solo'];
+const CATS = ['board', 'cards', 'dice', 'party', 'sports', 'solo'];
 const $ = id => document.getElementById(id);
 const canvas = $('gl');
 const engine = new Engine(canvas);
 
-let lobby = null, gameKey = null, view = null, focus = 0, cat = 'board', lastMsg = '', overShown = false, lastState = null;
+let lobby = null, gameKey = null, view = null, focus = 0, lastMsg = '', overShown = false, lastState = null;
 setLang(localStorage.getItem('tc-lang') || DEFAULT_LANG);
 const thumbs = {};
 
-// games of the current category, in catalogue order
+// every game, grouped by category (one row each on the home screen), in catalogue order inside a row
 const catOf = k => lobby?.games?.[k]?.cat || 'board';
-const list = () => Object.keys(VIEWS).filter(k => catOf(k) === cat);
+const inCat = c => Object.keys(VIEWS).filter(k => catOf(k) === c);
+const rows = () => CATS.map(inCat).filter(r => r.length);
+const list = () => rows().flat();
 
 // ---------- connection ----------
 let conn = null;
@@ -61,11 +63,10 @@ function renderLobby(first) {
     grid.appendChild(d);
   }
   $('pCount').textContent = `${lobby.players.length}/10`;
-  if (first) { buildTabs(); }
+  if (first) buildCards();
   if (first || !lobby.playing) {
-    // follow a game picked on a phone, switching category if needed
+    // follow a game picked on a phone
     const sel = lobby.selected;
-    if (VIEWS[sel] && catOf(sel) !== cat) { cat = sel ? catOf(sel) : cat; buildTabs(); buildCards(); }
     const idx = list().indexOf(sel);
     if (idx >= 0 && (idx !== focus || first)) setFocus(idx, false, first);
     else if (first) setFocus(0, false, true);
@@ -82,37 +83,51 @@ function updatePlayBtn() {
     : g && n > g.max ? t('seatsLimited', { game: gameName(k), max: g.max }) : n === 1 ? t('readyOne') : t('readyMany', { n });
 }
 
-function buildTabs() {
-  $('cats').innerHTML = CATS.map(c => `<button data-c="${c}" class="${c === cat ? 'on' : ''}">${t('cat.' + c)} <i>${Object.keys(VIEWS).filter(k => catOf(k) === c).length}</i></button>`).join('');
-  [...$('cats').children].forEach(b => b.onclick = () => switchCat(b.dataset.c));
-}
-function switchCat(c, idx = 0) {
-  if (c === cat) return;
-  cat = c; buildTabs(); buildCards(); setFocus(idx, true, true);
-}
-
+// one row per category; the whole page scrolls down
 function buildCards() {
-  const wrap = $('cards'); wrap.innerHTML = '';
-  list().forEach((k, i) => {
-    const meta = lobby?.games?.[k] || { players: '' };
-    const b = document.createElement('button');
-    b.className = 'card'; b.dataset.k = k;
-    if (thumbs[k]) b.style.backgroundImage = `url(${thumbs[k]})`;
-    const tag = meta.tag ? `<span class="tag">${t('tag.' + meta.tag)}</span>` : '';
-    b.innerHTML = `<div class="ct"><b>${gameName(k)}</b><span>${t('nPlayers', { n: meta.players })}</span></div>${tag}`;
-    b.onmouseenter = () => setFocus(i);
-    b.onfocus = () => setFocus(i);
-    b.onclick = () => { setFocus(i); start(); };
-    wrap.appendChild(b);
-  });
+  const rail = $('rail'); rail.innerHTML = '';
+  let i = 0;
+  for (const c of CATS) {
+    const keys = inCat(c); if (!keys.length) continue;
+    const row = document.createElement('section'); row.className = 'row'; row.dataset.c = c;
+    row.innerHTML = `<h2>${t('cat.' + c)} <i>${keys.length}</i></h2><div class="cards"></div>`;
+    const wrap = row.querySelector('.cards');
+    for (const k of keys) {
+      const idx = i++;
+      const meta = lobby?.games?.[k] || { players: '' };
+      const b = document.createElement('button');
+      b.className = 'card'; b.dataset.k = k;
+      if (thumbs[k] && thumbs[k] !== 'none') b.style.backgroundImage = `url(${thumbs[k]})`;
+      const tag = meta.tag ? `<span class="tag">${t('tag.' + meta.tag)}</span>` : '';
+      b.innerHTML = `<div class="ct"><b>${gameName(k)}</b><span>${t('nPlayers', { n: meta.players })}</span></div>${tag}`;
+      b.onmouseenter = () => setFocus(idx, true, false, false);
+      b.onfocus = () => setFocus(idx);
+      b.onclick = () => { setFocus(idx); start(); };
+      wrap.appendChild(b);
+    }
+    rail.appendChild(row);
+  }
   highlightCard();
   queueThumbs();
 }
-function highlightCard() {
-  [...$('cards').children].forEach((c, i) => {
-    c.classList.toggle('focus', i === focus);
-    if (i === focus) c.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-  });
+function highlightCard(scroll = true) {
+  const cards = [...$('rail').querySelectorAll('.card')];
+  cards.forEach((c, i) => c.classList.toggle('focus', i === focus));
+  const c = cards[focus]; if (!c || !scroll) return;
+  // keep the focused card in its row's view, and the row in the page's view
+  const strip = c.parentElement;
+  strip.scrollTo({ left: Math.max(0, c.offsetLeft - strip.clientWidth / 2 + c.clientWidth / 2), behavior: 'smooth' });
+  const home = $('home'), row = c.closest('.row');
+  if (row === $('rail').firstElementChild) home.scrollTo({ top: 0, behavior: 'smooth' });
+  else row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+// arrow keys: left/right inside a row, up/down to the same spot in the next row
+function moveFocus(dx, dy) {
+  const R = rows(), k = list()[focus];
+  let r = R.findIndex(x => x.includes(k)), col = R[r].indexOf(k);
+  if (dy) { r = (r + dy + R.length) % R.length; col = Math.min(col, R[r].length - 1); }
+  else col = (col + dx + R[r].length) % R[r].length;
+  setFocus(list().indexOf(R[r][col]));
 }
 
 // real 3D thumbnails, rendered one at a time when the machine is idle
@@ -124,7 +139,7 @@ function queueThumbs() {
   thumbBusy = true;
   (window.requestIdleCallback || (f => setTimeout(f, 30)))(() => {
     try { const v = new VIEWS[k](engine); v.demo(); thumbs[k] = engine.snapshot(v, 480, 300); v.dispose(); } catch (e) { console.warn('thumb', k, e); thumbs[k] = 'none'; }
-    const card = $('cards').querySelector(`[data-k="${k}"]`);
+    const card = $('rail').querySelector(`[data-k="${k}"]`);
     if (card && thumbs[k] !== 'none') card.style.backgroundImage = `url(${thumbs[k]})`;
     thumbBusy = false;
     queueThumbs();
@@ -132,7 +147,7 @@ function queueThumbs() {
 }
 
 let demoTimer;
-function setFocus(i, notify = true, force = false) {
+function setFocus(i, notify = true, force = false, scroll = true) {
   const keys = list();
   i = Math.max(0, Math.min(keys.length - 1, i));
   if (i === focus && !force) return;
@@ -140,7 +155,7 @@ function setFocus(i, notify = true, force = false) {
   const k = keys[i];
   const meta = lobby?.games?.[k];
   if (meta) { $('heroTitle').textContent = gameName(k); $('heroDesc').textContent = t('desc.' + k); $('heroPlayers').textContent = t('nPlayers', { n: meta.players }); }
-  highlightCard(); updatePlayBtn();
+  highlightCard(scroll); updatePlayBtn();
   if (notify) send({ t: 'select', game: k });
   if (gameKey) return;
   clearTimeout(demoTimer);
@@ -213,7 +228,7 @@ function renderHud(s) {
   if (score) sb.innerHTML = score;
   if (s.over && !overShown) {
     overShown = true;
-    view.queue.then(() => setTimeout(() => showOver(s), 600));
+    Promise.resolve(view.queue).then(() => setTimeout(() => showOver(s), 600));
   }
   if (!s.over) { overShown = false; $('over').classList.add('hidden'); }
 }
@@ -250,6 +265,9 @@ function confetti() {
   })(t0);
 }
 
+// darken the 3D backdrop as the list scrolls up over it
+$('home').addEventListener('scroll', () => { $('shade2').style.opacity = Math.min(1, $('home').scrollTop / (innerHeight * 0.45)); }, { passive: true });
+
 // ---------- controls ----------
 $('playBtn').onclick = start;
 $('botsChk').onchange = e => send({ t: 'fillBots', value: e.target.checked });
@@ -259,11 +277,8 @@ $('menuBtn').onclick = () => send({ t: 'end' });
 $('fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 addEventListener('keydown', e => {
   if (gameKey || !lobby) return;
-  const n = list().length, ci = CATS.indexOf(cat);
-  if (e.key === 'ArrowRight') setFocus((focus + 1) % n);
-  if (e.key === 'ArrowLeft') setFocus((focus + n - 1) % n);
-  if (e.key === 'ArrowDown') switchCat(CATS[(ci + 1) % CATS.length]);
-  if (e.key === 'ArrowUp') switchCat(CATS[(ci + CATS.length - 1) % CATS.length]);
+  const dir = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+  if (dir) { e.preventDefault(); moveFocus(...dir); }
   if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') start();
 });
 // drag to orbit the camera a little
@@ -285,7 +300,7 @@ function applyLang() {
   if (!lobby) return;
   // thumbnails with text on the board are redrawn in the new language
   for (const k of Object.keys(thumbs)) if (VIEWS[k].prototype.relabel) delete thumbs[k];
-  buildTabs(); buildCards(); setFocus(focus, false, true); updatePlayBtn();
+  buildCards(); setFocus(focus, false, true); updatePlayBtn();
   if (gameKey && lastState) { $('hudGame').textContent = gameName(gameKey); view.relabel?.(); lastMsg = ''; renderHud(lastState); }
 }
 const sel = langSelect('lang-select');

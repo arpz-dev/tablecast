@@ -16,10 +16,21 @@ import Darts from '../games/darts.js';
 import Peg from '../games/peg.js';
 import CodeBreak from '../games/codebreak.js';
 import Fifteen from '../games/fifteen.js';
+import TicTacToe from '../games/tictactoe.js';
+import Mancala from '../games/mancala.js';
+import Blackjack from '../games/blackjack.js';
+import Memory from '../games/memory.js';
+import Pig from '../games/pig.js';
+import Reflex from '../games/reflex.js';
+import Horses from '../games/horses.js';
+import Penalty from '../games/penalty.js';
 
 export const GAMES = {
-  parcheesi: Parcheesi, domino: Domino, chess: Chess, goose: Goose, connect4: Connect4, checkers: Checkers, reversi: Reversi, battleship: Battleship, yacht: Yacht,
-  bowling: Bowling, pingpong: PingPong, darts: Darts,
+  parcheesi: Parcheesi, domino: Domino, chess: Chess, goose: Goose, connect4: Connect4, checkers: Checkers, reversi: Reversi, battleship: Battleship, tictactoe: TicTacToe, mancala: Mancala,
+  blackjack: Blackjack, memory: Memory,
+  yacht: Yacht, pig: Pig,
+  reflex: Reflex, horses: Horses,
+  bowling: Bowling, pingpong: PingPong, darts: Darts, penalty: Penalty,
   peg: Peg, codebreak: CodeBreak, fifteen: Fifteen,
 };
 export const LANGS = ['es', 'en', 'fr', 'pt', 'it'];
