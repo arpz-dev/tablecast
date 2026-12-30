@@ -12,7 +12,7 @@ export default class HoopsView extends BaseView {
 
   constructor(engine) {
     super(engine, { table: false });
-    this.scene.fog = new THREE.Fog('#0a0a0a', 18, 45);
+    this.scene.fog = new THREE.Fog('#00000f', 18, 45);
     const court = canvasTex(1024, 1024, (g, w) => {
       for (let x = 0; x < w; x += 32) { g.fillStyle = `hsl(32, 55%, ${48 + Math.random() * 8}%)`; g.fillRect(x, 0, 32, w); }
       g.strokeStyle = '#fff'; g.lineWidth = 8;
@@ -37,7 +37,7 @@ export default class HoopsView extends BaseView {
     this.ball.castShadow = true; this.scene.add(this.ball);
     this.marker = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 32), new THREE.MeshBasicMaterial({ color: '#ffcc00', side: THREE.DoubleSide }));
     this.marker.rotation.x = -Math.PI / 2; this.marker.position.y = 0.01; this.scene.add(this.marker);
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 12), new THREE.MeshBasicMaterial({ map: canvasTex(512, 256, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, '#0a0a0a'); r.addColorStop(0.7, '#2a1650'); r.addColorStop(1, '#4b2a7a'); g.fillStyle = r; g.fillRect(0, 0, w, h); for (let k = 0; k < 400; k++) { g.fillStyle = `hsla(${Math.random() * 360}, 70%, 70%, ${Math.random() * 0.5})`; g.fillRect(Math.random() * w, h * 0.55 + Math.random() * h * 0.4, 3, 3); } }) }));
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 12), new THREE.MeshBasicMaterial({ map: canvasTex(512, 256, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, '#00000f'); r.addColorStop(0.7, '#2a1650'); r.addColorStop(1, '#4b2a7a'); g.fillStyle = r; g.fillRect(0, 0, w, h); for (let k = 0; k < 400; k++) { g.fillStyle = `hsla(${Math.random() * 360}, 70%, 70%, ${Math.random() * 0.5})`; g.fillRect(Math.random() * w, h * 0.55 + Math.random() * h * 0.4, 3, 3); } }) }));
     wall.position.set(0, 6, -5); this.scene.add(wall);
     this.key.position.set(4, 12, 8);
     this.cam = new THREE.Vector3(0, 3, 8); this.camWant = this.cam.clone();

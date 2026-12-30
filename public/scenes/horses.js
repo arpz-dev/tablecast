@@ -39,7 +39,7 @@ export default class HorsesView extends BaseView {
     super(engine, { table: false });
     this.noOrbit = true;
     this.camBase = { dist: 14, height: 7, angle: 0 };
-    this.scene.fog = new THREE.Fog('#0a0a0a', 30, 80);
+    this.scene.fog = new THREE.Fog('#00000f', 30, 80);
     this.horses = []; this.cx = -LEN / 2 + 6;
   }
 

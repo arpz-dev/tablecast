@@ -166,7 +166,7 @@ export class Engine {
   renderSplit(vps) {
     const r = this.renderer, size = r.getSize(this.size);
     const gap = 3;
-    r.setScissorTest(false); r.setClearColor('#050505', 1); r.clear();
+    r.setScissorTest(false); r.setClearColor('#00000f', 1); r.clear();
     r.setScissorTest(true);
     for (const vp of vps) {
       const [x, y, w, h] = vp.rect;
@@ -237,8 +237,8 @@ export class BaseView {
     this.engine = engine;
     this.camera = engine.camera;
     const s = this.scene = new THREE.Scene();
-    s.background = new THREE.Color('#0a0a0a');
-    s.fog = new THREE.Fog('#0a0a0a', 40, 90);
+    s.background = new THREE.Color('#00000f');
+    s.fog = new THREE.Fog('#00000f', 40, 90);
 
     s.add(new THREE.HemisphereLight('#c9d6ff', '#2a1a3a', 0.6));
     const key = this.key = new THREE.DirectionalLight('#fff4e0', 2.2);
