@@ -1,5 +1,5 @@
 // Tiny local helper: receives rendered avatar images from the browser and writes them to public/avatars/.
-// Run: node scripts/avatars/save.js (listens on 127.0.0.1:3001), copy render.html to public/_render.html,
+// Run: node scripts/avatars/save.cjs (listens on 127.0.0.1:3001), copy render.html to public/_render.html,
 // open http://localhost:3000/_render.html?save=1 with the dev server running, then delete public/_render.html.
 const http = require('http'), fs = require('fs'), path = require('path');
 const OUT = path.join(__dirname, '..', '..', 'public', 'avatars');
