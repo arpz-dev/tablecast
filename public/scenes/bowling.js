@@ -1,6 +1,7 @@
 // Bowling alley: up to 4 lanes side by side, each with its own camera in split screen.
 // Throws are replayed from the same simulation the rules used, so what you see is what scored.
 import { THREE, BaseView, Engine, canvasTex, latheFromPoints, animate, plastic } from './common.js';
+import { av } from '../avatars.js';
 import { LANE, PINS, simulate } from '../games/bowling.js';
 import { turnHud } from './hud.js';
 
@@ -154,7 +155,7 @@ export default class BowlingView extends BaseView {
       const p = s.players.find(x => x.id === ls.cur), [x, y, w, h] = rects[l];
       const L = this.lanes[l];
       const flash = L?.flash ? `<div class="bigflash">${L.flash}</div>` : '';
-      const tag = ls.done ? `🏁 ${s.players.filter(q => q.lane === l).map(q => q.name).join(', ')}` : p ? `${p.avatar} ${p.name} <small>· ${p.fi + 1}/10 · ${p.total}</small>` : '';
+      const tag = ls.done ? `🏁 ${s.players.filter(q => q.lane === l).map(q => q.name).join(', ')}` : p ? `${av(p.avatar)} ${p.name} <small>· ${p.fi + 1}/10 · ${p.total}</small>` : '';
       return `<div class="pane" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%">${flash}<div class="tagline" style="--c:${p?.color || '#fff'}">🎳 ${l + 1} · ${tag}</div></div>`;
     }).join('');
   }

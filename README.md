@@ -173,7 +173,11 @@ To build the static peer-to-peer site yourself, run `npm run build` and serve th
 
 ## Languages
 
-The interface is available in Spanish (default), English, French, Portuguese and Italian. Pick a language from the top bar on the big screen. Phones follow the big screen's language until a player picks their own on the phone, so everyone at the table can play in a different language. To add a language, copy the `en` block in `public/i18n.js`, translate it and add it to `LANGS`.
+The interface is available in 12 languages: Spanish (default), English, French, Portuguese, Italian, German, Dutch, Polish, Romanian, Catalan, Galician and Basque. Spanish, English, French, Portuguese and Italian are complete. The other seven translate the interface and every game name and description; in-game messages fall back to Spanish (Catalan, Galician, Basque) or English (the rest).
+
+Pick a language from the settings button (gear, top right) on the big screen or on the phone. The same panel holds the game categories and a short how-to-play. Phones follow the big screen's language until a player picks their own, so everyone at the table can play in a different language. To add a language, add a file in `public/lang/`, import it in `public/i18n.js` and add it to `LANGS`, and add its flag in `public/flags.js`.
+
+Players pick one of 36 original 3D-style avatars (`public/avatars.js`, drawn as SVG); bots appear as a little robot.
 
 ## How it works
 

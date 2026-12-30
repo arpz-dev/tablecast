@@ -1,6 +1,7 @@
 // Broken Telephone on the big screen: while everyone works, who has finished; then each chain is played back, one
 // step at a time, from the first word to the last guess.
 import { StageView, esc } from './stage.js';
+import { av } from '../avatars.js';
 import { drawInk, ASPECT } from '../pads/ink.js';
 import { turnHud } from './hud.js';
 import { t } from '../i18n.js';
@@ -27,7 +28,7 @@ export default class TelephoneView extends StageView {
     } else if (!s.over) {
       this.key = '';
       this.panel(`<div class="sp-head"><div class="sp-big">${t(s.kind === 'draw' ? 'tp.drawing' : 'tp.writing')} · ${s.step + 1}/${s.steps}</div><div class="sp-time"></div></div>
-        <div class="tp-grid">${s.players.map(p => `<div class="tp-who ${p.done ? 'done' : ''}" style="--c:${p.color}"><b>${p.avatar}</b><span>${esc(p.name)}</span><i>${p.done ? '✅' : s.kind === 'draw' ? '✏️' : '💬'}</i></div>`).join('')}</div>
+        <div class="tp-grid">${s.players.map(p => `<div class="tp-who ${p.done ? 'done' : ''}" style="--c:${p.color}"><b>${av(p.avatar)}</b><span>${esc(p.name)}</span><i>${p.done ? '✅' : s.kind === 'draw' ? '✏️' : '💬'}</i></div>`).join('')}</div>
         <div class="sp-foot">${t('tp.secret')}</div>`, 'wide');
     }
   }

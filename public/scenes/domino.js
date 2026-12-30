@@ -79,7 +79,7 @@ export default class DominoView extends BaseView {
     this.labels = [];
     players.forEach((p, i) => {
       const s = this.seatPos(i, players.length);
-      const lab = labelSprite(`${p.avatar || ''} ${p.name}`, { border: p.color, size: 0.75 });
+      const lab = labelSprite(`${p.name}`, { border: p.color, size: 0.75 });
       lab.position.set(Math.sin(s.ang) * 10.8, 2.6, Math.cos(s.ang) * 10.8);
       this.scene.add(lab); this.labels.push(lab);
     });

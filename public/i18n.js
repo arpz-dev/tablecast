@@ -3,6 +3,14 @@
 // To add a language, copy the `en` block, translate it and add it to LANGS.
 
 import EXTRA from './text/index.js';
+import SETTINGS from './lang/settings.js';
+import ca from './lang/ca.js';
+import gl from './lang/gl.js';
+import eu from './lang/eu.js';
+import de from './lang/de.js';
+import nl from './lang/nl.js';
+import pl from './lang/pl.js';
+import ro from './lang/ro.js';
 
 export const LANGS = [
   { code: 'es', label: 'Español', flag: '🇪🇸' },
@@ -10,7 +18,16 @@ export const LANGS = [
   { code: 'fr', label: 'Français', flag: '🇫🇷' },
   { code: 'pt', label: 'Português', flag: '🇵🇹' },
   { code: 'it', label: 'Italiano', flag: '🇮🇹' },
+  { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
+  { code: 'nl', label: 'Nederlands', flag: '🇳🇱' },
+  { code: 'pl', label: 'Polski', flag: '🇵🇱' },
+  { code: 'ro', label: 'Română', flag: '🇷🇴' },
+  { code: 'ca', label: 'Català', flag: '' },
+  { code: 'gl', label: 'Galego', flag: '' },
+  { code: 'eu', label: 'Euskara', flag: '' },
 ];
+// languages with only the interface translated borrow the rest from a close language
+const FALLBACK = { ca: 'es', gl: 'es', eu: 'es' };
 export const DEFAULT_LANG = 'es';
 
 const D = {
@@ -301,6 +318,8 @@ const D = {
 
 // strings of the newer games live in public/text/<game>.js
 for (const [code, dict] of Object.entries(EXTRA)) Object.assign(D[code] ||= {}, dict);
+for (const [code, dict] of Object.entries({ ca, gl, eu, de, nl, pl, ro })) Object.assign(D[code] ||= {}, dict);
+for (const [code, dict] of Object.entries(SETTINGS)) Object.assign(D[code] ||= {}, dict);
 
 let lang = DEFAULT_LANG;
 const listeners = new Set();
@@ -315,7 +334,7 @@ export const onLangChange = f => listeners.add(f);
 
 const fill = (s, p = {}) => String(s).replace(/\{(\w+)\}/g, (_, k) => p[k] ?? '');
 export function t(key, p) {
-  const v = D[lang][key] ?? D.en[key] ?? key;
+  const v = D[lang][key] ?? D[FALLBACK[lang] || 'en'][key] ?? D.en[key] ?? key;
   return typeof v === 'string' ? fill(v, p) : v;
 }
 export const gameName = k => t('game.' + k);

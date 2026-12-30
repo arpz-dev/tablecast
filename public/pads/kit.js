@@ -1,6 +1,7 @@
 // Building blocks for the party-game controllers: typed answers, countdowns, screens rebuilt only when the
 // phase changes (so a half-typed answer survives every state update) and the steady-hand hold.
 import { motion } from './motion.js';
+import { av } from '../avatars.js';
 
 export const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -67,4 +68,4 @@ export function steadyHold(el, ctx, { label, onDone, ms = 1400 }) {
 }
 
 // player chips for the phone (results, voting lists)
-export const who = p => `<span class="kwho" style="--c:${p.color}">${p.avatar || ''} ${escH(p.name)}</span>`;
+export const who = p => `<span class="kwho" style="--c:${p.color}">${av(p.avatar)} ${escH(p.name)}</span>`;

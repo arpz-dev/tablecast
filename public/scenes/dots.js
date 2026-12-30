@@ -1,6 +1,9 @@
 // Dots and Boxes: metal pegs on a board; each line drawn is a glowing bar in its player's colour, and a closed
 // box fills with that colour and the player's avatar.
 import { THREE, BaseView, animate, labelSprite, ease, RoundedBoxGeometry } from './common.js';
+import { avatarSrc } from '../avatars.js';
+const avTexCache = {};
+const avTex = v => avTexCache[v] ||= (() => { const tx = new THREE.TextureLoader().load(avatarSrc(v)); tx.colorSpace = THREE.SRGBColorSpace; return tx; })();
 import { turnHud } from './hud.js';
 
 export default class DotsView extends BaseView {
@@ -32,7 +35,7 @@ export default class DotsView extends BaseView {
     s.box.forEach((row, r) => row.forEach((p, c) => {
       const k = `b:${r}:${c}`; if (p == null || this.items.has(k)) return;
       const g = new THREE.Group(); const tile = new THREE.Mesh(this.boxGeo, new THREE.MeshStandardMaterial({ color: s.players[p].color, roughness: 0.6, transparent: true, opacity: 0.75 })); g.add(tile);
-      const av = labelSprite(s.players[p].avatar || '★', { bg: 'rgba(0,0,0,0)', size: S * 0.9 }); av.position.y = 0.35; g.add(av);
+      const av = new THREE.Sprite(new THREE.SpriteMaterial({ map: avTex(s.players[p].avatar), transparent: true })); av.scale.setScalar(S * 0.85); av.position.y = 0.45; g.add(av);
       g.position.set(this.ox + (c + 0.5) * S, 0.43, this.oz + (r + 0.5) * S); add(k, g, 0.43);
     }));
   }
@@ -41,7 +44,7 @@ export default class DotsView extends BaseView {
     [[0, 0, 0], [1, 0, 0], [0, 1, 1], [2, 3, 1], [4, 2, 0], [1, 1, 1], [3, 4, 0]].forEach(([r, c, p]) => h[r][c] = p);
     [[0, 0, 1], [0, 1, 0], [1, 2, 1], [2, 4, 0], [3, 5, 1], [0, 2, 1]].forEach(([r, c, p]) => v[r][c] = p);
     box[0][0] = 0; box[0][1] = 1;
-    this.setState({ R, C, h, v, box, players: [{ color: '#ff3b4e', avatar: '🦊' }, { color: '#2f7bff', avatar: '🐼' }] });
+    this.setState({ R, C, h, v, box, players: [{ color: '#ff3b4e', avatar: 'a07' }, { color: '#2f7bff', avatar: 'a09' }] });
     this.camBase = { dist: 7, height: 9, angle: 0.3 };
   }
 }

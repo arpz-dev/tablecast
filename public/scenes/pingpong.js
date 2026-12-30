@@ -1,6 +1,7 @@
 // Ping pong: a table in an arena. When both ends have people playing, the screen splits and
 // each half shows the table from behind that player's paddle. The ball is extrapolated between state updates.
 import { THREE, BaseView, Engine, canvasTex, plastic, RoundedBoxGeometry } from './common.js';
+import { av } from '../avatars.js';
 import { TABLE } from '../games/pingpong.js';
 
 const H = 0.76; // table height
@@ -83,7 +84,7 @@ export default class PingPongView extends BaseView {
 
   renderOverlay() {
     const s = this.state, ov = this.getOverlay();
-    const nameOf = side => { const p = s.players.find(x => x.id === s.active[side]); return p ? `${p.avatar} ${this.esc(p.name)}` : ''; };
+    const nameOf = side => { const p = s.players.find(x => x.id === s.active[side]); return p ? `${av(p.avatar)} ${this.esc(p.name)}` : ''; };
     const panes = this.split ? [['a', Engine.splitRects(2)[0]], ['b', Engine.splitRects(2)[1]]] : [[this.single, [0, 0, 1, 1]]];
     ov.innerHTML = panes.map(([side, [x, y, w, h]]) => {
       const p = s.players.find(q => q.id === s.active[side]);

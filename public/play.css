@@ -657,3 +657,10 @@ input:focus { border-color: #e5484d; }
 .gpick button { position: relative; overflow: hidden; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-end;
   background: linear-gradient(0deg, rgba(17,17,21,.95) 10%, rgba(17,17,21,.15) 75%), var(--art) center/cover, var(--panel); }
 .gpick button b, .gpick button span { position: relative; text-shadow: 0 1px 4px rgba(0,0,0,.8); } .gpick button span { color: #e5e5e5; }
+
+/* 3D avatars */
+.avi { width: 1.3em; height: 1.3em; vertical-align: -0.3em; object-fit: contain; display: inline-block; }
+.av .avi, .avatars .avi { width: 88%; height: 88%; vertical-align: middle; }
+.avatars { grid-template-columns: repeat(6, 1fr); }
+.avatars button { display: grid; place-items: center; padding: 4px; }
+.gright .set-btn { width: 36px; height: 36px; } .gright .set-btn svg { width: 19px; height: 19px; }

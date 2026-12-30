@@ -1,8 +1,10 @@
 import { Engine } from './scenes/common.js';
+import { setupSettings, settingsButton, openSettings, settingsOpen } from './settings.js';
+import { av } from './avatars.js';
 import { VIEWS } from './scenes/index.js';
 import { cover } from './covers.js';
 import { hostConnection } from './net.js';
-import { t, fmt, formatSan, gameName, setLang, getLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
+import { t, fmt, formatSan, gameName, setLang, getLang, onLangChange, applyDom, DEFAULT_LANG } from './i18n.js';
 
 const CATS = ['board', 'cards', 'dice', 'party', 'words', 'sports', 'solo'];
 const $ = id => document.getElementById(id);
@@ -61,7 +63,7 @@ function renderLobby(first) {
     d.className = 'pslot' + (p ? ' on' + (p.online ? '' : ' off') : '');
     if (p) {
       d.dataset.id = p.id; d.style.setProperty('--c', p.color);
-      d.innerHTML = `${p.avatar}<span class="nm">${esc(p.name)}</span>${p.vip ? '<span class="crown">👑</span>' : ''}`;
+      d.innerHTML = `${av(p.avatar)}<span class="nm">${esc(p.name)}</span>${p.vip ? '<span class="crown">👑</span>' : ''}`;
       if (prev.has(p.id)) d.style.animation = 'none';
     }
     grid.appendChild(d);
@@ -89,13 +91,15 @@ function updatePlayBtn() {
 function buildFilters() {
   const all = Object.keys(VIEWS);
   const count = c => all.filter(k => (c === 'all' || catOf(k) === c) && fits(k)).length;
-  $('fCats').innerHTML = `<span class="flabel">🗂 ${t('filter.cats')}</span>` + ['all', ...CATS].map(c =>
-    `<button class="fchip ${filter.cat === c ? 'on' : ''}" data-cat="${c}">${c === 'all' ? t('filter.all') : t('cat.' + c)} <i>${count(c)}</i></button>`).join('');
+  const c = filter.cat;
+  $('fCats').innerHTML = `<span class="flabel">🗂 ${t('filter.cats')}</span><button class="fchip on" data-open="1">${c === 'all' ? t('filter.all') : t('cat.' + c)} <i>${count(c)}</i></button>` +
+    (c !== 'all' ? `<button class="fchip" data-cat="all" aria-label="${t('filter.all')}">✕</button>` : '');
   $('fPlayers').innerHTML = `<span class="flabel">👥 ${t('filter.players')}</span>` + PLAYER_OPTS.map(n =>
     `<button class="fchip ${filter.n === n ? 'on' : ''}" data-n="${n}">${n ? n : t('filter.any')}</button>`).join('');
 }
 $('filters').addEventListener('click', e => {
   const b = e.target.closest('.fchip'); if (!b) return;
+  if (b.dataset.open) return openSettings();
   if (b.dataset.cat) filter.cat = b.dataset.cat; else filter.n = +b.dataset.n;
   localStorage.setItem('tc-filter', JSON.stringify(filter));
   buildFilters(); buildCards(); focus = 0; highlightCard(false);
@@ -232,7 +236,7 @@ function leaveGame() {
 }
 
 function chip(p, { turn, sub, small } = {}) {
-  return `<div class="pchip${turn ? ' turn' : ''}${small ? ' small' : ''}" style="--c:${p.color}"><div class="av">${p.avatar || '🙂'}</div><div><div class="nm">${esc(p.name)}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div></div>`;
+  return `<div class="pchip${turn ? ' turn' : ''}${small ? ' small' : ''}" style="--c:${p.color}"><div class="av">${av(p.avatar)}</div><div><div class="nm">${esc(p.name)}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div></div>`;
 }
 const ui = { chip, t, esc, fmt, gameName };
 
@@ -310,7 +314,7 @@ setQr(!!localStorage.getItem('tc-qr-hidden'));
 const toggleQr = () => setQr(!document.body.classList.contains('qr-hidden'));
 $('miniJoin').onclick = toggleQr;
 document.querySelector('.room-pill')?.addEventListener('click', toggleQr);
-addEventListener('keydown', e => { if (e.key === 'q' || e.key === 'Q') toggleQr(); });
+addEventListener('keydown', e => { if (!settingsOpen() && (e.key === 'q' || e.key === 'Q')) toggleQr(); });
 
 // ---------- controls ----------
 $('playBtn').onclick = start;
@@ -320,7 +324,7 @@ $('againBtn').onclick = () => { $('over').classList.add('hidden'); send({ t: 'ag
 $('menuBtn').onclick = () => send({ t: 'end' });
 $('fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 addEventListener('keydown', e => {
-  if (gameKey || !lobby) return;
+  if (gameKey || !lobby || settingsOpen()) return;
   if (detailOpen()) {
     if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'BrowserBack') { e.preventDefault(); closeDetail(); }
     else if (e.key === 'ArrowLeft' && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); stepDetail(-1); }
@@ -351,9 +355,14 @@ function applyLang() {
   buildFilters(); buildCards(); updatePlayBtn(); if (detailOpen()) fillDetail();
   if (gameKey && lastState) { $('hudGame').textContent = gameName(gameKey); view.relabel?.(); lastMsg = null; renderHud(lastState); }
 }
-const sel = langSelect('lang-select');
-$('langSlot').appendChild(sel);
-sel.onchange = () => { setLang(sel.value); localStorage.setItem('tc-lang', sel.value); send({ t: 'lang', lang: sel.value }); };
+setupSettings({
+  onLang: code => { setLang(code); localStorage.setItem('tc-lang', code); send({ t: 'lang', lang: code }); },
+  cats: () => { if (!lobby) return null; const all = Object.keys(VIEWS); const count = c => all.filter(k => (c === 'all' || catOf(k) === c) && fits(k)).length;
+    return ['all', ...CATS].map(c => ({ key: c, label: c === 'all' ? t('filter.all') : t('cat.' + c), n: count(c), on: filter.cat === c })); },
+  onCat: c => { filter.cat = c; localStorage.setItem('tc-filter', JSON.stringify(filter)); buildFilters(); buildCards(); focus = 0; highlightCard(false); $('home').scrollTo({ top: 0 }); },
+  howKeys: ['set.how1', 'set.how2', 'set.how3', 'set.how4'],
+});
+$('langSlot').appendChild(settingsButton());
 onLangChange(applyLang);
 
 // ---------- boot ----------

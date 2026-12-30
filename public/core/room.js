@@ -90,7 +90,7 @@ export const GAMES = {
   bowling: Bowling, pool: Pool, pingpong: PingPong, darts: Darts, penalty: Penalty, hockey: Hockey, hoops: Hoops, golf: Golf, archery: Archery, bocce: Bocce, marbles: Marbles, frog: Frog,
   peg: Peg, codebreak: CodeBreak, fifteen: Fifteen, mines: Mines,
 };
-export const LANGS = ['es', 'en', 'fr', 'pt', 'it'];
+export const LANGS = ['es', 'en', 'fr', 'pt', 'it', 'de', 'nl', 'pl', 'ro', 'ca', 'gl', 'eu'];
 export const MAX_PLAYERS = 10;
 const COLORS = ['#ffcc00', '#2f7bff', '#ff3b4e', '#22c55e', '#a855f7', '#ff8a00', '#14d3e0', '#ff5fb7', '#f5f5f5', '#8b5a2b'];
 const BOT_NAMES = ['Botley', 'Sparky', 'Gizmo', 'Turbo', 'Pixel', 'Nano', 'Widget', 'Bolt'];
@@ -140,7 +140,7 @@ export class Room {
     if (!p) {
       if (this.players.length >= MAX_PLAYERS) return send(client, { t: 'error', msg: 'e.full' });
       const used = new Set(this.players.map(x => x.color));
-      p = { id: uid(), name: String(m.name || 'Player').slice(0, 14), avatar: String(m.avatar || '😀').slice(0, 4), color: COLORS.find(c => !used.has(c)) };
+      p = { id: uid(), name: String(m.name || 'Player').slice(0, 14), avatar: String(m.avatar || 'a00').slice(0, 4), color: COLORS.find(c => !used.has(c)) };
       this.players.push(p);
       if (!this.vip) this.vip = p.id;
     } else if (m.name) {
@@ -234,7 +234,7 @@ export class Room {
     let b = 0;
     while (seats.length < target) {
       const color = COLORS.find(c => !used.has(c)); used.add(color);
-      seats.push({ id: 'bot-' + uid(), name: BOT_NAMES[b++ % BOT_NAMES.length], color, avatar: '🤖', bot: true });
+      seats.push({ id: 'bot-' + uid(), name: BOT_NAMES[b++ % BOT_NAMES.length], color, avatar: 'bot', bot: true });
     }
     return seats;
   }

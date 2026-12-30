@@ -1,6 +1,7 @@
 // Shared big-screen view for the solitaire races: one board per player, each in its own split-screen pane.
 // A subclass implements build(i) -> THREE.Group and update(board, playerState, i, firstTime).
 import { THREE, BaseView, Engine, woodTexture, feltTexture } from './common.js';
+import { av } from '../avatars.js';
 import { fmt } from '../i18n.js';
 import { turnHud } from './hud.js';
 
@@ -51,7 +52,7 @@ export class RaceView extends BaseView {
       const [x, y, w, h] = rects[i], pos = rank.indexOf(p.id);
       return `<div class="pane" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%">
         ${p.done ? `<div class="bigflash small">${p.solved ? '✅' : '⛔'} ${pos >= 0 ? `#${pos + 1}` : ''}</div>` : ''}
-        <div class="tagline" style="--c:${p.color}">${p.avatar} ${this.esc(p.name)} <small>· ${this.esc(fmt(p.score))}</small></div></div>`;
+        <div class="tagline" style="--c:${p.color}">${av(p.avatar)} ${this.esc(p.name)} <small>· ${this.esc(fmt(p.score))}</small></div></div>`;
     }).join('');
   }
   esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }

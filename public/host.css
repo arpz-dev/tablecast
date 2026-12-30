@@ -349,3 +349,8 @@ body.qr-hidden .detail .join-card { display: block; }
   .detail .hero { width: auto; }
   .flabel { min-width: 0; width: 100%; }
 }
+
+/* 3D avatars */
+.avi { width: 1.3em; height: 1.3em; vertical-align: -0.3em; object-fit: contain; display: inline-block; }
+.av .avi { width: 90%; height: 90%; vertical-align: middle; }
+.pslot .avi { width: 78%; height: 78%; }

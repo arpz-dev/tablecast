@@ -1,28 +1,27 @@
 import { playerConnection } from './net.js';
+import { setupSettings, settingsButton } from './settings.js';
+import { av, avatarId, AVATAR_IDS } from './avatars.js';
 import { cover } from './covers.js';
 import { PADS } from './pads/index.js';
 import { motion, Swing } from './pads/motion.js';
-import { t, fmt, gameName, setLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
+import { t, fmt, gameName, setLang, onLangChange, applyDom, DEFAULT_LANG } from './i18n.js';
 
 const $ = id => document.getElementById(id);
-const AVATARS = ['😀', '😎', '🤠', '🥳', '🤖', '👽', '🐱', '🐶', '🦊', '🐼', '🐸', '🦁', '🐯', '🐵', '🦄', '🐙', '🐲', '👻', '🎃', '🍕', '⚽', '🚀', '👑', '🌈'];
+const AVATARS = AVATAR_IDS;
 const PIPS = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const GLYPH = { wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙', bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟' };
 
 const params = new URLSearchParams(location.search);
 let conn = null, connOpen = false, pid = null, code = (params.get('r') || localStorage.getItem('tc-code') || '').toUpperCase();
-let name = localStorage.getItem('tc-name') || '', avatar = localStorage.getItem('tc-avatar') || AVATARS[Math.floor(Math.random() * 12)];
+let name = localStorage.getItem('tc-name') || '', avatar = localStorage.getItem('tc-avatar') ? avatarId(localStorage.getItem('tc-avatar')) : AVATARS[Math.floor(Math.random() * AVATARS.length)];
 let lobby = null, game = null, st = null, pub = null, wasMyTurn = false, lastRoll = -1, chessSel = null, errKey = '';
 
 // ---------- language ----------
 // a language picked on this phone wins; otherwise follow the big screen's language (Spanish by default)
 const savedLang = localStorage.getItem('tc-lang');
 setLang(savedLang || DEFAULT_LANG);
-for (const slot of ['langJoin', 'langGame']) {
-  const s = langSelect('lang-select');
-  s.onchange = () => { localStorage.setItem('tc-lang', s.value); setLang(s.value); };
-  $(slot).appendChild(s);
-}
+setupSettings({ onLang: code => { localStorage.setItem('tc-lang', code); setLang(code); }, howKeys: ['set.how1', 'set.how2', 'set.how3', 'set.how4'] });
+for (const slot of ['langJoin', 'langGame']) $(slot).appendChild(settingsButton());
 onLangChange(() => { applyDom(); rerender(); });
 function rerender() {
   if (errKey) showErr(errKey);
@@ -34,7 +33,7 @@ applyDom();
 $('code').value = code; $('name').value = name;
 const avWrap = $('avatars');
 AVATARS.forEach(a => {
-  const b = document.createElement('button'); b.textContent = a;
+  const b = document.createElement('button'); b.innerHTML = av(a); b.setAttribute('aria-label', a);
   if (a === avatar) b.classList.add('sel');
   b.onclick = () => { avatar = a; [...avWrap.children].forEach(c => c.classList.toggle('sel', c === b)); };
   avWrap.appendChild(b);
@@ -89,7 +88,7 @@ function setMeColor() { const p = me(); if (p) document.documentElement.style.se
 function renderLobby() {
   show('sLobby'); setMeColor();
   const p = me(); if (!p) return;
-  $('meCard').innerHTML = `<div class="av">${p.avatar}</div><div><b>${esc(p.name)}</b><span>${t('youreIn', { code: lobby.code })}${p.vip ? ` · 👑 ${t('host')}` : ''}</span></div>`;
+  $('meCard').innerHTML = `<div class="av">${av(p.avatar)}</div><div><b>${esc(p.name)}</b><span>${t('youreIn', { code: lobby.code })}${p.vip ? ` · 👑 ${t('host')}` : ''}</span></div>`;
   const vip = p.vip;
   $('vipBox').classList.toggle('hidden', !vip);
   $('waitBox').classList.toggle('hidden', vip);
@@ -103,7 +102,7 @@ function renderLobby() {
     const host = lobby.players.find(x => x.vip);
     $('waitBox').innerHTML = t('waitingHost', { game: gameName(lobby.selected), host: esc(host?.name || t('theHost')) });
   }
-  $('plist').innerHTML = lobby.players.map(x => `<div style="--c:${x.color}"><i>${x.avatar}</i>${esc(x.name)}${x.vip ? ' 👑' : ''}</div>`).join('');
+  $('plist').innerHTML = lobby.players.map(x => `<div style="--c:${x.color}"><i>${av(x.avatar)}</i>${esc(x.name)}${x.vip ? ' 👑' : ''}</div>`).join('');
 }
 $('bots').onchange = e => send({ t: 'fillBots', value: e.target.checked });
 $('startBtn').onclick = () => send({ t: 'start' });
@@ -114,7 +113,7 @@ $('endBtn').onclick = () => { if (confirm(t('confirmEndAll'))) send({ t: 'end' }
 function renderGame() {
   show('sGame'); setMeColor();
   const p = me();
-  if (p) $('who').innerHTML = `<div class="av">${p.avatar}</div>${esc(p.name)}`;
+  if (p) $('who').innerHTML = `<div class="av">${av(p.avatar)}</div>${esc(p.name)}`;
   $('gname').textContent = gameName(game);
   $('vipFoot').classList.toggle('hidden', !p?.vip);
   const status = $('status');
