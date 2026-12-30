@@ -6,7 +6,7 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 
 ## Games
 
-72 games in seven categories, from games played 4,500 years ago to modern party games and the classics of Spanish bars and playgrounds. The home screen shows only the games, as a grid of cards: filter them by category or by how many people are playing, scroll down (or use the arrow keys) to browse. Click a game (or press Enter) to open its sheet: the name, a short explanation, the 3D table behind it and the QR code on the side to join. ‹ › go to the previous or next game, Esc closes it.
+78 games in seven categories, each with its own illustrated cover, from games played 4,500 years ago to modern party games and the classics of Spanish bars and playgrounds. The home screen shows only the games, as a grid of cards: filter them by category or by how many people are playing, scroll down (or use the arrow keys) to browse. Click a game (or press Enter) to open its sheet: the name, a short explanation, the 3D table behind it and the QR code on the side to join. ‹ › go to the previous or next game, Esc closes it.
 
 **Board games**
 
@@ -52,6 +52,8 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Brisca | 2-4 | The Spanish-deck classic with trumps; in pairs with four players. |
 | Tute | 2-4 | Brisca's big brother: six cards, sing 20 or 40 with king and knight, and once the deck is gone follow suit and beat it. |
 | Escoba | 2-4 | Take cards adding up to 15; clear the table for an escoba. Cards, oros, sevens and the gold seven score each hand. |
+| Cinquillo | 2-6 | The 5 of oros opens; build each suit up and down from its five. Pass if you cannot play. First to empty their hand wins. |
+| Burro | 3-8 | Everyone passes one card to the left at the same time. Four of a kind? Shout BURRO, then everyone slaps the table; the last hand gets a letter. |
 | Chinchón | 2-4 | Spanish-deck rummy: groups and runs, close with 5 points or less, seven in a row wins at once. |
 
 **Dice**
@@ -74,6 +76,9 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Karaoke | 1-10 | Sing any song into your phone: the TV draws your voice live and scores how you hold the notes, then the room votes. |
 | Bingo | 1-10 | 90-ball bingo with a spinning cage on the TV and your card on the phone. |
 | Hidden Coins | 2-8 | The Spanish bar game *chinos*: hide 0-3 coins in your fist and guess the total without repeating a number. The last one left pays. |
+| Gobblers | 1-8 | Hungry monsters around a round arena. Tap (or jerk the phone) to lunge and swallow the balls rolling past. Most balls wins. |
+| Echo | 1-10 | Watch the coloured lights and repeat the sequence on your phone. One more light each round; miss and you are out. |
+| Hot Potato | 2-10 | Solve the quick sum on your phone to pass the potato on before it explodes. Two lives each. |
 
 **Words & drawing** (everyone plays at once, up to 10)
 
@@ -95,6 +100,7 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Game | Players | Highlights |
 |------|---------|------------|
 | Bowling | 1-8 | Ten-pin with full scoring. Up to four lanes at once, each in its own part of the screen. Swipe up on the phone to bowl; curve the swipe for hook. |
+| Pool | 1-6 | Eight-ball in two teams: pot your group (solids or stripes), then the 8. Flick on the phone to aim and set the power. |
 | Ping Pong | 1-4 | Real time, singles or doubles. Slide your finger to move the paddle. With people at both ends the screen splits and each half shows the table from that end. |
 | Darts 301 | 1-8 | Aim on a dartboard on your phone (your hand sways a little) and lift your finger to throw. Bust rule. |
 | Air Hockey | 1-4 | Real time, one-on-one or two-on-two. Drag your mallet, or tilt the phone. First to 7. |
@@ -131,6 +137,8 @@ Motion sensors only work on secure pages (the online version at GitHub Pages, or
 ## Play online
 
 **▶ https://arpz-dev.github.io/tablecast/**
+
+Name and logo ideas for the project: [logos.html](https://arpz-dev.github.io/tablecast/logos.html).
 
 Open it on the TV or computer, then players scan the QR code. Phones can be on any network, even mobile data. There is no game server: the big screen's browser runs the room and phones connect straight to it with WebRTC. The free [PeerJS](https://peerjs.com) broker is only used so the devices can find each other.
 

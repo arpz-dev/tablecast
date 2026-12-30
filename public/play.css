@@ -630,3 +630,32 @@ input:focus { border-color: #8b5cf6; }
 .chbtns .chc { min-height: 110px; font-size: 22px; line-height: 1.3; } .chbtns .chc b { font-size: 30px; }
 .chbtns .chn { font-size: 22px; font-weight: 900; padding: 14px 0; } .chbtns .chn:disabled { opacity: .3; text-decoration: line-through; }
 .chtop { text-align: center; margin: 6px 0; }
+/* gobblers */
+.gbbtn { background: var(--c, #7c4dff); box-shadow: inset 0 -12px 0 rgba(0,0,0,.25); } .gbbtn.wait { filter: saturate(.4) brightness(.7); }
+.gbbtn:active { transform: scale(.97); }
+/* cinquillo */
+.cqhand { flex-wrap: wrap; justify-content: center; } .cqhand .hc.dim { opacity: .4; }
+.cqpass, .cqtop { margin: 10px 0; display: flex; justify-content: center; }
+/* burro */
+.buword { display: flex; gap: 8px; justify-content: center; margin: 4px 0 12px; }
+.buword b { width: 44px; height: 52px; border-radius: 12px; display: grid; place-items: center; font-size: 28px; font-weight: 900; background: var(--panel2); color: rgba(255,255,255,.25); }
+.buword b.on { background: #ff4d6d; color: #fff; }
+.buhand { justify-content: center; } .buhand .pcard { transform: scale(1.25); margin: 10px 12px !important; }
+.buact { margin: 16px 0 8px; display: flex; justify-content: center; } .buact .btn { width: 100%; font-size: 26px; }
+.bucall.slap { background: #ff8a00; min-height: 50vh; } .bucall.slap.done { background: #3a3a48; }
+/* echo */
+.smpad { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; aspect-ratio: 1; touch-action: manipulation; }
+.smb { border-radius: 24px; background: var(--c); filter: brightness(.55) saturate(.8); transition: filter .08s, transform .08s; }
+.smb:nth-child(1) { border-top-left-radius: 50%; } .smb:nth-child(2) { border-top-right-radius: 50%; } .smb:nth-child(3) { border-bottom-left-radius: 50%; } .smb:nth-child(4) { border-bottom-right-radius: 50%; }
+.smb.lit { filter: brightness(1.25) saturate(1.2); transform: scale(.97); box-shadow: 0 0 30px var(--c); }
+.smpad.off .smb:not(.lit) { filter: brightness(.35) saturate(.5); }
+/* hot potato */
+.hpq { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 10px 0; }
+.hpspud { font-size: 90px; animation: sizzle .3s infinite alternate; } .hpspud.burn { filter: grayscale(.6); animation: none; }
+@keyframes sizzle { from { transform: rotate(-6deg) scale(1); } to { transform: rotate(6deg) scale(1.06); } }
+.hpsum { font-size: 44px; font-weight: 900; } .hpwait { font-size: 22px; font-weight: 800; text-align: center; padding: 40px 0; }
+.hpopts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .hpopts .btn { font-size: 30px; padding: 22px 0; }
+/* covers behind the game list */
+.gpick button { position: relative; overflow: hidden; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-end;
+  background: linear-gradient(0deg, rgba(12,8,30,.95) 10%, rgba(12,8,30,.15) 75%), var(--art) center/cover, var(--panel); }
+.gpick button b, .gpick button span { position: relative; text-shadow: 0 1px 4px rgba(0,0,0,.8); } .gpick button span { color: #ddd6fe; }

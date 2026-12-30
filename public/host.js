@@ -1,5 +1,6 @@
 import { Engine } from './scenes/common.js';
 import { VIEWS } from './scenes/index.js';
+import { cover } from './covers.js';
 import { hostConnection } from './net.js';
 import { t, fmt, formatSan, gameName, setLang, getLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
 
@@ -11,11 +12,6 @@ engine.setMode('home');
 
 let lobby = null, gameKey = null, view = null, focus = 0, lastMsg = '', overShown = false, lastState = null;
 setLang(localStorage.getItem('tc-lang') || DEFAULT_LANG);
-// thumbnails are kept between visits (bump THUMB_V when the scenes change) so the menu fills in at once
-const THUMB_V = 'tc-thumbs-v12';
-const thumbs = (() => { try { return JSON.parse(localStorage.getItem(THUMB_V)) || {}; } catch { return {}; } })();
-const saveThumbs = () => { try { Object.keys(localStorage).filter(k => k.startsWith('tc-thumbs-') && k !== THUMB_V).forEach(k => localStorage.removeItem(k)); localStorage.setItem(THUMB_V, JSON.stringify(thumbs)); } catch {} };
-
 // every game, grouped by category (one row each on the home screen), in catalogue order inside a row,
 // narrowed down by the filter bar: a category and/or a number of players
 const PLAYER_OPTS = [0, 1, 2, 3, 4, 5, 6, 8, 10];
@@ -120,7 +116,7 @@ function buildCards() {
       const meta = lobby?.games?.[k] || { players: '' };
       const b = document.createElement('button');
       b.className = 'card'; b.dataset.k = k;
-      if (thumbs[k] && thumbs[k] !== 'none') b.style.backgroundImage = `url(${thumbs[k]})`;
+      const art = cover(k); if (art) b.style.backgroundImage = art;
       const tag = meta.tag ? `<span class="tag">${t('tag.' + meta.tag)}</span>` : '';
       b.innerHTML = `<div class="ct"><b>${gameName(k)}</b><span>${t('nPlayers', { n: meta.players })}</span></div>${tag}`;
       b.onfocus = () => setFocus(idx, false, false, false);
@@ -131,7 +127,6 @@ function buildCards() {
   }
   $('empty').classList.toggle('hidden', i > 0);
   highlightCard(false);
-  queueThumbs();
 }
 function highlightCard(scroll = true) {
   const cards = [...$('rail').querySelectorAll('.card')];
@@ -156,23 +151,6 @@ function moveFocus(dx, dy) {
   // past the end of a line, wrap to the next or previous card in reading order
   if (!best && dx) best = cards[(cards.indexOf(cur) + dx + cards.length) % cards.length];
   if (best) setFocus(list().indexOf(best.dataset.k));
-}
-
-// real 3D thumbnails, rendered one at a time when the machine is idle
-let thumbBusy = false;
-function queueThumbs() {
-  if (thumbBusy) return;
-  const k = list().find(x => !thumbs[x]) || Object.keys(VIEWS).find(x => !thumbs[x]);
-  if (!k) return;
-  thumbBusy = true;
-  (window.requestIdleCallback || (f => setTimeout(f, 30)))(() => {
-    try { const v = new VIEWS[k](engine); v.demo(); thumbs[k] = engine.snapshot(v, 400, 250); v.dispose(); } catch (e) { console.warn('thumb', k, e); thumbs[k] = 'none'; }
-    const card = $('rail').querySelector(`[data-k="${k}"]`);
-    if (card && thumbs[k] !== 'none') card.style.backgroundImage = `url(${thumbs[k]})`;
-    thumbBusy = false;
-    if (!Object.keys(VIEWS).some(x => !thumbs[x])) saveThumbs();
-    queueThumbs();
-  }, { timeout: 250 });
 }
 
 // ---------- game sheet: name, short explanation, the 3D table behind and the QR beside it ----------
@@ -370,8 +348,6 @@ function applyLang() {
   document.title = 'TableCast · ' + t('tagline');
   document.documentElement.style.setProperty('--their-turn', `' · ${t('theirTurn')}'`);
   if (!lobby) return;
-  // thumbnails with text on the board are redrawn in the new language
-  for (const k of Object.keys(thumbs)) if (VIEWS[k].prototype.relabel) delete thumbs[k];
   buildFilters(); buildCards(); updatePlayBtn(); if (detailOpen()) fillDetail();
   if (gameKey && lastState) { $('hudGame').textContent = gameName(gameKey); view.relabel?.(); lastMsg = null; renderHud(lastState); }
 }

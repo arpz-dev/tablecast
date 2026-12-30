@@ -1,4 +1,5 @@
 import { playerConnection } from './net.js';
+import { cover } from './covers.js';
 import { PADS } from './pads/index.js';
 import { motion, Swing } from './pads/motion.js';
 import { t, fmt, gameName, setLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
@@ -95,7 +96,7 @@ function renderLobby() {
   if (vip) {
     const cats = ['board', 'cards', 'dice', 'party', 'words', 'sports', 'solo'];
     $('gpick').innerHTML = cats.map(c => `<div class="gcat">${t('cat.' + c)}</div>` + Object.entries(lobby.games).filter(([, g]) => (g.cat || 'board') === c)
-      .map(([k, g]) => `<button data-k="${k}" class="${k === lobby.selected ? 'sel' : ''}"><b>${gameName(k)}</b><span>${t('nPlayers', { n: g.players })}</span></button>`).join('')).join('');
+      .map(([k, g]) => `<button data-k="${k}" class="${k === lobby.selected ? 'sel' : ''}" style="--art:${cover(k) || 'none'}"><b>${gameName(k)}</b><span>${t('nPlayers', { n: g.players })}</span></button>`).join('')).join('');
     $('gpick').querySelectorAll('button').forEach(b => b.onclick = () => send({ t: 'select', game: b.dataset.k }));
     $('bots').checked = lobby.fillBots;
   } else {

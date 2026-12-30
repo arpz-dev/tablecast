@@ -65,5 +65,11 @@ import senet from './senet.js';
 import escoba from './escoba.js';
 import tute from './tute.js';
 import chinos from './chinos.js';
+import gobble from './gobble.js';
+import pool from './pool.js';
+import cinquillo from './cinquillo.js';
+import burro from './burro.js';
+import simon from './simon.js';
+import potato from './potato.js';
 
-export const PADS = { connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, peg, codebreak, fifteen, tictactoe, mancala, blackjack, memory, pig, reflex, horses, penalty, ur, morris, gomoku, dots, liar, hilo, snakes, hockey, hoops, mines, tower, backgammon, go, nim, farkle, shutbox, market, eights, seven: blackjack, hearts, golf, archery, bocce, rps, sketch, telephone, forehead, rounds, wheel, basta, secret, bluff, phrases, karaoke, bingo, faces, brisca, chinchon, poker, sticks, cardhouse, blind: sketch, marbles, carrom, frog, senet, escoba, tute, chinos };
+export const PADS = { connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, peg, codebreak, fifteen, tictactoe, mancala, blackjack, memory, pig, reflex, horses, penalty, ur, morris, gomoku, dots, liar, hilo, snakes, hockey, hoops, mines, tower, backgammon, go, nim, farkle, shutbox, market, eights, seven: blackjack, hearts, golf, archery, bocce, rps, sketch, telephone, forehead, rounds, wheel, basta, secret, bluff, phrases, karaoke, bingo, faces, brisca, chinchon, poker, sticks, cardhouse, blind: sketch, marbles, carrom, frog, senet, escoba, tute, chinos, gobble, pool, cinquillo, burro, simon, potato };
