@@ -140,12 +140,12 @@ export class Room {
     if (!p) {
       if (this.players.length >= MAX_PLAYERS) return send(client, { t: 'error', msg: 'e.full' });
       const used = new Set(this.players.map(x => x.color));
-      p = { id: uid(), name: String(m.name || 'Player').slice(0, 14), avatar: String(m.avatar || 'a00').slice(0, 4), color: COLORS.find(c => !used.has(c)) };
+      p = { id: uid(), name: String(m.name || 'Player').slice(0, 14), avatar: String(m.avatar || 'd1m10').slice(0, 8), color: COLORS.find(c => !used.has(c)) };
       this.players.push(p);
       if (!this.vip) this.vip = p.id;
     } else if (m.name) {
       p.name = String(m.name).slice(0, 14);
-      if (m.avatar) p.avatar = String(m.avatar).slice(0, 4);
+      if (m.avatar) p.avatar = String(m.avatar).slice(0, 8);
     }
     if (p.client && p.client !== client) try { p.client.close?.(); } catch {}
     p.client = client; client.room = this; client.pid = p.id;

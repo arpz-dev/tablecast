@@ -177,7 +177,7 @@ The interface is available in 12 languages: Spanish (default), English, French, 
 
 Pick a language from the settings button (gear, top right) on the big screen or on the phone. The same panel holds the game categories and a short how-to-play. Phones follow the big screen's language until a player picks their own, so everyone at the table can play in a different language. To add a language, add a file in `public/lang/`, import it in `public/i18n.js` and add it to `LANGS`, and add its flag in `public/flags.js`.
 
-Players pick one of 53 original avatars in a cute matte toy style: video-game characters (knight, wizard, pirate, astronaut, ninja, alien, dinosaur, gamer…) and everyday people of every age, from a baby to grandparents. They are small round WebP images in `public/avatars/` (a00–a52). Bots appear as a little robot (`bot.webp`).
+Every player is the same doll and dresses it up on the phone: boy or girl, skin tone, hair colour and one of 22 costumes (knight, wizard, pirate, astronaut, ninja, dinosaur, gamer…). Each costume is a small image in `public/doll/` drawn with magenta hair, peach skin and a grey background; `public/doll.js` recolours skin, hair and background in the browser. The choice is saved as a short code such as `d2f3a`. Bots appear as a little robot (`public/avatars/bot.webp`).
 
 ## How it works
 

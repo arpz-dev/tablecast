@@ -1,9 +1,9 @@
 // Dots and Boxes: metal pegs on a board; each line drawn is a glowing bar in its player's colour, and a closed
 // box fills with that colour and the player's avatar.
 import { THREE, BaseView, animate, labelSprite, ease, RoundedBoxGeometry } from './common.js';
-import { avatarSrc } from '../avatars.js';
+import { avatarURL } from '../avatars.js';
 const avTexCache = {};
-const avTex = v => avTexCache[v] ||= (() => { const tx = new THREE.TextureLoader().load(avatarSrc(v)); tx.colorSpace = THREE.SRGBColorSpace; return tx; })();
+const avTex = v => avTexCache[v] ||= (() => { const tx = new THREE.Texture(); tx.colorSpace = THREE.SRGBColorSpace; avatarURL(v).then(u => { const im = new Image(); im.onload = () => { tx.image = im; tx.needsUpdate = true; }; im.src = u; }); return tx; })();
 import { turnHud } from './hud.js';
 
 export default class DotsView extends BaseView {

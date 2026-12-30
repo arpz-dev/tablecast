@@ -1,19 +1,20 @@
 import { playerConnection } from './net.js';
 import { setupSettings, settingsButton } from './settings.js';
-import { av, avatarId, AVATAR_IDS } from './avatars.js';
+import { av, avatarId, avatarURL } from './avatars.js';
+import { SKINS, HAIRS, COSTUMES, parseDoll, dollCode, dollFrom } from './doll.js';
 import { cover } from './covers.js';
 import { PADS } from './pads/index.js';
 import { motion, Swing } from './pads/motion.js';
 import { t, fmt, gameName, setLang, onLangChange, applyDom, DEFAULT_LANG } from './i18n.js';
 
 const $ = id => document.getElementById(id);
-const AVATARS = AVATAR_IDS;
 const PIPS = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const GLYPH = { wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙', bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟' };
 
 const params = new URLSearchParams(location.search);
 let conn = null, connOpen = false, pid = null, code = (params.get('r') || localStorage.getItem('tc-code') || '').toUpperCase();
-let name = localStorage.getItem('tc-name') || '', avatar = localStorage.getItem('tc-avatar') ? avatarId(localStorage.getItem('tc-avatar')) : AVATARS[Math.floor(Math.random() * AVATARS.length)];
+let name = localStorage.getItem('tc-name') || '', avatar = avatarId(localStorage.getItem('tc-avatar') || String(Math.random()));
+if (avatar === 'bot') avatar = dollFrom(Math.random());
 let lobby = null, game = null, st = null, pub = null, wasMyTurn = false, lastRoll = -1, chessSel = null, errKey = '';
 
 // ---------- language ----------
@@ -32,12 +33,31 @@ function rerender() {
 applyDom();
 $('code').value = code; $('name').value = name;
 const avWrap = $('avatars');
-AVATARS.forEach(a => {
-  const b = document.createElement('button'); b.innerHTML = av(a); b.setAttribute('aria-label', a);
-  if (a === avatar) b.classList.add('sel');
-  b.onclick = () => { avatar = a; [...avWrap.children].forEach(c => c.classList.toggle('sel', c === b)); };
-  avWrap.appendChild(b);
+// avatar editor: one doll, pick sex, skin, hair colour and costume
+const doll = parseDoll(avatar);
+const swatches = (el, list, key) => list.forEach((c, i) => {
+  const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', key + ' ' + (i + 1));
+  b.onclick = () => { doll[key] = i; updateDoll(); }; $(el).appendChild(b);
 });
+swatches('dSkin', SKINS, 'skin'); swatches('dHair', HAIRS, 'hair');
+for (const b of $('dSex').children) b.onclick = () => { doll.sex = b.dataset.v; updateDoll(); };
+COSTUMES.forEach((c, i) => {
+  const b = document.createElement('button'); b.setAttribute('aria-label', c[0]);
+  b.onclick = () => { doll.costume = i; updateDoll(); }; avWrap.appendChild(b);
+});
+let shownLook = '';
+function updateDoll() {
+  avatar = dollCode(doll);
+  avatarURL(avatar).then(u => { if (avatar === dollCode(doll)) $('dollPrev').src = u; });
+  [...$('dSex').children].forEach(b => b.classList.toggle('sel', b.dataset.v === doll.sex));
+  [...$('dSkin').children].forEach((b, i) => b.classList.toggle('sel', i === doll.skin));
+  [...$('dHair').children].forEach((b, i) => b.classList.toggle('sel', i === doll.hair));
+  [...avWrap.children].forEach((b, i) => b.classList.toggle('sel', i === doll.costume));
+  // costume thumbnails show the doll as it looks now
+  const look = doll.skin + doll.sex + doll.hair;
+  if (look !== shownLook) { shownLook = look; [...avWrap.children].forEach((b, i) => { b.innerHTML = av(dollCode({ ...doll, costume: i })); }); }
+}
+updateDoll();
 $('joinBtn').onclick = () => {
   code = $('code').value.trim().toUpperCase(); name = $('name').value.trim();
   if (code.length !== 4) return showErr('codeLen');

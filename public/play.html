@@ -19,6 +19,15 @@
     <label><span data-i18n="roomCode">Room code</span><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></label>
     <label><span data-i18n="yourName">Your name</span><input id="name" maxlength="14" autocomplete="nickname" data-i18n-ph="namePh"></label>
     <div class="lbl" data-i18n="pickAvatar">Pick an avatar</div>
+    <div class="doll-ed">
+      <img class="doll-prev" id="dollPrev" alt="">
+      <div class="doll-opts">
+        <div class="seg" id="dSex"><button data-v="m" data-i18n="av.boy">Boy</button><button data-v="f" data-i18n="av.girl">Girl</button></div>
+        <div class="sw-row"><span data-i18n="av.skin">Skin</span><div class="sw" id="dSkin"></div></div>
+        <div class="sw-row"><span data-i18n="av.hair">Hair</span><div class="sw" id="dHair"></div></div>
+      </div>
+    </div>
+    <div class="lbl" data-i18n="av.outfit">Costume</div>
     <div class="avatars" id="avatars"></div>
     <button class="btn primary big" id="joinBtn" data-i18n="join">Join</button>
     <div class="err" id="err"></div>
