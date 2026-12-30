@@ -1,149 +1,167 @@
-// Original avatars: cute animal heads with a soft clay/3D look, drawn as SVG on a round colour badge.
+// Original avatars: little people built from mix-and-match face parts (head, hair, eyes, brows, nose, mouth,
+// glasses, beard) with soft shading, drawn as SVG on a round colour badge.
 // Players store a short id ('a00'…'a35'); bots use 'bot'. Old emoji avatars map to one of these.
 
-const DARK = '#2b211e';
 const shade = (hex, f) => {
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
   return '#' + c.map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f).toString(16).padStart(2, '0')).join('');
 };
-// draws a shape and its mirror image (left and right ears, cheeks…)
 const sym = s => s + `<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;
-const F = 'url(#f)';
 
-// ---------- building blocks ----------
-const pointy = (col = F, inner = '#ffc2cf') => sym(`<path d="M22 47 Q19 26 27 14 Q39 21 47 33Z" fill="${col}"/><path d="M27 38 Q25.5 27 29 20.5 Q36 25.5 40.5 32Z" fill="${inner}"/>`);
-const round = (col = F, inner = '#f0c9a4', cx = 27, cy = 36, r = 11) => sym(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}"/><circle cx="${cx + 0.5}" cy="${cy + 0.5}" r="${r * 0.55}" fill="${inner}"/>`);
-const floppy = col => sym(`<path d="M27 35 Q13 36 11 55 Q11 69 20 71 Q29 64 31 47Z" fill="${col}"/>`);
-const whiskers = (c = DARK) => sym(`<path d="M30 66 L19 64 M30 69.5 L20 71" stroke="${c}" stroke-width="1.1" stroke-linecap="round" opacity=".45"/>`);
-const beak = `<path d="M44.5 63 Q50 58.5 55.5 63 Q50 69.5 44.5 63Z" fill="#ffa23a"/><path d="M45 63 Q50 64.6 55 63" stroke="#d9771a" stroke-width=".8" fill="none"/>`;
+const SKIN = ['#fbe0cc', '#f3c7a5', '#e5aa80', '#c98a5c', '#9c6542', '#6e4430'];
+const HAIR = { k: '#2a2220', d: '#4a3024', b: '#7b4a2a', y: '#e8bb5c', r: '#c75a28', g: '#bdbcc2', p: '#e86aa6', u: '#4f7be8', w: '#f2efe8' };
+const INK = '#2a1f1c';
 
-function eyes(kind, y, ex, iris, R) {
-  return [50 - ex, 50 + ex].map(x => {
-    switch (kind) {
-      case 'happy': return `<path d="M${x - 4} ${y + 1.2} Q${x} ${y - 4} ${x + 4} ${y + 1.2}" stroke="${DARK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-      case 'light': return `<circle cx="${x}" cy="${y}" r="5.4" fill="#fff"/><circle cx="${x}" cy="${y + 0.4}" r="3.8" fill="${iris || DARK}"/><circle cx="${x}" cy="${y + 0.4}" r="2" fill="#141414"/><circle cx="${x + 1.4}" cy="${y - 1.3}" r="1.3" fill="#fff"/>`;
-      case 'big': return `<circle cx="${x}" cy="${y}" r="${R}" fill="#fff"/><circle cx="${x}" cy="${y + 0.5}" r="${R * 0.64}" fill="${DARK}"/><circle cx="${x + R * 0.25}" cy="${y - R * 0.25}" r="${R * 0.24}" fill="#fff"/><circle cx="${x - R * 0.2}" cy="${y + R * 0.3}" r="${R * 0.1}" fill="#fff"/>`;
-      default: return `<ellipse cx="${x}" cy="${y}" rx="3.9" ry="4.7" fill="${DARK}"/><circle cx="${x + 1.3}" cy="${y - 1.7}" r="1.6" fill="#fff"/><circle cx="${x - 1.3}" cy="${y + 1.7}" r=".75" fill="#fff" opacity=".8"/>`;
-    }
+// ---------- heads ----------
+const HEAD = {
+  round: '<ellipse cx="50" cy="48" rx="22" ry="24"/>',
+  oval: '<ellipse cx="50" cy="48" rx="20" ry="26"/>',
+  square: '<rect x="28" y="23" width="44" height="50" rx="17"/>',
+  wide: '<ellipse cx="50" cy="49" rx="24" ry="23"/>',
+};
+
+// ---------- hair: [behind the head, over the head] ----------
+function hair(kind, c) {
+  const h = (d, f = 'url(#h)') => `<path d="${d}" fill="${f}"/>`;
+  const curls = (n, r, cy, ry, rad) => Array.from({ length: n }, (_, i) => {
+    const a = Math.PI * (1 + i / (n - 1)); return `<circle cx="${(50 + Math.cos(a) * rad).toFixed(1)}" cy="${(cy + Math.sin(a) * ry).toFixed(1)}" r="${r}" fill="url(#h)"/>`;
   }).join('');
-}
-function nose(kind, y, c) {
   switch (kind) {
-    case 'big': return `<ellipse cx="50" cy="${y}" rx="5.6" ry="4" fill="${c}"/><ellipse cx="48.4" cy="${y - 1.2}" rx="1.8" ry="1" fill="#fff" opacity=".5"/>`;
-    case 'koala': return `<ellipse cx="50" cy="${y}" rx="6" ry="7.5" fill="${c}"/><ellipse cx="48.2" cy="${y - 3}" rx="1.8" ry="2.4" fill="#fff" opacity=".35"/>`;
-    case 'dot': return `<circle cx="50" cy="${y}" r="2.8" fill="${c}"/>`;
-    case 'holes': return `<ellipse cx="47.6" cy="${y}" rx="1.1" ry="1.5" fill="${c}"/><ellipse cx="52.4" cy="${y}" rx="1.1" ry="1.5" fill="${c}"/>`;
-    case 'none': return '';
-    default: return `<path d="M46.3 ${y - 1.8} Q50 ${y - 3.4} 53.7 ${y - 1.8} Q52.4 ${y + 1.8} 50 ${y + 2.1} Q47.6 ${y + 1.8} 46.3 ${y - 1.8}Z" fill="${c}"/><ellipse cx="49" cy="${y - 1.6}" rx="1.3" ry=".7" fill="#fff" opacity=".5"/>`;
-  }
-}
-function mouth(kind, y, c) {
-  const k = `stroke="${c}" stroke-width="1.7" fill="none" stroke-linecap="round"`;
-  switch (kind) {
-    case 'smile': return `<path d="M45 ${y} Q50 ${y + 4.5} 55 ${y}" ${k}/>`;
-    case 'wide': return `<path d="M37 ${y} Q50 ${y + 9} 63 ${y}" ${k.replace('1.7', '2.2')}/>`;
-    case 'tongue': return `<path d="M47.6 ${y + 2.6} Q50 ${y + 9} 52.4 ${y + 2.6}Z" fill="#ff7d96"/><path d="M50 ${y} Q50 ${y + 3} 46.3 ${y + 3.4} M50 ${y} Q50 ${y + 3} 53.7 ${y + 3.4}" ${k}/>`;
-    case 'teeth': return `<rect x="47.7" y="${y + 2.4}" width="4.6" height="4.4" rx="1.2" fill="#fff" stroke="#e2d4d4" stroke-width=".5"/><path d="M50 ${y + 2.6} V${y + 6.6}" stroke="#e2d4d4" stroke-width=".5"/><path d="M50 ${y} Q50 ${y + 3} 46.3 ${y + 3.4} M50 ${y} Q50 ${y + 3} 53.7 ${y + 3.4}" ${k}/>`;
-    case 'none': return '';
-    default: return `<path d="M50 ${y} Q50 ${y + 3} 46.6 ${y + 3.4} M50 ${y} Q50 ${y + 3} 53.4 ${y + 3.4}" ${k}/>`;
+    case 'short': return ['', h('M27 46 Q24 21 50 19 Q76 21 73 46 Q71 33 61 30 Q50 35 39 30 Q30 34 27 46Z')];
+    case 'side': return ['', h('M27 49 Q23 19 50 18 Q77 19 73 49 Q72 33 66 29 Q53 37 34 28 Q29 36 27 49Z') + `<path d="M36 27 Q46 33 62 29" stroke="${shade(c, -0.3)}" stroke-width="1.2" fill="none" opacity=".6"/>`];
+    case 'spiky': return ['', h('M27 47 L25 31 L31 27 L31 16 L39 22 L43 11 L50 19 L57 10 L61 21 L68 15 L68 26 L75 31 L73 47 Q69 33 50 32 Q31 33 27 47Z')];
+    case 'curly': return [curls(9, 8, 44, 24, 25), curls(7, 7.5, 40, 18, 18)];
+    case 'afro': return [`<circle cx="50" cy="38" r="31" fill="url(#h)"/>`, curls(7, 7, 34, 10, 18)];
+    case 'bob': return [h('M24 44 Q21 72 31 72 L69 72 Q79 72 76 44Z'), h('M26 56 Q21 17 50 17 Q79 17 74 56 L70 57 Q70 34 63 30 Q50 39 36 30 Q30 36 30 57Z')];
+    case 'long': return [h('M23 42 Q19 84 31 90 L69 90 Q81 84 77 42Z'), h('M27 52 Q22 17 50 17 Q78 17 73 52 Q72 33 66 29 Q52 38 33 29 Q29 38 27 52Z')];
+    case 'wavy': return [h('M23 42 Q16 62 24 72 Q18 82 30 88 L70 88 Q82 82 76 72 Q84 62 77 42Z'), h('M27 50 Q22 17 50 17 Q78 17 73 50 Q70 36 62 33 Q56 29 50 33 Q44 29 38 33 Q30 36 27 50Z')];
+    case 'pony': return [h('M70 30 Q88 34 84 58 Q82 70 76 74 Q80 56 72 44Z'), h('M27 46 Q24 19 50 18 Q76 19 73 46 Q71 33 61 30 Q50 35 39 30 Q30 34 27 46Z') + `<circle cx="72" cy="31" r="3.5" fill="#e5484d"/>`];
+    case 'buns': return [`<circle cx="32" cy="22" r="9" fill="url(#h)"/><circle cx="68" cy="22" r="9" fill="url(#h)"/>`, h('M27 47 Q24 20 50 19 Q76 20 73 47 Q71 33 61 30 Q50 35 39 30 Q30 34 27 47Z')];
+    case 'mohawk': return ['', h('M43 31 Q41 10 50 7 Q59 10 57 31 Q50 28 43 31Z') + sym(`<path d="M27 50 Q26 40 29 34 Q30 42 31 50Z" fill="url(#h)" opacity=".55"/>`)];
+    case 'bald': return ['', sym(`<path d="M27.5 54 Q26 43 30 37 Q31 46 32 54Z" fill="url(#h)"/>`)];
+    case 'cap': return ['', `<path d="M27 42 Q26 17 50 17 Q74 17 73 42Z" fill="url(#cap)"/><path d="M27 41 Q50 36 73 41 L73 44 Q50 39 27 44Z" fill="${shade(c, -0.35)}"/><path d="M50 40 Q80 37 88 45 Q72 47 50 44Z" fill="${shade(c, -0.2)}"/><circle cx="50" cy="18" r="2.2" fill="${shade(c, -0.3)}"/>`];
+    case 'beanie': return ['', `<path d="M26 44 Q24 14 50 14 Q76 14 74 44Z" fill="url(#cap)"/><rect x="25" y="38" width="50" height="8" rx="4" fill="${shade(c, -0.25)}"/><circle cx="50" cy="12" r="5" fill="#fff"/>`];
+    default: return ['', ''];
   }
 }
 
-// ---------- the 36 animals ----------
-// back: behind the head (ears, mane); deco: on the head (patches, muzzle); top: over the face (beak, horn)
+// ---------- face parts ----------
+function eyes(kind, y) {
+  return sym((() => {
+    const x = 41;
+    switch (kind) {
+      case 'smile': return `<path d="M${x - 3.5} ${y + 1} Q${x} ${y - 3} ${x + 3.5} ${y + 1}" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+      case 'lash': return `<ellipse cx="${x}" cy="${y}" rx="2.7" ry="3.6" fill="${INK}"/><circle cx="${x + 0.9}" cy="${y - 1.2}" r="1" fill="#fff"/><path d="M${x - 3} ${y - 3} L${x - 5} ${y - 5}" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>`;
+      case 'wide': return `<ellipse cx="${x}" cy="${y}" rx="4.2" ry="4.6" fill="#fff"/><circle cx="${x + 0.4}" cy="${y + 0.3}" r="2.6" fill="${INK}"/><circle cx="${x + 1.3}" cy="${y - 0.8}" r=".9" fill="#fff"/>`;
+      case 'sleepy': return `<path d="M${x - 3.5} ${y} Q${x} ${y + 3} ${x + 3.5} ${y}" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+      default: return `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.4" fill="${INK}"/><circle cx="${x + 0.9}" cy="${y - 1.2}" r="1" fill="#fff"/>`;
+    }
+  })());
+}
+function brows(kind, y, c) {
+  const k = `stroke="${c}" stroke-linecap="round" fill="none"`;
+  switch (kind) {
+    case 'thick': return sym(`<path d="M36 ${y} Q41 ${y - 2.5} 46 ${y - 0.5}" ${k} stroke-width="2.8"/>`);
+    case 'up': return sym(`<path d="M36.5 ${y + 0.5} Q41 ${y - 3.5} 45.5 ${y - 1.5}" ${k} stroke-width="1.8"/>`);
+    case 'flat': return sym(`<path d="M36.5 ${y - 1} L45.5 ${y - 1}" ${k} stroke-width="2.2"/>`);
+    default: return sym(`<path d="M36.5 ${y} Q41 ${y - 2.2} 45.5 ${y - 0.5}" ${k} stroke-width="1.8"/>`);
+  }
+}
+function nose(kind, y, skin) {
+  const d = shade(skin, -0.22);
+  switch (kind) {
+    case 'dot': return `<ellipse cx="50" cy="${y}" rx="2.4" ry="1.8" fill="${d}"/>`;
+    case 'big': return `<path d="M47 ${y - 4} Q46 ${y + 2} 50 ${y + 2.5} Q54 ${y + 2} 53 ${y - 4}" stroke="${d}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    default: return `<path d="M50.5 ${y - 4} Q52.5 ${y + 1} 49.5 ${y + 1.5}" stroke="${d}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  }
+}
+function mouth(kind, y) {
+  const k = `stroke="${INK}" stroke-width="1.7" fill="none" stroke-linecap="round"`;
+  switch (kind) {
+    case 'grin': return `<path d="M43.5 ${y - 1} Q50 ${y + 7} 56.5 ${y - 1}Z" fill="#7a2230"/><path d="M45 ${y - 0.6} H55 Q54.6 ${y + 1.6} 50 ${y + 1.8} Q45.4 ${y + 1.6} 45 ${y - 0.6}Z" fill="#fff"/><path d="M47 ${y + 3.4} Q50 ${y + 5.6} 53 ${y + 3.4}" fill="#ff8a9a"/>`;
+    case 'open': return `<ellipse cx="50" cy="${y + 1}" rx="3.4" ry="3" fill="#7a2230"/>`;
+    case 'smirk': return `<path d="M45 ${y + 1} Q51 ${y + 3} 55.5 ${y - 1.5}" ${k}/>`;
+    case 'small': return `<path d="M47 ${y} Q50 ${y + 2.2} 53 ${y}" ${k}/>`;
+    case 'lips': return `<path d="M45 ${y} Q50 ${y + 4.5} 55 ${y} Q50 ${y + 1} 45 ${y}Z" fill="#d9536b"/>`;
+    default: return `<path d="M44.5 ${y - 0.5} Q50 ${y + 4.5} 55.5 ${y - 0.5}" ${k}/>`;
+  }
+}
+function extra(kind, c) {
+  switch (kind) {
+    case 'glasses': return `<g fill="rgba(255,255,255,.18)" stroke="${INK}" stroke-width="1.6"><circle cx="41" cy="50" r="6"/><circle cx="59" cy="50" r="6"/></g><path d="M47 50 H53 M35 49 L29 47 M65 49 L71 47" stroke="${INK}" stroke-width="1.6"/>`;
+    case 'square': return `<g fill="rgba(255,255,255,.18)" stroke="#c43c48" stroke-width="1.8"><rect x="34" y="45" width="13" height="10" rx="3"/><rect x="53" y="45" width="13" height="10" rx="3"/></g><path d="M47 49.5 H53" stroke="#c43c48" stroke-width="1.8"/>`;
+    case 'shades': return `<path d="M33 46 H67 V50 Q66 57 58 57 Q53 57 52 50 H48 Q47 57 42 57 Q34 57 33 50Z" fill="#1b1b22"/><path d="M36 48 L40 48" stroke="#fff" stroke-width="1.2" opacity=".6"/>`;
+    case 'beard': return `<path d="M29 54 Q30 74 50 76 Q70 74 71 54 Q68 64 60 66 Q50 61 40 66 Q32 64 29 54Z" fill="url(#h)"/>`;
+    case 'stache': return `<path d="M43 61 Q47 58 50 60.5 Q53 58 57 61 Q54 63 50 62 Q46 63 43 61Z" fill="url(#h)"/>`;
+    case 'freckles': return sym(`<circle cx="36" cy="57" r=".8" fill="#b9714a"/><circle cx="38.5" cy="59" r=".8" fill="#b9714a"/><circle cx="34.5" cy="59.5" r=".8" fill="#b9714a"/>`);
+    case 'mole': return `<circle cx="58" cy="63" r=".9" fill="#5a3a2a"/>`;
+    case 'earring': return `<circle cx="27.5" cy="60" r="1.8" fill="#f2c94c"/>`;
+    default: return '';
+  }
+}
+
+// [skin, head, hair, hairColour, eyes, brows, nose, mouth, extra, shirt, badge]
 const LIST = [
-  { fur: '#f6a04d', bg: '#bfe6df', back: pointy(F, '#ffc7b8'), muzzle: '#fff1e0', mz: [67, 10, 7], whisk: 1,
-    deco: `<path d="M50 32 V39 M43.5 33.5 L45 38.5 M56.5 33.5 L55 38.5" stroke="#c96a24" stroke-width="2.6" stroke-linecap="round"/>` }, // tabby cat
-  { fur: '#a7afc0', bg: '#ffd9a8', back: pointy(F, '#ffc2d0'), muzzle: '#eef0f5', mz: [67, 10, 7], eyes: 'light', iris: '#f2b23e', whisk: 1 }, // grey cat
-  { fur: '#3a3a46', bg: '#ffe08a', back: pointy(F, '#f59ab0'), eyes: 'light', iris: '#8fd94f', noseC: '#f59ab0', line: '#d8d8e2', whisk: '#e8e8f0', blush: 0 }, // black cat
-  { fur: '#e2b077', bg: '#bcd8ff', deco: floppy('#8a5733'), muzzle: '#fff7ec', mz: [68, 15, 11], nose: 'big', mouth: 'tongue', ny: 63, my: 67 }, // pup
-  { fur: '#f6f3ee', bg: '#ffc9d6', deco: floppy('#3a3440') + `<ellipse cx="60" cy="40" rx="6" ry="4.5" fill="#3a3440"/><circle cx="36" cy="46" r="2.6" fill="#3a3440"/>`, muzzle: '#ffffff', mz: [68, 15, 11], nose: 'big', mouth: 'tongue', ny: 63, my: 67 }, // spotted pup
-  { fur: '#a8703f', bg: '#c9f0c0', back: round(F, '#e0b48a'), muzzle: '#ecd0ad', mz: [67, 12, 9] }, // bear
-  { fur: '#f4f6f8', bg: '#a9d8ff', back: round(F, '#dfe5ec'), muzzle: '#ffffff', mz: [67, 12, 9] }, // polar bear
-  { fur: '#f7f7f5', bg: '#bdf0d2', back: round('#2b2b33', '#2b2b33'), eyes: 'light',
-    deco: sym(`<ellipse cx="39" cy="57" rx="7.5" ry="9" transform="rotate(28 39 57)" fill="#2b2b33"/>`) }, // panda
-  { fur: '#f7f2f2', bg: '#d9c9ff', noseC: '#ff8fa8', mouth: 'teeth',
-    back: sym(`<ellipse cx="38" cy="22" rx="8" ry="21" transform="rotate(-8 38 22)" fill="${F}"/><ellipse cx="38" cy="24" rx="3.8" ry="15" transform="rotate(-8 38 24)" fill="#ffc2d0"/>`) }, // white bunny
-  { fur: '#c9a07a', bg: '#ffe7a3', noseC: '#e07a8e', mouth: 'teeth', muzzle: '#f6e8da', mz: [67, 11, 8],
-    back: sym(`<ellipse cx="38" cy="22" rx="8" ry="21" transform="rotate(-8 38 22)" fill="${F}"/><ellipse cx="38" cy="24" rx="3.8" ry="15" transform="rotate(-8 38 24)" fill="#ffd0da"/>`) }, // brown bunny
-  { fur: '#f08a3c', bg: '#c6ecff',
-    back: sym(`<path d="M22 47 Q18 24 24 12 Q38 20 46 32Z" fill="${F}"/><path d="M24 13 Q27 12 31 16 Q28 22 23.5 22Z" fill="#3a2a22"/><path d="M27 38 Q25 27 27.5 21 Q35 26 40 32Z" fill="#fff3e6"/>`),
-    deco: `<path d="M20 60 Q32 57 50 70 Q68 57 80 60 Q76 82 50 85 Q24 82 20 60Z" fill="#fffaf3"/>` }, // fox
-  { fur: '#eef3f8', bg: '#b7c7ff',
-    back: sym(`<path d="M22 47 Q18 24 24 12 Q38 20 46 32Z" fill="${F}"/><path d="M24 13 Q27 12 31 16 Q28 22 23.5 22Z" fill="#9aa7b8"/><path d="M27 38 Q25 27 27.5 21 Q35 26 40 32Z" fill="#dfe6ef"/>`),
-    deco: `<path d="M20 60 Q32 57 50 70 Q68 57 80 60 Q76 82 50 85 Q24 82 20 60Z" fill="#ffffff"/>` }, // snow fox
-  { fur: '#b9bfcc', bg: '#ffd3b5', back: round(F, '#ffb3c4', 23, 35, 15), nose: 'dot', noseC: '#ff8fa8', ny: 64, my: 66.5, whisk: 1 }, // mouse
-  { fur: '#a0a7b2', bg: '#cdeccf', back: round(F, '#f1eef0', 21, 44, 15), nose: 'koala', noseC: '#3a3640', ny: 64, my: 72, mouth: 'smile' }, // koala
-  { fur: '#f4bb5c', bg: '#ffd6e0', muzzle: '#fff0d6', mz: [67, 12, 9], noseC: '#8a4b2a',
-    back: Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2; return `<circle cx="${(50 + Math.cos(a) * 31).toFixed(1)}" cy="${(57 + Math.sin(a) * 29).toFixed(1)}" r="11" fill="${i % 2 ? '#c46f2c' : '#d9853a'}"/>`; }).join('') + round(F, '#e8a24a', 30, 37, 7) }, // lion
-  { fur: '#f7953d', bg: '#c9f2e6', back: round(F, '#fff3e6', 29, 36, 9), muzzle: '#fff6ea', mz: [67, 13, 9.5], noseC: '#e8737f',
-    deco: `<path d="M50 32 V40 M44 33.5 L46 38.5 M56 33.5 L54 38.5" stroke="#2d2420" stroke-width="3" stroke-linecap="round"/>` + sym(`<path d="M20.5 54 L28 56 M20.5 61 L27 61" stroke="#2d2420" stroke-width="2.8" stroke-linecap="round"/>`) }, // tiger
-  { fur: '#ffb2c1', bg: '#bfe4ff', eyes: 'happy', ey: 54, nose: 'none', mouth: 'smile', my: 75,
-    back: sym(`<path d="M23 43 Q19 26 30 19 Q38 28 40 36Z" fill="${F}"/>`),
-    deco: `<ellipse cx="50" cy="66" rx="10.5" ry="7.5" fill="#f58fa5"/><ellipse cx="46" cy="66" rx="2" ry="3" fill="#b5566c"/><ellipse cx="54" cy="66" rx="2" ry="3" fill="#b5566c"/>` }, // pig
-  { fur: '#72c64e', bg: '#fff0a8', head: '<ellipse cx="50" cy="61" rx="32" ry="25"/>', back: sym(`<circle cx="34" cy="40" r="11" fill="${F}"/>`),
-    eyes: 'big', ey: 40, ex: 16, R: 6.6, nose: 'holes', noseC: '#3c7a2a', ny: 58, mouth: 'wide', my: 66 }, // frog
-  { fur: '#a0714a', bg: '#c8e6ff', back: sym(`<path d="M23 44 Q20 24 29 15 Q34 28 41 34Z" fill="${F}"/>`), deco: sym(`<circle cx="39" cy="55" r="11.5" fill="#f6e7c8"/>`),
-    eyes: 'big', ey: 55, R: 6.8, nose: 'none', mouth: 'none', top: `<path d="M45.5 63 L54.5 63 L50 71Z" fill="#f2a33a"/>` }, // owl
-  { fur: '#33405a', bg: '#bfeaff', nose: 'none', mouth: 'none', top: beak,
-    deco: `<path d="M50 45 Q58 34 68 40 Q80 50 76 66 Q70 83 50 84 Q30 83 24 66 Q20 50 32 40 Q42 34 50 45Z" fill="#fbfbfb"/>` }, // penguin
-  { fur: '#ffd64d', bg: '#ffc9d9', nose: 'none', mouth: 'none',
-    top: beak + `<path d="M50 32 Q45 22 49 17 Q52 24 50 32 Q55 21 61 22 Q56 28 50 32Z" fill="#f2b51f"/>` }, // chick
-  { fur: '#8b5a3c', bg: '#c8f0d0', back: round(F, '#f2cba3', 18, 58, 10), nose: 'holes', noseC: '#6b4630', ny: 64, mouth: 'smile', my: 69,
-    deco: `<path d="M50 47 Q56 39 64 41 Q74 45 72 57 Q76 66 70 74 Q62 84 50 84 Q38 84 30 74 Q24 66 28 57 Q26 45 36 41 Q44 39 50 47Z" fill="#f2cba3"/>` }, // monkey
-  { fur: '#9196a1', bg: '#ffdcae', back: pointy(F, '#3a3a44'), eyes: 'light', muzzle: '#fbfbfd', mz: [68, 12, 9],
-    deco: `<path d="M21 56 Q30 45 42 51 Q50 55 58 51 Q70 45 79 56 Q72 66 60 62 Q50 59 40 62 Q28 66 21 56Z" fill="#2f2f38"/><path d="M50 33 V44" stroke="#5f6370" stroke-width="4" stroke-linecap="round"/>` }, // raccoon
-  { fur: '#fdf8ff', bg: '#cfe6ff', nose: 'none', mouth: 'smile', my: 68,
-    back: `<circle cx="29" cy="33" r="9" fill="#f9a8d4"/><circle cx="23" cy="44" r="8" fill="#c4b5fd"/><circle cx="20.5" cy="55" r="7" fill="#93c5fd"/>` + pointy(F, '#ffd6ea'),
-    top: `<path d="M45.5 35 L50 9 L54.5 35Z" fill="url(#gold)"/><path d="M46.5 29 L53.5 27 M47.5 22 L52.5 20.5 M48.5 15.5 L51.5 14.5" stroke="#d39a00" stroke-width="1.2"/><circle cx="40" cy="35" r="6" fill="#f9a8d4"/><circle cx="34" cy="38" r="4.5" fill="#c4b5fd"/>` }, // unicorn
-  { fur: '#f4dcc4', bg: '#bdeacb', eyes: 'happy', ey: 57, nose: 'tri', noseC: '#c98a78',
-    back: Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (1.05 + i * 0.112); return `<circle cx="${(50 + Math.cos(a) * 30).toFixed(1)}" cy="${(56 + Math.sin(a) * 27).toFixed(1)}" r="10.5" fill="#ffffff" stroke="#e7e9ef" stroke-width="1"/>`; }).join('') + sym(`<ellipse cx="17" cy="56" rx="9" ry="4.5" transform="rotate(15 17 56)" fill="#e6c2a2"/>`),
-    top: `<circle cx="41" cy="35" r="7.5" fill="#fff"/><circle cx="50" cy="31" r="8" fill="#fff"/><circle cx="59" cy="35" r="7.5" fill="#fff"/>` }, // sheep
-  { fur: '#fbfbf8', bg: '#bfe0ff', ey: 54, nose: 'none', mouth: 'none',
-    back: sym(`<path d="M31 37 Q22 31 24 20 Q31 26 37 32Z" fill="#f3e3c3"/><ellipse cx="17" cy="48" rx="10" ry="5" transform="rotate(20 17 48)" fill="${F}"/>`),
-    deco: `<path d="M60 34 Q72 32 76 42 Q70 50 62 46 Q56 40 60 34Z" fill="#2f2f36"/><ellipse cx="29" cy="50" rx="5.5" ry="4.5" fill="#2f2f36"/><ellipse cx="50" cy="71" rx="16" ry="10" fill="#ffc2cf"/><ellipse cx="45" cy="71" rx="2" ry="2.8" fill="#d87d90"/><ellipse cx="55" cy="71" rx="2" ry="2.8" fill="#d87d90"/>` }, // cow
-  { fur: '#ffb8ca', bg: '#bff0ea', head: '<ellipse cx="50" cy="60" rx="32" ry="25"/>', ex: 15, ey: 58, nose: 'none', mouth: 'wide', my: 66,
-    back: sym(`<path d="M24 50 Q14 44 8 36 M22 58 Q12 57 5 55 M24 66 Q15 70 9 76" stroke="#f06a95" stroke-width="5" stroke-linecap="round" fill="none"/>`) }, // axolotl
-  { fur: '#79cf78', bg: '#ffe1b0', nose: 'holes', noseC: '#3f8a3e', ny: 62, mouth: 'smile', my: 67,
-    back: `<path d="M34 36 L38 22 L44 33 L50 17 L56 33 L62 22 L66 36Z" fill="#ffb14a"/>` }, // dino
-  { fur: '#a98bf5', bg: '#c7f5d8', nose: 'holes', noseC: '#6b4fc4', ny: 62, mouth: 'smile', my: 67,
-    back: `<path d="M34 36 L38 22 L44 33 L50 17 L56 33 L62 22 L66 36Z" fill="#ffd35a"/>` }, // purple dino
-  { fur: '#ecb26b', bg: '#d6d0ff', back: round(F, '#ffc2cf', 28, 36, 8), nose: 'dot', noseC: '#f08aa0', ny: 63, my: 65.5,
-    deco: `<path d="M50 54 Q64 52 77 62 Q76 81 50 84 Q24 81 23 62 Q36 52 50 54Z" fill="#fff6ea"/>` }, // hamster
-  { fur: '#c98c55', bg: '#cdeccc', muzzle: '#f6e2cc', mz: [67, 11, 8.5],
-    back: sym(`<path d="M37 35 Q33 22 35 13 M35 23 Q29 21 27 16" stroke="#7a5230" stroke-width="3.2" stroke-linecap="round" fill="none"/><ellipse cx="19" cy="43" rx="11" ry="6" transform="rotate(-25 19 43)" fill="${F}"/><ellipse cx="20" cy="43" rx="6" ry="3" transform="rotate(-25 20 43)" fill="#f7cfc0"/>`),
-    deco: `<circle cx="44" cy="38" r="1.8" fill="#fff6e8"/><circle cx="54" cy="36" r="1.5" fill="#fff6e8"/><circle cx="58" cy="41" r="1.8" fill="#fff6e8"/>` }, // fawn
-  { fur: '#d9642c', bg: '#c5ebff', back: pointy(F, '#fff6ee'), muzzle: '#fffaf5', mz: [68, 12, 9],
-    deco: sym(`<ellipse cx="38" cy="47" rx="5" ry="3" fill="#fff6ee"/><path d="M30 62 Q33 70 39 75" stroke="#9a3a14" stroke-width="3" stroke-linecap="round" fill="none"/>`) }, // red panda
-  { fur: '#8e98aa', bg: '#ffe08a', back: pointy(F, '#e9edf3'), eyes: 'light', iris: '#56b6f2', nose: 'big', ny: 64, my: 68,
-    deco: `<path d="M50 40 Q46 50 36 50 Q25 52 23 64 Q30 83 50 84 Q70 83 77 64 Q75 52 64 50 Q54 50 50 40Z" fill="#fbfbfd"/>` }, // husky
-  { fur: '#eb9547', bg: '#c9d9ff', back: pointy(F, '#fff1dc'), nose: 'big', ny: 64, my: 68,
-    deco: `<path d="M20 60 Q32 57 50 68 Q68 57 80 60 Q76 82 50 85 Q24 82 20 60Z" fill="#fff4e2"/>` + sym(`<ellipse cx="38" cy="47" rx="3" ry="2" fill="#fff4e2"/>`) }, // shiba
-  { fur: '#b39474', bg: '#c8f0e2', eyes: 'light', iris: '#3a2a20', nose: 'big', noseC: '#3a2a20', ny: 64, mouth: 'smile', my: 69,
-    deco: `<ellipse cx="50" cy="60" rx="24" ry="19" fill="#ead8c0"/>` + sym(`<ellipse cx="38" cy="57" rx="9" ry="5" transform="rotate(-20 38 57)" fill="#6e5340"/>`) }, // sloth
-  { fur: '#fbf8f3', bg: '#d2c6ff', whisk: 1, muzzle: '#ffffff', mz: [67, 10, 7],
-    back: `<path d="M22 47 Q19 26 27 14 Q39 21 47 33Z" fill="#f29a4a"/><path d="M78 47 Q81 26 73 14 Q61 21 53 33Z" fill="#3b3640"/><path d="M27 38 Q25.5 27 29 20.5 Q36 25.5 40.5 32Z" fill="#ffc7b8"/><path d="M73 38 Q74.5 27 71 20.5 Q64 25.5 59.5 32Z" fill="#f59ab0"/>`,
-    deco: `<path d="M21 52 Q23 35 39 35 Q38 47 25 59Z" fill="#f29a4a"/><path d="M61 34 Q77 35 79 49 Q68 46 61 34Z" fill="#3b3640"/>` }, // calico cat
+  [1, 'round', 'side', 'd', 'dot', 'arc', 'curve', 'smile', '', '#e5484d', '#ffd6a5'],
+  [0, 'oval', 'long', 'y', 'lash', 'up', 'dot', 'lips', '', '#4f7be8', '#c6f0e0'],
+  [3, 'square', 'short', 'k', 'dot', 'thick', 'big', 'grin', '', '#2fb67a', '#cfe0ff'],
+  [4, 'round', 'afro', 'k', 'smile', 'arc', 'dot', 'grin', 'earring', '#f2a23a', '#e9d4ff'],
+  [2, 'wide', 'bald', 'g', 'dot', 'flat', 'big', 'smile', 'glasses', '#6b5bd6', '#ffe08a'],
+  [0, 'round', 'bob', 'r', 'wide', 'arc', 'dot', 'small', 'freckles', '#16a3a3', '#ffd0dc'],
+  [5, 'oval', 'short', 'k', 'dot', 'thick', 'curve', 'smirk', 'beard', '#3b3b46', '#bfe8ff'],
+  [1, 'round', 'pony', 'b', 'lash', 'arc', 'dot', 'smile', '', '#ff6b9a', '#d2f5c8'],
+  [2, 'square', 'spiky', 'u', 'wide', 'up', 'curve', 'grin', '', '#f2c94c', '#ffd6a5'],
+  [3, 'round', 'buns', 'k', 'smile', 'arc', 'dot', 'open', '', '#9b59d0', '#c9f1ee'],
+  [0, 'wide', 'cap', '#e5484d', 'dot', 'arc', 'curve', 'grin', '', '#2d6cdf', '#fff0a8'],
+  [4, 'oval', 'wavy', 'd', 'lash', 'up', 'dot', 'lips', '', '#e5484d', '#d8d0ff'],
+  [1, 'round', 'curly', 'r', 'dot', 'arc', 'dot', 'smile', 'glasses', '#2fb67a', '#ffd3c2'],
+  [2, 'square', 'mohawk', 'p', 'wide', 'thick', 'big', 'smirk', 'earring', '#1f1f28', '#c6ecff'],
+  [5, 'round', 'beanie', '#f2a23a', 'smile', 'arc', 'dot', 'grin', '', '#4f7be8', '#d6f5d0'],
+  [0, 'oval', 'side', 'y', 'dot', 'up', 'curve', 'small', 'square', '#16a3a3', '#ffe3b0'],
+  [3, 'wide', 'long', 'k', 'lash', 'arc', 'dot', 'smile', 'mole', '#f2c94c', '#e2d6ff'],
+  [1, 'square', 'short', 'g', 'sleepy', 'flat', 'big', 'smile', 'stache', '#7a5a3a', '#cfe8ff'],
+  [2, 'round', 'bob', 'k', 'dot', 'arc', 'dot', 'grin', '', '#ff6b9a', '#c8f2dc'],
+  [4, 'oval', 'spiky', 'k', 'dot', 'thick', 'curve', 'grin', '', '#e5484d', '#ffe9a0'],
+  [0, 'round', 'curly', 'y', 'wide', 'up', 'dot', 'open', 'freckles', '#9b59d0', '#c4ecff'],
+  [5, 'wide', 'bald', 'k', 'smile', 'thick', 'big', 'grin', 'beard', '#2fb67a', '#ffd6c8'],
+  [2, 'oval', 'pony', 'k', 'lash', 'arc', 'dot', 'smile', 'square', '#4f7be8', '#fff0b8'],
+  [1, 'round', 'cap', '#2fb67a', 'dot', 'arc', 'curve', 'smirk', '', '#f2a23a', '#e0d4ff'],
+  [3, 'square', 'wavy', 'r', 'dot', 'up', 'dot', 'lips', 'earring', '#16a3a3', '#ffd2dd'],
+  [0, 'wide', 'short', 'b', 'smile', 'arc', 'dot', 'grin', '', '#3b3b46', '#d0f2c4'],
+  [4, 'round', 'buns', 'p', 'wide', 'arc', 'dot', 'smile', '', '#f2c94c', '#cde4ff'],
+  [2, 'oval', 'side', 'g', 'dot', 'flat', 'big', 'smile', 'glasses', '#7a5a3a', '#ffe4b5'],
+  [5, 'round', 'long', 'd', 'lash', 'arc', 'dot', 'grin', '', '#ff6b9a', '#c9f0ea'],
+  [1, 'square', 'mohawk', 'r', 'dot', 'thick', 'curve', 'grin', 'shades', '#1f1f28', '#ffd6a5'],
+  [3, 'round', 'afro', 'd', 'dot', 'up', 'dot', 'smile', 'glasses', '#e5484d', '#d6ecff'],
+  [0, 'oval', 'beanie', '#4f7be8', 'sleepy', 'arc', 'dot', 'small', 'freckles', '#f2a23a', '#e8d8ff'],
+  [2, 'wide', 'spiky', 'y', 'smile', 'up', 'curve', 'open', '', '#2d6cdf', '#d4f5d6'],
+  [4, 'square', 'bob', 'w', 'dot', 'arc', 'dot', 'lips', 'square', '#9b59d0', '#ffe7a8'],
+  [1, 'round', 'short', 'k', 'dot', 'thick', 'curve', 'smile', 'stache', '#16a3a3', '#ffd0d8'],
+  [3, 'oval', 'curly', 'k', 'lash', 'arc', 'dot', 'grin', '', '#2fb67a', '#cfe6ff'],
 ];
 export const AVATAR_IDS = LIST.map((_, i) => 'a' + String(i).padStart(2, '0'));
 
-function draw(o) {
-  const head = o.head || '<ellipse cx="50" cy="58" rx="30" ry="27"/>';
-  const ey = o.ey ?? 57, ny = o.ny ?? 64, my = o.my ?? ny + 2.1, line = o.line || DARK;
-  const muzzle = o.muzzle ? `<ellipse cx="50" cy="${o.mz[0]}" rx="${o.mz[1]}" ry="${o.mz[2]}" fill="${o.muzzle}"/>` : '';
-  const face = eyes(o.eyes || 'dot', ey, o.ex || 11, o.iris, o.R || 6) +
-    nose(o.nose || 'tri', ny, o.noseC || DARK) + mouth(o.mouth || 'w', my, line) +
-    (o.blush === 0 ? '' : sym(`<ellipse cx="${o.ex === 15 ? 27 : 30}" cy="${ey + 9}" rx="5" ry="3" fill="#ff7f9a" opacity=".45"/>`)) +
-    (o.whisk ? whiskers(typeof o.whisk === 'string' ? o.whisk : DARK) : '');
+function draw([si, headK, hairK, hc, eyeK, browK, noseK, mouthK, extraK, shirt, badge]) {
+  const skin = SKIN[si], hcol = HAIR[hc] || hc, head = HEAD[headK];
+  const capCol = hc.startsWith('#') ? hc : '#e5484d';
+  const [hb, hf] = hair(hairK, hcol);
+  const browC = hairK === 'bald' || hairK === 'cap' || hairK === 'beanie' ? (HAIR[hc] ? hcol : '#4a3024') : shade(hcol, -0.15);
+  const hairFill = hc.startsWith('#') ? '#4a3024' : hcol;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><defs>
 <clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath>
-<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(o.bg, 0.35)}"/><stop offset="1" stop-color="${shade(o.bg, -0.12)}"/></linearGradient>
-<radialGradient id="f" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="${shade(o.fur, 0.4)}"/><stop offset=".5" stop-color="${o.fur}"/><stop offset="1" stop-color="${shade(o.fur, -0.28)}"/></radialGradient>
-<radialGradient id="rim" cx=".5" cy=".4" r=".62"><stop offset=".68" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient>
-<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e0a100"/></linearGradient></defs>
-<g clip-path="url(#c)"><rect width="100" height="100" fill="url(#bg)"/><ellipse cx="50" cy="93" rx="30" ry="8" fill="#000" opacity=".12"/>
-${o.back || ''}<g fill="url(#f)">${head}</g>${o.deco || ''}${muzzle}<g fill="url(#rim)">${head}</g>
-<ellipse cx="38" cy="41" rx="10" ry="5" transform="rotate(-22 38 41)" fill="#fff" opacity=".28"/>${face}${o.top || ''}</g></svg>`;
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(badge, 0.3)}"/><stop offset="1" stop-color="${shade(badge, -0.1)}"/></linearGradient>
+<radialGradient id="sk" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="${shade(skin, 0.25)}"/><stop offset=".6" stop-color="${skin}"/><stop offset="1" stop-color="${shade(skin, -0.14)}"/></radialGradient>
+<radialGradient id="h" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="${shade(hairFill, 0.3)}"/><stop offset=".55" stop-color="${hairFill}"/><stop offset="1" stop-color="${shade(hairFill, -0.3)}"/></radialGradient>
+<linearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(capCol, 0.3)}"/><stop offset="1" stop-color="${shade(capCol, -0.15)}"/></linearGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(shirt, 0.2)}"/><stop offset="1" stop-color="${shade(shirt, -0.2)}"/></linearGradient></defs>
+<g clip-path="url(#c)"><rect width="100" height="100" fill="url(#bg)"/>${hb}
+<path d="M12 106 Q14 84 36 80 H64 Q86 84 88 106Z" fill="url(#sh)"/><path d="M40 80 Q50 88 60 80" stroke="${shade(shirt, -0.3)}" stroke-width="2" fill="none"/>
+<path d="M43 66 H57 V80 Q50 85 43 80Z" fill="${shade(skin, -0.12)}"/>
+${sym(`<ellipse cx="28" cy="51" rx="4.6" ry="6" fill="${shade(skin, -0.04)}"/><ellipse cx="28.6" cy="51" rx="2" ry="3.2" fill="${shade(skin, -0.16)}"/>`)}
+<g fill="url(#sk)">${head}</g>
+${sym(`<ellipse cx="35" cy="59" rx="4.4" ry="2.6" fill="#ff8f8f" opacity=".32"/>`)}
+${eyes(eyeK, 50)}${brows(browK, 43.5, browC)}${nose(noseK, 57, skin)}${mouth(mouthK, 63.5)}${extra(extraK, hcol)}${hf}
+<ellipse cx="40" cy="30" rx="8" ry="3.5" transform="rotate(-18 40 30)" fill="#fff" opacity=".18"/></g></svg>`;
 }
 
 function robot() {
@@ -152,12 +170,13 @@ function robot() {
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7dbe3"/><stop offset="1" stop-color="#9aa2b1"/></linearGradient>
 <linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9d0db"/><stop offset="1" stop-color="#8a93a3"/></linearGradient>
 <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f3a"/><stop offset="1" stop-color="#11141a"/></linearGradient></defs>
-<g clip-path="url(#c)"><rect width="100" height="100" fill="url(#bg)"/><ellipse cx="50" cy="93" rx="30" ry="8" fill="#000" opacity=".12"/>
-<path d="M50 30 V16" stroke="#7d8796" stroke-width="3.5"/><circle cx="50" cy="14" r="5" fill="#e5484d"/>
-<rect x="13" y="50" width="9" height="16" rx="4" fill="#7d8796"/><rect x="78" y="50" width="9" height="16" rx="4" fill="#7d8796"/>
-<rect x="20" y="30" width="60" height="56" rx="18" fill="url(#m)"/><rect x="27" y="40" width="46" height="30" rx="11" fill="url(#s)"/>
-<rect x="35" y="49" width="9" height="11" rx="4" fill="#5eead4"/><rect x="56" y="49" width="9" height="11" rx="4" fill="#5eead4"/>
-<path d="M40 78 H60" stroke="#7d8796" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="3.5 3.5"/><ellipse cx="34" cy="37" rx="9" ry="3.5" fill="#fff" opacity=".7"/></g></svg>`;
+<g clip-path="url(#c)"><rect width="100" height="100" fill="url(#bg)"/>
+<path d="M12 106 Q14 84 36 80 H64 Q86 84 88 106Z" fill="#7d8796"/>
+<path d="M50 26 V14" stroke="#7d8796" stroke-width="3.5"/><circle cx="50" cy="12" r="5" fill="#e5484d"/>
+<rect x="20" y="44" width="8" height="14" rx="3.5" fill="#7d8796"/><rect x="72" y="44" width="8" height="14" rx="3.5" fill="#7d8796"/>
+<rect x="26" y="25" width="48" height="50" rx="16" fill="url(#m)"/><rect x="32" y="36" width="36" height="24" rx="9" fill="url(#s)"/>
+<rect x="38" y="43" width="7" height="9" rx="3" fill="#5eead4"/><rect x="55" y="43" width="7" height="9" rx="3" fill="#5eead4"/>
+<path d="M42 67 H58" stroke="#7d8796" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3"/><ellipse cx="38" cy="31" rx="8" ry="3" fill="#fff" opacity=".7"/></g></svg>`;
 }
 
 const cache = {};

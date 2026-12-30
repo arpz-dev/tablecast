@@ -177,7 +177,7 @@ The interface is available in 12 languages: Spanish (default), English, French, 
 
 Pick a language from the settings button (gear, top right) on the big screen or on the phone. The same panel holds the game categories and a short how-to-play. Phones follow the big screen's language until a player picks their own, so everyone at the table can play in a different language. To add a language, add a file in `public/lang/`, import it in `public/i18n.js` and add it to `LANGS`, and add its flag in `public/flags.js`.
 
-Players pick one of 36 original 3D-style avatars (`public/avatars.js`, drawn as SVG); bots appear as a little robot.
+Players pick one of 36 original avatars: little people built from mix-and-match face parts (`public/avatars.js`, drawn as SVG). Bots appear as a little robot.
 
 ## How it works
 
