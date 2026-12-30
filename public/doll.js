@@ -1,7 +1,7 @@
 // The avatar doll: one character that every player dresses up.
 // public/doll/NN.webp holds the doll in each costume (boy and girl), drawn with magenta hair, peach skin and a grey
 // background, so the browser can recolour skin, hair and background on the fly.
-// A doll is stored as a short code: "d" + skin + sex (m/f) + hair colour + costume (each one base-36 digit), e.g. "d2f3a".
+// A doll is stored as a short code: "d" + skin + sex (m/f) + hair colour + costume (base 36), e.g. "d2f3a" or "d2f31c".
 
 export const SKINS = ['#f6d2b8', '#ecb78f', '#d29466', '#b0703f', '#84502f', '#5a3522'];
 export const HAIRS = ['#2a1f1b', '#5b3a25', '#9b6034', '#e6b65e', '#d8642f', '#e7e2da', '#ef6fae', '#5f86e8', '#8a5ad6', '#3fae74'];
@@ -13,12 +13,18 @@ export const COSTUMES = [
   ['hero', '#fff0a8', 24, 25], ['firefighter', '#ffd8b8', 26, 27], ['detective', '#dde5ee', 28, 29], ['dino', '#d6f1c6', 30, 31],
   ['gamer', '#d9d0ff', 32, 33], ['king', '#fff3b0', 34, 35], ['cat', '#ffd9ea', 36, 37], ['scientist', '#cfefff', 38, 39],
   ['beanie', '#d8e9ff', 40, 41], ['cap', '#ffe2c6', 42, 43],
+  ['alien', '#24305c', 44, 45], ['samurai', '#ffe2b8', 46, 47], ['elf', '#fff1b8', 48, 49], ['vampire', '#d6c6ff', 50, 51],
+  ['zombie', '#e3d4ff', 52, 53], ['mummy', '#ffd9a0', 54, 55, { skinS: 0.26, skinY: 138 }], ['ice', '#d6e8ff', 56, 57], ['explorer', '#c9f0c4', 58, 59],
+  ['dj', '#2a2440', 60, 61], ['punk', '#ffd166', 62, 63], ['pharaoh', '#7fd3e8', 64, 65], ['gladiator', '#ffd3c2', 66, 67],
+  ['jester', '#fff0b0', 68, 69], ['cyborg', '#bfe8ff', 70, 71], ['druid', '#e6f5c8', 72, 73], ['painter', '#ffe0f0', 74, 75],
+  ['racer', '#d9d9e3', 76, 77], ['farmer', '#d0f2c4', 78, 79], ['diver', '#9fe3e8', 80, 81], ['denim', '#ffe9c4', 82, 83],
+  ['glasses', '#e4f0d8', 84, 85], ['sailor', '#c6e2ff', 86, 87],
 ];
 
 const b36 = n => n.toString(36), n36 = s => parseInt(s, 36);
 export const dollCode = ({ skin = 1, sex = 'm', hair = 1, costume = 0 }) => 'd' + b36(skin) + sex + b36(hair) + b36(costume);
 export function parseDoll(code) {
-  const m = /^d([0-9a-z])([mf])([0-9a-z])([0-9a-z])$/.exec(code || '');
+  const m = /^d([0-9a-z])([mf])([0-9a-z])([0-9a-z]{1,2})$/.exec(code || '');
   if (!m || n36(m[1]) >= SKINS.length || n36(m[3]) >= HAIRS.length || n36(m[4]) >= COSTUMES.length) return null;
   return { skin: n36(m[1]), sex: m[2], hair: n36(m[3]), costume: n36(m[4]) };
 }
@@ -42,12 +48,12 @@ const SKIN = 1, HAIR = 2, BG = 3;
 
 // classify every pixel once per costume image: skin, hair, background or costume
 const kinds = {};
-function classify(i, p) {
+function classify(i, p, opt = {}) {
   if (kinds[i]) return kinds[i];
   const n = N * N, k = new Uint8Array(n), hsvs = new Float32Array(n * 3);
   for (let j = 0; j < n; j++) { const [h, s, v] = hsv(p[j * 4], p[j * 4 + 1], p[j * 4 + 2]); hsvs[j * 3] = h; hsvs[j * 3 + 1] = s; hsvs[j * 3 + 2] = v; }
   const isHair = j => { const h = hsvs[j * 3], s = hsvs[j * 3 + 1], v = hsvs[j * 3 + 2]; return h > 282 && h < 348 && s > 0.38 && v > 0.18; };
-  const isSkin = j => { const h = hsvs[j * 3], s = hsvs[j * 3 + 1], v = hsvs[j * 3 + 2]; return h > 4 && h < 42 && s > 0.12 && s < 0.64 && v > 0.48; };
+  const isSkin = j => { const h = hsvs[j * 3], s = hsvs[j * 3 + 1], v = hsvs[j * 3 + 2]; return h > 4 && h < 42 && s > (opt.skinS || 0.12) && s < 0.64 && v > 0.48; };
   const flood = (seeds, ok, kind) => {
     const st = seeds.slice();
     while (st.length) {
@@ -62,7 +68,7 @@ function classify(i, p) {
   for (let j = 0; j < n; j++) if (!k[j] && isHair(j)) k[j] = HAIR;
   // skin: only what is connected to the face, so peach-ish clothes and armour reflections stay as they are
   const seeds = []; for (let x = 60; x < 132; x += 4) for (const y of [96, 108, 118]) seeds.push(y * N + x);
-  flood(seeds, isSkin, SKIN);
+  flood(seeds, j => isSkin(j) && (!opt.skinY || j / N < opt.skinY), SKIN);
   // grow hair and skin by two pixels into their soft anti-aliased edges
   for (let pass = 0; pass < 2; pass++) {
     const add = [];
@@ -80,12 +86,12 @@ function classify(i, p) {
 
 async function render(code) {
   const o = parseDoll(code) || parseDoll(dollFrom(code));
-  const [, bg, mi, fi] = COSTUMES[o.costume], idx = o.sex === 'f' ? fi : mi;
+  const [, bg, mi, fi, opt] = COSTUMES[o.costume], idx = o.sex === 'f' ? fi : mi;
   const im = await loadImg(idx);
   const c = document.createElement('canvas'); c.width = c.height = N;
   const x = c.getContext('2d', { willReadFrequently: true });
   x.drawImage(im, 0, 0, N, N);
-  const D = x.getImageData(0, 0, N, N), p = D.data, k = classify(idx, p);
+  const D = x.getImageData(0, 0, N, N), p = D.data, k = classify(idx, p, opt);
   // reference brightness of the original skin and hair
   const ref = { [SKIN]: [], [HAIR]: [] };
   for (let j = 0; j < N * N; j++) if (k[j] === SKIN || k[j] === HAIR) ref[k[j]].push(0.299 * p[j * 4] + 0.587 * p[j * 4 + 1] + 0.114 * p[j * 4 + 2]);
