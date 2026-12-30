@@ -19,3 +19,10 @@ export function sideTitle(s, ui, names) {
   if (!s.winner) return ui.t('draw');
   return ui.t('sideWinsX', { side: names[s.winner] });
 }
+
+// A big word over the 3D view for a moment (GOAL!, SWISH!...). Only on the real game screen, not in thumbnails.
+export function flash(view, text, cls = '') {
+  if (!view.isGame) return;
+  const el = document.createElement('div'); el.className = 'bigflash ' + cls; el.textContent = text;
+  view.getOverlay().appendChild(el); setTimeout(() => el.remove(), 1800);
+}

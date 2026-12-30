@@ -1,5 +1,6 @@
 import { playerConnection } from './net.js';
 import { PADS } from './pads/index.js';
+import { motion, Swing } from './pads/motion.js';
 import { t, fmt, gameName, setLang, onLangChange, applyDom, langSelect, DEFAULT_LANG } from './i18n.js';
 
 const $ = id => document.getElementById(id);
@@ -129,6 +130,7 @@ function renderGame() {
   status.innerHTML = `${st.myTurn ? t('yourTurn') : st.turnName ? t('turnOf', { name: esc(st.turnName) }) : t('waiting')}<small>${msg}</small>`;
   if (st.over) { area.dataset.pad = ''; return renderOver(area); }
   const pad = PADS[game];
+  renderMotion(pad);
   if (pad) {
     // plugin controllers build their screen once and then only update it (keeps touch gestures alive)
     const c = padCtx();
@@ -218,10 +220,48 @@ function renderGoose(area) {
     <div class="wait" style="text-align:left;font-size:13.5px">${t('gooseHelp')}</div>`);
 }
 
-// everything a plugin controller (public/pads/) may use
+// everything a plugin controller (public/pads/) may use. useMotion: play this game by moving the phone
 function padCtx() {
-  return { st, pub, me: me(), send: m => send(m), t, esc, fmt, dieHTML, sheet, toast, vibrate: p => navigator.vibrate?.(p), rerender: () => renderGame() };
+  return { st, pub, me: me(), send: m => send(m), t, esc, fmt, dieHTML, sheet, toast, vibrate: p => navigator.vibrate?.(p), rerender: () => { if (game && st) renderGame(); }, useMotion: useMotion() };
 }
+
+// ---------- motion controls ----------
+// Games whose controller has `motion: true` are played by moving the phone; dice games roll with a shake.
+const SHAKE_GAMES = new Set(['parcheesi', 'goose', 'yacht', 'pig', 'snakes', 'ur', 'liar']);
+const useMotion = () => motion.enabled && motion.wanted;
+let motionAsked = false, motionKey = '';
+function renderMotion(pad) {
+  const wants = !!pad?.motion || SHAKE_GAMES.has(game);
+  const btn = $('motionBtn'), ask = $('motionAsk');
+  btn.classList.toggle('hidden', !wants || !motion.available);
+  btn.classList.toggle('on', useMotion());
+  btn.title = t(useMotion() ? 'mo.on' : 'mo.off');
+  // the first time, offer it in big: on iPhone the permission can only be asked from a tap
+  const show = wants && motion.available && !motion.enabled && motion.wanted && !motionAsked;
+  ask.classList.toggle('hidden', !show);
+  if (show) ask.innerHTML = `<button class="btn primary" id="motionYes">🎮 ${t(pad?.motion ? 'mo.ask' : 'mo.askShake')}</button><button class="btn ghost small" id="motionNo">${t('mo.touch')}</button>`;
+  if (show) { $('motionYes').onclick = () => turnMotion(true); $('motionNo').onclick = () => { motionAsked = true; motion.wanted = false; renderGame(); }; }
+  // a controller built for the other mode is rebuilt
+  const key = game + ':' + useMotion();
+  if (motionKey && key !== motionKey && motionKey.startsWith(game + ':')) $('area').dataset.pad = '';
+  motionKey = key;
+}
+async function turnMotion(on) {
+  motionAsked = true;
+  if (!on) { motion.wanted = false; return renderGame(); }
+  motion.wanted = true;
+  const ok = await motion.enable();
+  if (!ok) { motion.wanted = false; motion.enabled = false; toast(t(motion.available ? 'mo.noSensor' : 'mo.needHttps')); }
+  else { toast(t('mo.ready')); navigator.vibrate?.(40); }
+  renderGame();
+}
+$('motionBtn').onclick = () => turnMotion(!useMotion());
+// shake to roll: press whichever roll button is on screen
+new Swing({ threshold: 16, cooldown: 900, onSwing: () => {
+  if (!useMotion() || !SHAKE_GAMES.has(game) || PADS[game]?.motion) return;
+  const b = document.querySelector('#area #roll:not([disabled]), #area [data-a="roll"]:not([disabled]), #area [data-shake]:not([disabled])');
+  if (b) { navigator.vibrate?.([30, 30, 30]); b.click(); }
+} });
 
 // ---------- helpers ----------
 function sheet(html, cb) {

@@ -18,5 +18,15 @@ import pig from './pig.js';
 import reflex from './reflex.js';
 import horses from './horses.js';
 import penalty from './penalty.js';
+import ur from './ur.js';
+import morris from './morris.js';
+import gomoku from './gomoku.js';
+import dots from './dots.js';
+import liar from './liar.js';
+import hilo from './hilo.js';
+import snakes from './snakes.js';
+import hockey from './hockey.js';
+import hoops from './hoops.js';
+import mines from './mines.js';
 
-export const PADS = { connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, peg, codebreak, fifteen, tictactoe, mancala, blackjack, memory, pig, reflex, horses, penalty };
+export const PADS = { connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, peg, codebreak, fifteen, tictactoe, mancala, blackjack, memory, pig, reflex, horses, penalty, ur, morris, gomoku, dots, liar, hilo, snakes, hockey, hoops, mines };

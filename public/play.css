@@ -318,3 +318,92 @@ input:focus { border-color: #8b5cf6; }
 .pkgoal.aiming .bar { display: block; } .pkgoal .bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #22c55e, #ffcc00, #ef4444); }
 .pkkeep .btn { font-size: 34px; padding: 26px 0; }
 @keyframes pop { from { transform: scale(.4); } to { transform: scale(1); } }
+
+/* motion controls */
+.motion-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 18px; margin-right: 6px; filter: grayscale(1); opacity: .6; }
+.motion-btn.on { filter: none; opacity: 1; box-shadow: 0 0 0 2px #8bff9c; }
+.motion-ask { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.mo-pad { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 10px 0; text-align: center; }
+.mo-hold { width: min(300px, 80vw); aspect-ratio: 1; border-radius: 50%; background: var(--grad); display: grid; place-items: center; font-size: 22px; font-weight: 900; box-shadow: 0 16px 50px rgba(170,70,255,.45), inset 0 -10px 0 rgba(0,0,0,.2); touch-action: none; user-select: none; -webkit-user-select: none; padding: 20px; }
+.mo-hold.held { transform: scale(.94); box-shadow: 0 0 0 6px #8bff9c, 0 16px 50px rgba(120,255,160,.4); }
+.mo-hold.off { background: var(--panel2); box-shadow: none; color: var(--muted); }
+.mo-meter { width: 80%; height: 12px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; }
+.mo-meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #ffcc00, #ef4444); transition: width .08s; }
+.mo-tilt { width: 80%; height: 34px; border-radius: 17px; background: rgba(255,255,255,.08); position: relative; }
+.mo-tilt i { position: absolute; top: 4px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: #fff; left: 50%; box-shadow: 0 0 12px rgba(255,255,255,.6); }
+.mo-howto { color: var(--muted); font-size: 14px; line-height: 1.45; max-width: 320px; }
+.mo-howto b { color: var(--text); }
+.mo-big { font-size: 64px; line-height: 1; }
+
+/* ----- every-era games ----- */
+.btn.danger { background: linear-gradient(135deg, #ff3b4e, #c3122a); color: #fff; border: none; }
+/* Ur */
+.urboard { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin: 10px 0; }
+.urboard i { aspect-ratio: 1; border-radius: 6px; background: #e9dcc0; display: grid; place-items: center; position: relative; }
+.urboard i.gap { background: none; }
+.urboard i.ros { background: radial-gradient(circle, #f5c542 18%, #c0392b 20%, #c0392b 34%, #2a5d9c 36%, #2a5d9c 50%, #e9dcc0 52%); }
+.urboard i.to { box-shadow: 0 0 0 3px #8bff9c inset; }
+.urboard b { width: 70%; height: 70%; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.urboard b.s-a { background: #f2e8d0; } .urboard b.s-b { background: #2b2333; border: 2px solid #777; }
+.urboard b.mine { outline: 2px solid #8bff9c; }
+.urbtns { display: flex; flex-direction: column; gap: 8px; }
+.urdice { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 28px; margin: 4px 0; }
+.tri { width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent; border-bottom: 28px solid #b9a780; position: relative; }
+.tri.on::after { content: ''; position: absolute; left: -5px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+/* Nine Men's Morris */
+.nmboard { display: grid; grid-template-columns: repeat(7, 1fr); width: 100%; aspect-ratio: 1; margin: 10px 0; border-radius: 14px; background: #d7a86e url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2070%2070%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%233b2210%22%20stroke-width%3D%220.9%22%3E%3Crect%20x%3D%225.0%22%20y%3D%225.0%22%20width%3D%2260.0%22%20height%3D%2260.0%22/%3E%3Crect%20x%3D%2215.0%22%20y%3D%2215.0%22%20width%3D%2240.0%22%20height%3D%2240.0%22/%3E%3Crect%20x%3D%2225.0%22%20y%3D%2225.0%22%20width%3D%2220.0%22%20height%3D%2220.0%22/%3E%3Cline%20x1%3D%2235.0%22%20y1%3D%225.0%22%20x2%3D%2235.0%22%20y2%3D%2225.0%22/%3E%3Cline%20x1%3D%2235.0%22%20y1%3D%2245.0%22%20x2%3D%2235.0%22%20y2%3D%2265.0%22/%3E%3Cline%20x1%3D%225.0%22%20y1%3D%2235.0%22%20x2%3D%2225.0%22%20y2%3D%2235.0%22/%3E%3Cline%20x1%3D%2245.0%22%20y1%3D%2235.0%22%20x2%3D%2265.0%22%20y2%3D%2235.0%22/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.nmboard > i { pointer-events: none; }
+.nmboard .pt { position: relative; z-index: 1; margin: auto; width: 46%; aspect-ratio: 1; border-radius: 50%; background: #3b2210; padding: 0; border: none; }
+.nmboard .pt.s-w { width: 78%; background: radial-gradient(circle at 35% 30%, #fff, #d9d4c8); box-shadow: 0 2px 5px rgba(0,0,0,.5); }
+.nmboard .pt.s-b { width: 78%; background: radial-gradient(circle at 35% 30%, #5a5266, #18151d); box-shadow: 0 2px 5px rgba(0,0,0,.5); }
+.nmboard .pt.to { box-shadow: 0 0 0 4px #8bff9c; }
+.nmboard .pt.sel { box-shadow: 0 0 0 4px #ffcc00; transform: scale(1.1); }
+.nmboard .pt.take { animation: pulse .6s infinite alternate; box-shadow: 0 0 0 4px #ff3b4e; }
+.nmboard .pt.last::after { content: ''; position: absolute; inset: 35%; border-radius: 50%; background: #ff3b4e; }
+/* Five in a Row */
+.gmboard { display: grid; grid-template-columns: repeat(15, 1fr); width: 100%; aspect-ratio: 1; margin: 10px 0; background: #e3b56b; border-radius: 8px; padding: 4px; }
+.gmboard button { padding: 0; border: none; border-radius: 0; min-width: 0; aspect-ratio: 1; background: linear-gradient(#6b4a20, #6b4a20) center / 100% 1px no-repeat, linear-gradient(#6b4a20, #6b4a20) center / 1px 100% no-repeat; }
+.gmboard button[class*='s-'] { border-radius: 50%; }
+.gmboard button.s-b { background: radial-gradient(circle at 35% 30%, #555, #111); }
+.gmboard button.s-w { background: radial-gradient(circle at 35% 30%, #fff, #cfcac0); }
+.gmboard button.pick { opacity: .55; box-shadow: 0 0 0 2px #ff3b4e; }
+.gmboard button.last { box-shadow: 0 0 0 2px #ff3b4e; }
+.gmboard button.win { animation: pulse .6s infinite alternate; }
+/* Dots and Boxes */
+.dbboard { display: grid; width: 100%; margin: 12px 0; }
+.dbboard .dot { background: #fff; border-radius: 50%; }
+.dbboard .hl, .dbboard .vl { padding: 0; border: none; border-radius: 4px; background: rgba(255,255,255,.08); min-width: 0; min-height: 0; }
+.dbboard .hl { margin: 4px 0; } .dbboard .vl { margin: 0 4px; }
+.dbboard .on { background: var(--c); }
+.dbboard .last { box-shadow: 0 0 10px var(--c); }
+.dbboard .bx { border-radius: 6px; margin: 3px; opacity: .8; }
+/* Liar's Dice */
+.lddice { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
+.lddice .die { width: 54px; height: 54px; padding: 8px; border-radius: 12px; }
+.ldbid { display: flex; flex-direction: column; gap: 10px; }
+.ldq { display: flex; align-items: center; justify-content: center; gap: 18px; } .ldq b { font-size: 40px; min-width: 60px; text-align: center; } .ldq .btn { width: 56px; font-size: 26px; }
+.ldf { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; } .ldf button { font-size: 34px; padding: 4px 0; border-radius: 10px; background: var(--panel); border: 2px solid transparent; }
+.ldf button.sel { border-color: #ffcc00; background: rgba(255,204,0,.15); }
+/* Higher or Lower */
+.hlcard { display: flex; justify-content: center; margin: 14px 0; } .hlcard .pcard { transform: scale(1.8); margin: 40px; }
+.hlbtns { display: grid; gap: 10px; } .hlbtns .btn { font-size: 22px; padding: 22px; }
+/* Mines */
+.mnboard { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 2px; margin: 10px 0; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.mnboard button { aspect-ratio: 1; padding: 0; border: none; border-radius: 4px; background: #6ea8ff; color: var(--c, #fff); font-weight: 900; font-size: 15px; min-width: 0; }
+.mnboard button.o { background: #e8e2d4; }
+.mnboard .n1 { color: #2f7bff; } .mnboard .n2 { color: #16a34a; } .mnboard .n3 { color: #e11d48; } .mnboard .n4 { color: #7c3aed; } .mnboard .n5 { color: #b45309; } .mnboard .n6 { color: #0891b2; } .mnboard .n7, .mnboard .n8 { color: #111; }
+.mnboard .mine { background: #333; color: #fff; } .mnboard .boom { background: #ff2d2d; }
+/* Air hockey */
+.ahhalf { position: relative; width: 100%; aspect-ratio: 3 / 2.5; margin: 10px 0; border-radius: 18px; background: #f4f7ff; border: 4px solid #a855f7; touch-action: none; overflow: hidden; }
+.ahhalf::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #ff3b4e; }
+.ahhalf.off { opacity: .45; }
+.ahgoal { position: absolute; bottom: -2px; left: 32%; right: 32%; height: 10px; background: #05040c; border-radius: 6px 6px 0 0; }
+.ahmallet { position: absolute; left: 50%; top: 65%; width: 22%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #ff8a3d 30%, #c2410c 32%, #ff8a3d 60%); box-shadow: 0 6px 14px rgba(0,0,0,.4); pointer-events: none; }
+/* Hoops */
+.hpcourt { position: relative; height: 38vh; margin: 10px 0; border-radius: 20px; background: linear-gradient(#d38a3d, #a8642a); display: grid; place-items: end center; padding-bottom: 20px; touch-action: none; }
+.hpcourt.ready .hpball { animation: pulse .8s infinite alternate; }
+.hpball { font-size: 64px; }
+.hpbar { position: relative; height: 14px; border-radius: 7px; background: linear-gradient(90deg, #333, #555); margin: 8px 0; }
+.hpbar i { position: absolute; top: -4px; width: 6px; height: 22px; margin-left: -3px; border-radius: 3px; background: #fff; }
+.hpbar b { position: absolute; top: -2px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; border: 3px solid #8bff9c; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

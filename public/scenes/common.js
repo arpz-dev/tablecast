@@ -81,28 +81,56 @@ export function feltTexture(color = '#0f5a3c') {
 export class Engine {
   constructor(canvas) {
     this.canvas = canvas;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const dpr = window.devicePixelRatio || 1;
+    // a weak machine (few cores / little memory) starts with cheaper settings
+    this.weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+    // on dense screens the extra pixels already smooth the edges, so MSAA is not worth its cost there
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: dpr < 1.5 && !this.weak, powerPreference: 'high-performance', stencil: false });
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.maxDpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.dpr = this.maxDpr;
+    this.renderer.shadowMap.type = this.weak ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    this.shadowSize = this.weak ? 1024 : 2048;
+    this.deviceDpr = Math.min(dpr, 2);
+    this.maxDpr = this.dpr = this.deviceDpr;
     this.renderer.setPixelRatio(this.dpr);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
     this.scene = null; this.view = null;
     this.frameTimes = [];
     this.clock = new THREE.Clock();
+    this.size = new THREE.Vector2();
+    this.fpsCap = 0; this.lastFrame = 0; this.slowStreak = 0;
     this.resize();
     addEventListener('resize', () => this.resize());
     this.renderer.setAnimationLoop(() => this.loop());
+    // nothing to draw while the tab is hidden; the clock restarts so animations don't jump on return
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.renderer.setAnimationLoop(null);
+      else { this.clock.getDelta(); this.renderer.setAnimationLoop(() => this.loop()); }
+    });
+  }
+
+  // 'home': the catalogue's dimmed background demo, drawn at 30 fps and a lower resolution; 'game': full quality
+  setMode(mode) {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    this.fpsCap = mode === 'home' ? 30 : 0;
+    this.maxDpr = mode === 'home' ? Math.min(this.deviceDpr, 1.25) : this.deviceDpr;
+    this.dpr = Math.min(this.dpr, this.maxDpr) || this.maxDpr;
+    if (mode === 'game') this.dpr = this.maxDpr;
+    this.renderer.setPixelRatio(this.dpr); this.resize();
+    this.frameTimes.length = 0;
   }
 
   resize() {
     const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight;
+    // keep the drawing buffer within about 2.4 million pixels (a 4K TV at 2x would be 33 million)
+    const budget = Math.sqrt(2.4e6 / Math.max(1, w * h));
+    if (this.dpr > budget) { this.dpr = Math.max(0.75, budget); this.renderer.setPixelRatio(this.dpr); }
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -118,6 +146,8 @@ export class Engine {
 
   loop() {
     const now = performance.now();
+    if (this.fpsCap && now - this.lastFrame < 1000 / this.fpsCap - 3) return;
+    this.lastFrame = now;
     const dt = Math.min(0.05, this.clock.getDelta());
     stepAnims(now);
     if (!this.scene) return;
@@ -130,7 +160,7 @@ export class Engine {
 
   // Split screen: each viewport is { camera, rect: [x, y, w, h] } in 0..1 screen units (origin top-left)
   renderSplit(vps) {
-    const r = this.renderer, size = new THREE.Vector2(); r.getSize(size);
+    const r = this.renderer, size = r.getSize(this.size);
     const gap = 3;
     r.setScissorTest(false); r.setClearColor('#05040f', 1); r.clear();
     r.setScissorTest(true);
@@ -158,20 +188,28 @@ export class Engine {
     return [...r, [0, 0.5, t, 0.5], [t, 0.5, t, 0.5], [2 * t, 0.5, t, 0.5]];
   }
 
-  // lower the resolution on slow machines to keep things smooth
+  // lower the resolution on slow machines to keep things smooth; if that is not enough, drop the soft shadows
+  // and the blurred glass of the menus (body.lowfx)
   adapt(dt) {
     this.frameTimes.push(dt);
-    if (this.frameTimes.length < 90) return;
+    if (this.frameTimes.length < 60) return;
     const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
     this.frameTimes.length = 0;
-    if (avg > 1 / 40 && this.dpr > 0.75) { this.dpr = Math.max(0.75, this.dpr - 0.25); this.renderer.setPixelRatio(this.dpr); this.resize(); }
-    else if (avg < 1 / 58 && this.dpr < this.maxDpr) { this.dpr = Math.min(this.maxDpr, this.dpr + 0.25); this.renderer.setPixelRatio(this.dpr); this.resize(); }
+    const target = this.fpsCap ? 1 / this.fpsCap : 1 / 60;
+    if (avg > target * 1.45) {
+      if (this.dpr > 0.75) { this.dpr = Math.max(0.75, this.dpr - 0.25); this.renderer.setPixelRatio(this.dpr); this.resize(); }
+      else if (++this.slowStreak >= 2 && !this.lowfx) {
+        this.lowfx = true; document.body.classList.add('lowfx');
+        this.renderer.shadowMap.type = THREE.BasicShadowMap; this.shadowSize = 512;
+        this.scene?.traverse(o => { if (o.isLight && o.shadow?.map) { o.shadow.mapSize.set(512, 512); o.shadow.map.dispose(); o.shadow.map = null; } });
+      }
+    } else if (avg < target * 1.05 && this.dpr < this.maxDpr) { this.slowStreak = 0; this.dpr = Math.min(this.maxDpr, this.dpr + 0.25); this.renderer.setPixelRatio(this.dpr); this.resize(); }
   }
 
   // One-off render to an image (card thumbnails)
   snapshot(view, w, h) {
     const prevView = this.view, prevScene = this.scene, prevAspect = this.camera.aspect;
-    const size = new THREE.Vector2(); this.renderer.getSize(size);
+    const size = this.renderer.getSize(new THREE.Vector2());
     view.scene.environment = this.envMap;
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(w, h, false);
@@ -179,7 +217,7 @@ export class Engine {
     view.onResize?.(w / h);
     view.tick?.(0, 0);
     this.renderer.render(view.scene, this.camera);
-    const url = this.renderer.domElement.toDataURL('image/jpeg', 0.85);
+    const url = this.renderer.domElement.toDataURL('image/jpeg', 0.78);
     this.view = prevView; this.scene = prevScene;
     this.renderer.setPixelRatio(this.dpr);
     this.renderer.setSize(size.x, size.y, false);
@@ -202,7 +240,7 @@ export class BaseView {
     const key = this.key = new THREE.DirectionalLight('#fff4e0', 2.2);
     key.position.set(8, 22, 12);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.set(engine.shadowSize || 2048, engine.shadowSize || 2048);
     const sc = key.shadow.camera; sc.left = sc.bottom = -16; sc.right = sc.top = 16; sc.near = 1; sc.far = 60;
     key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
     s.add(key);

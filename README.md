@@ -6,7 +6,7 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 
 ## Games
 
-23 games in six categories. The home screen lists every category as a row: scroll down (or use the arrow keys) to browse them all.
+33 games in six categories, from games played 4,500 years ago to modern party games. The home screen lists every category as a row: scroll down (or use the arrow keys) to browse them all.
 
 **Board games**
 
@@ -22,6 +22,11 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Sea Battle | 1-10 | Two hidden fleets. Fire from your phone, which also shows your own fleet; a hit fires again. |
 | Tic-Tac-Toe | 1-10 | Played as a match, first to 3 games. A computer that plays well but can slip. |
 | Mancala | 1-10 | Kalah rules: sow, land in your store to go again, capture from an empty pit. |
+| Royal Game of Ur | 1-10 | The oldest known board game (Mesopotamia, about 2500 BC): four binary dice, rosettes that grant another roll and safe squares. |
+| Nine Men's Morris | 1-10 | From the Roman Empire: place, move and finally fly your men; three in a row removes an enemy piece. |
+| Five in a Row | 1-10 | Stones on a 15×15 grid: first to line up five wins. |
+| Dots and Boxes | 1-6 | Draw lines between dots; close a box to score it and draw again. |
+| Snakes and Ladders | 1-10 | The ancient Indian race game: ladders lift you, snakes drop you; exact roll to reach 100. |
 
 **Card games**
 
@@ -29,6 +34,7 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 |------|---------|------------|
 | Blackjack | 1-7 | Against the dealer, 6 rounds with 100 chips each. Bet, hit, stand or double down; blackjack pays 3:2. |
 | Memory | 1-6 | 12 pairs face down. A pair scores and plays again; alone, finish in as few turns as you can. |
+| Higher or Lower | 1-10 | Everyone guesses at once whether the next card is higher or lower. 15 cards. |
 
 **Dice**
 
@@ -36,6 +42,7 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 |------|---------|------------|
 | Yacht | 1-8 | Five dice, three rolls, 13 boxes, upper bonus and the 50-point Yacht. |
 | Pig | 1-10 | Roll as long as you dare and bank your points, but a 1 loses the turn. First to 100. |
+| Liar's Dice | 2-8 | Hidden dice under cups. Raise the bid or call "liar"; whoever is wrong loses a die. |
 
 **Party** (everyone plays at once, up to 10)
 
@@ -51,6 +58,8 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Bowling | 1-8 | Ten-pin with full scoring. Up to four lanes at once, each in its own part of the screen. Swipe up on the phone to bowl; curve the swipe for hook. |
 | Ping Pong | 1-4 | Real time, singles or doubles. Slide your finger to move the paddle. With people at both ends the screen splits and each half shows the table from that end. |
 | Darts 301 | 1-8 | Aim on a dartboard on your phone (your hand sways a little) and lift your finger to throw. Bust rule. |
+| Air Hockey | 1-4 | Real time, one-on-one or two-on-two. Drag your mallet, or tilt the phone. First to 7. |
+| Hoops | 1-8 | Ten shots from ten spots: flick the ball up, or make a real throwing motion. |
 | Penalties | 1-10 | A shoot-out, team against team: aim at the goal on your phone and hold to charge, or pick your dive in goal. Five each, then sudden death. |
 
 **Solitaires** (play alone, or race with friends on the same puzzle in split screen)
@@ -60,8 +69,20 @@ Put TableCast on a TV, laptop or projector and the board appears in 3D. Players 
 | Peg Solitaire | 1-6 | The 33-hole English cross, with undo. |
 | Code Breaker | 1-6 | Guess the 4-colour code in 10 tries from the black and white pegs. |
 | 15 Puzzle | 1-6 | Slide the tiles back into order; everyone gets the same shuffle. |
+| Mines | 1-6 | Co-operative minesweeper: the whole group clears the same field. The first dig is always safe. |
 
 If more people join than a game can seat, the rest watch from their phones.
+
+## Motion controls
+
+In the sports and party games the phone can be used like the real thing: swing it to hit the ball in Ping Pong, swing your arm and let go to bowl, throw to shoot a dart or a basketball, kick in Penalties, tilt to steer the Air Hockey mallet, and shake to roll the dice or make your horse gallop. Games that support it show a 🎮 badge; the first time, the phone asks whether to use movement or the touch screen, and the 🎮 button switches at any time.
+
+Motion sensors only work on secure pages (the online version at GitHub Pages, or `localhost`). iPhones ask for permission the first time. A phone without sensors falls back to touch.
+
+## Big-screen tips
+
+- The ▾ button next to the QR code (or the **Q** key) hides it; click the small code in the corner to show it again.
+- The 3D view adapts to the machine: it lowers its resolution, then its shadows and blur effects, when frames come in slowly. The home screen draws at 30 fps, and nothing is drawn while the tab is hidden.
 
 ## Play online
 

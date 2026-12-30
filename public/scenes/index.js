@@ -22,5 +22,15 @@ import pig from './pig.js';
 import reflex from './reflex.js';
 import horses from './horses.js';
 import penalty from './penalty.js';
+import ur from './ur.js';
+import morris from './morris.js';
+import gomoku from './gomoku.js';
+import dots from './dots.js';
+import liar from './liar.js';
+import hilo from './hilo.js';
+import snakes from './snakes.js';
+import hockey from './hockey.js';
+import hoops from './hoops.js';
+import mines from './mines.js';
 
-export const VIEWS = { parcheesi, domino, chess, goose, connect4, checkers, reversi, battleship, tictactoe, mancala, blackjack, memory, yacht, pig, reflex, horses, bowling, pingpong, darts, penalty, peg, codebreak, fifteen };
+export const VIEWS = { parcheesi, domino, chess, goose, connect4, checkers, reversi, battleship, tictactoe, mancala, ur, morris, gomoku, dots, blackjack, memory, hilo, yacht, pig, liar, snakes, reflex, horses, bowling, pingpong, darts, penalty, hockey, hoops, peg, codebreak, fifteen, mines };

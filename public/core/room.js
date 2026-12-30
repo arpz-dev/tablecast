@@ -24,14 +24,25 @@ import Pig from '../games/pig.js';
 import Reflex from '../games/reflex.js';
 import Horses from '../games/horses.js';
 import Penalty from '../games/penalty.js';
+import Ur from '../games/ur.js';
+import Morris from '../games/morris.js';
+import Gomoku from '../games/gomoku.js';
+import Dots from '../games/dots.js';
+import Liar from '../games/liar.js';
+import HiLo from '../games/hilo.js';
+import Snakes from '../games/snakes.js';
+import Hockey from '../games/hockey.js';
+import Hoops from '../games/hoops.js';
+import Mines from '../games/mines.js';
 
 export const GAMES = {
   parcheesi: Parcheesi, domino: Domino, chess: Chess, goose: Goose, connect4: Connect4, checkers: Checkers, reversi: Reversi, battleship: Battleship, tictactoe: TicTacToe, mancala: Mancala,
-  blackjack: Blackjack, memory: Memory,
-  yacht: Yacht, pig: Pig,
+  ur: Ur, morris: Morris, gomoku: Gomoku, dots: Dots,
+  blackjack: Blackjack, memory: Memory, hilo: HiLo,
+  yacht: Yacht, pig: Pig, liar: Liar, snakes: Snakes,
   reflex: Reflex, horses: Horses,
-  bowling: Bowling, pingpong: PingPong, darts: Darts, penalty: Penalty,
-  peg: Peg, codebreak: CodeBreak, fifteen: Fifteen,
+  bowling: Bowling, pingpong: PingPong, darts: Darts, penalty: Penalty, hockey: Hockey, hoops: Hoops,
+  peg: Peg, codebreak: CodeBreak, fifteen: Fifteen, mines: Mines,
 };
 export const LANGS = ['es', 'en', 'fr', 'pt', 'it'];
 export const MAX_PLAYERS = 10;

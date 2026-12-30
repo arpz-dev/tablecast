@@ -7,10 +7,14 @@ const CATS = ['board', 'cards', 'dice', 'party', 'sports', 'solo'];
 const $ = id => document.getElementById(id);
 const canvas = $('gl');
 const engine = new Engine(canvas);
+engine.setMode('home');
 
 let lobby = null, gameKey = null, view = null, focus = 0, lastMsg = '', overShown = false, lastState = null;
 setLang(localStorage.getItem('tc-lang') || DEFAULT_LANG);
-const thumbs = {};
+// thumbnails are kept between visits (bump THUMB_V when the scenes change) so the menu fills in at once
+const THUMB_V = 'tc-thumbs-v9';
+const thumbs = (() => { try { return JSON.parse(localStorage.getItem(THUMB_V)) || {}; } catch { return {}; } })();
+const saveThumbs = () => { try { Object.keys(localStorage).filter(k => k.startsWith('tc-thumbs-') && k !== THUMB_V).forEach(k => localStorage.removeItem(k)); localStorage.setItem(THUMB_V, JSON.stringify(thumbs)); } catch {} };
 
 // every game, grouped by category (one row each on the home screen), in catalogue order inside a row
 const catOf = k => lobby?.games?.[k]?.cat || 'board';
@@ -138,12 +142,13 @@ function queueThumbs() {
   if (!k) return;
   thumbBusy = true;
   (window.requestIdleCallback || (f => setTimeout(f, 30)))(() => {
-    try { const v = new VIEWS[k](engine); v.demo(); thumbs[k] = engine.snapshot(v, 480, 300); v.dispose(); } catch (e) { console.warn('thumb', k, e); thumbs[k] = 'none'; }
+    try { const v = new VIEWS[k](engine); v.demo(); thumbs[k] = engine.snapshot(v, 400, 250); v.dispose(); } catch (e) { console.warn('thumb', k, e); thumbs[k] = 'none'; }
     const card = $('rail').querySelector(`[data-k="${k}"]`);
     if (card && thumbs[k] !== 'none') card.style.backgroundImage = `url(${thumbs[k]})`;
     thumbBusy = false;
+    if (!Object.keys(VIEWS).some(x => !thumbs[x])) saveThumbs();
     queueThumbs();
-  });
+  }, { timeout: 250 });
 }
 
 let demoTimer;
@@ -181,12 +186,12 @@ function enterGame(k) {
   $('hudGame').textContent = gameName(k);
   canvas.classList.add('fade');
   const v = new VIEWS[k](engine); v.isGame = true;
-  engine.setView(v); view = v;
+  engine.setMode('game'); engine.setView(v); view = v;
   setTimeout(() => canvas.classList.remove('fade'), 50);
 }
 
 function leaveGame() {
-  gameKey = null;
+  gameKey = null; engine.setMode('home');
   document.body.classList.remove('in-game');
   delete document.body.dataset.game;
   $('game').classList.add('hidden'); $('home').classList.remove('hidden');
@@ -267,6 +272,14 @@ function confetti() {
 
 // darken the 3D backdrop as the list scrolls up over it
 $('home').addEventListener('scroll', () => { $('shade2').style.opacity = Math.min(1, $('home').scrollTop / (innerHeight * 0.45)); }, { passive: true });
+
+// ---------- QR on or off ----------
+function setQr(hidden) { document.body.classList.toggle('qr-hidden', hidden); localStorage.setItem('tc-qr-hidden', hidden ? '1' : ''); }
+setQr(!!localStorage.getItem('tc-qr-hidden'));
+const toggleQr = () => setQr(!document.body.classList.contains('qr-hidden'));
+$('qrToggle').onclick = toggleQr;
+$('miniJoin').onclick = toggleQr;
+addEventListener('keydown', e => { if (e.key === 'q' || e.key === 'Q') toggleQr(); });
 
 // ---------- controls ----------
 $('playBtn').onclick = start;

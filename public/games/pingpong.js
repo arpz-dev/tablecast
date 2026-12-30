@@ -20,6 +20,8 @@ export default class PingPong {
     this.rally = 0; this.hitId = 0; this.lastHit = null;
     this.over = false; this.winner = null;
     this.botAim = { a: 0, b: 0 };
+    // players on motion controls must swing the phone to hit: the time of each side's last swing
+    this.time = 0; this.swing = { a: null, b: null };
     this.newPoint(1.6);
     this.msg = msg('pp.serve', { name: this.active(this.server).name });
   }
@@ -47,7 +49,7 @@ export default class PingPong {
     this.score[to]++;
     this.phoneDirty = true;
     const loser = to === 'a' ? 'b' : 'a';
-    this.msg = msg(why === 'out' ? 'pp.out' : 'pp.point', { name: this.active(to).name, other: this.active(loser).name, a: this.score.a, b: this.score.b });
+    this.msg = msg(why === 'out' ? 'pp.out' : why === 'noswing' ? 'pp.noSwing' : 'pp.point', { name: this.active(to).name, other: this.active(loser).name, a: this.score.a, b: this.score.b });
     const { a, b } = this.score;
     if ((a >= WIN || b >= WIN) && Math.abs(a - b) >= 2) {
       this.over = true; this.winner = to; this.phase = 'over';
@@ -60,8 +62,18 @@ export default class PingPong {
     this.phase = 'point'; this.timer = 1.4;
   }
 
+  // does this side need a real swing to hit? (a person playing with the phone's sensors)
+  swinger(side) { const p = this.active(side); return !p.bot && p.motion; }
+  // a swing made in the last half second (or now) counts; it is used up by the hit
+  takeSwing(side) {
+    const s = this.swing[side];
+    if (s && this.time - s.at < 0.5) { this.swing[side] = null; return s; }
+    return null;
+  }
+
   tick(dt) {
     if (this.over) return;
+    this.time += dt;
     // paddles chase their target with a top speed
     for (const side of ['a', 'b']) {
       const p = this.pad[side], who = this.active(side);
@@ -72,7 +84,10 @@ export default class PingPong {
     if (this.phase === 'point') { this.timer -= dt; if (this.timer <= 0) { this.newPoint(); this.msg = msg('pp.serve', { name: this.active(this.server).name }); } return; }
     if (this.phase === 'serve') {
       this.ball.x = this.pad[this.server].x;
-      this.timer -= dt; if (this.timer <= 0) this.serve();
+      this.timer -= dt;
+      // with motion controls you serve with a swing (or it goes by itself after a few seconds)
+      if (this.swinger(this.server)) { if (this.timer <= 0 && (this.takeSwing(this.server) || this.timer < -6)) this.serve(); }
+      else if (this.timer <= 0) this.serve();
       return;
     }
     const b = this.ball;
@@ -86,9 +101,15 @@ export default class PingPong {
       if (this.outShot) { this.outShot = false; return this.point(side, 'out'); }
       const p = this.pad[side], off = b.x - p.x;
       if (Math.abs(off) > TABLE.reach) { return this.point(hitter, 'miss'); }
+      // motion players must swing; a swing that arrives a moment late still counts while the ball is close
+      let sw = null;
+      if (this.swinger(side)) {
+        sw = this.takeSwing(side);
+        if (!sw) { if (b.z * d < TABLE.paddleZ + 0.32) continue; return this.point(hitter, 'noswing'); }
+      }
       // return it: the offset from the paddle centre steers it, moving the paddle adds a bit of slice
       this.rally++; this.hitId++; this.lastHit = side;
-      const speed = Math.min(5.2, 2.6 + this.rally * 0.12);
+      const speed = Math.min(sw ? 6 : 5.2, 2.6 + this.rally * 0.12 + (sw ? sw.p * 1.3 : 0));
       const flight = 2 * TABLE.paddleZ / speed;
       let target = b.x + off * 5.5 + clamp(p.v, -3, 3) * 0.08;
       // edge hits are risky
@@ -113,6 +134,8 @@ export default class PingPong {
   action(pid, m) {
     if (this.over) return;
     const p = this.sides.of(pid); if (!p) return;
+    if (m.a === 'mode') { p.motion = !!m.motion; return; }
+    if (m.a === 'swing') { if (this.active(p.side).id === pid) this.swing[p.side] = { at: this.time, p: clamp(+m.p || 0, 0, 1) }; return; }
     if (m.a === 'move' && Number.isFinite(m.x)) {
       // any player of the side can steer while it is their point; others are ignored
       if (this.active(p.side).id !== pid) return;
