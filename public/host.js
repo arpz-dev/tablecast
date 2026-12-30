@@ -1,5 +1,5 @@
 import { Engine } from './scenes/common.js';
-import { setupSettings, settingsButton, openSettings, settingsOpen } from './settings.js';
+import { setupSettings, settingsButton, settingsOpen } from './settings.js';
 import { av } from './avatars.js';
 import { VIEWS } from './scenes/index.js';
 import { cover } from './covers.js';
@@ -17,7 +17,7 @@ setLang(localStorage.getItem('tc-lang') || DEFAULT_LANG);
 // every game, grouped by category (one row each on the home screen), in catalogue order inside a row,
 // narrowed down by the filter bar: a category and/or a number of players
 const PLAYER_OPTS = [0, 1, 2, 3, 4, 5, 6, 8, 10];
-const filter = (() => { try { return { cat: 'all', n: 0, ...JSON.parse(localStorage.getItem('tc-filter')) }; } catch { return { cat: 'all', n: 0 }; } })();
+const filter = (() => { try { return { n: 0, ...JSON.parse(localStorage.getItem('tc-filter')), cat: 'all' }; } catch { return { cat: 'all', n: 0 }; } })();
 const catOf = k => lobby?.games?.[k]?.cat || 'board';
 const fits = (k, n = filter.n) => { const g = lobby?.games?.[k]; return !n || !g || (g.min <= n && n <= g.max); };
 const inCat = c => Object.keys(VIEWS).filter(k => catOf(k) === c && fits(k));
@@ -89,17 +89,11 @@ function updatePlayBtn() {
 
 // ---------- filter bar ----------
 function buildFilters() {
-  const all = Object.keys(VIEWS);
-  const count = c => all.filter(k => (c === 'all' || catOf(k) === c) && fits(k)).length;
-  const c = filter.cat;
-  $('fCats').innerHTML = `<span class="flabel">🗂 ${t('filter.cats')}</span><button class="fchip on" data-open="1">${c === 'all' ? t('filter.all') : t('cat.' + c)} <i>${count(c)}</i></button>` +
-    (c !== 'all' ? `<button class="fchip" data-cat="all" aria-label="${t('filter.all')}">✕</button>` : '');
   $('fPlayers').innerHTML = `<span class="flabel">👥 ${t('filter.players')}</span>` + PLAYER_OPTS.map(n =>
     `<button class="fchip ${filter.n === n ? 'on' : ''}" data-n="${n}">${n ? n : t('filter.any')}</button>`).join('');
 }
 $('filters').addEventListener('click', e => {
   const b = e.target.closest('.fchip'); if (!b) return;
-  if (b.dataset.open) return openSettings();
   if (b.dataset.cat) filter.cat = b.dataset.cat; else filter.n = +b.dataset.n;
   localStorage.setItem('tc-filter', JSON.stringify(filter));
   buildFilters(); buildCards(); focus = 0; highlightCard(false);
