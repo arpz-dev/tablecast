@@ -106,6 +106,9 @@ const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 export const makeCode = () => Array.from({ length: 4 }, () => CODE_LETTERS[Math.floor(Math.random() * CODE_LETTERS.length)]).join('');
 const uid = () => Math.random().toString(36).slice(2, 10);
+// a phone that reloads or loses signal for a moment keeps its place; after that it leaves the room,
+// and in the middle of a game a bot plays for it until it comes back
+const GRACE = 20000, BOT_AFTER = 25000;
 const send = (client, msg) => { try { client?.send(msg); } catch (e) { console.warn('send failed', e); } };
 
 export class Room {
@@ -120,6 +123,7 @@ export class Room {
     this.game = null;
     this.host = null;
     this.hostGoneAt = null;
+    this.sweeper = setInterval(() => this.sweep(), 3000);
   }
 
   // ---- saving and restoring the lobby (not the game in progress) ----
@@ -129,7 +133,7 @@ export class Room {
   }
   restore(s) {
     if (!s) return;
-    this.players = (s.players || []).map(p => ({ ...p, client: null }));
+    this.players = (s.players || []).map(p => ({ ...p, client: null, goneAt: Date.now() + GRACE })); // phones need a while to find the reloaded screen
     if (GAMES[s.selected]) this.selected = s.selected;
     this.fillBots = s.fillBots !== false;
     this.vip = s.vip || this.players[0]?.id || null;
@@ -156,7 +160,8 @@ export class Room {
       if (m.avatar) p.avatar = String(m.avatar).slice(0, 8);
     }
     if (p.client && p.client !== client) try { p.client.close?.(); } catch {}
-    p.client = client; client.room = this; client.pid = p.id;
+    p.client = client; p.goneAt = null; client.room = this; client.pid = p.id;
+    this.unbotify(p);
     send(client, { t: 'joined', pid: p.id, code: this.code });
     this.broadcastLobby();
     if (this.game) this.pushState();
@@ -165,7 +170,42 @@ export class Room {
   disconnect(client) {
     if (client.isHost) { if (this.host === client) { this.host = null; this.hostGoneAt = Date.now(); } return; }
     const p = this.players.find(x => x.client === client);
-    if (p) { p.client = null; this.broadcastLobby(); if (this.game) this.pushState(); }
+    if (p) { p.client = null; p.goneAt = Date.now(); this.broadcastLobby(); if (this.game) this.pushState(); }
+  }
+
+  // drop the phones that went away for good; in a game, hand their seat to a bot
+  sweep(now = Date.now()) {
+    let changed = false;
+    for (const p of [...this.players]) {
+      if (p.client || !p.goneAt) continue;
+      const away = now - p.goneAt;
+      if (this.game && !this.game.over) { if (away > BOT_AFTER && !p.botObjs) { this.botify(p); changed = true; } }
+      else if (away > GRACE) { this.remove(p); changed = true; }
+    }
+    if (changed) { this.broadcastLobby(); if (this.game) { this.pushState(); this.scheduleBots(); } }
+  }
+  remove(p) {
+    this.players = this.players.filter(x => x !== p);
+    if (this.vip === p.id) this.vip = this.players.find(x => x.client)?.id || this.players[0]?.id || null;
+  }
+  // games keep their own copies of the seats: find this player's and mark them as bots
+  botify(p) {
+    const objs = [], seen = new Set();
+    const visit = (v, depth) => {
+      if (!v || typeof v !== 'object' || seen.has(v) || depth > 3) return;
+      seen.add(v);
+      if (Array.isArray(v)) { if (v.length < 200) v.forEach(x => visit(x, depth + 1)); return; }
+      if (v.id === p.id && v.bot === false) { objs.push(v); return; }
+      if (depth < 3) for (const k of Object.keys(v)) visit(v[k], depth + 1);
+    };
+    for (const k of Object.keys(this.game)) visit(this.game[k], 1);
+    objs.forEach(o => { o.bot = true; });
+    p.botObjs = objs;
+  }
+  unbotify(p) {
+    if (!p.botObjs) return;
+    if (this.game && !this.game.over) p.botObjs.forEach(o => { o.bot = false; });
+    p.botObjs = null;
   }
 
   abandonedFor(now) {
@@ -197,10 +237,13 @@ export class Room {
         break;
       case 'leave': {
         const i = this.players.findIndex(x => x.id === client.pid);
-        if (i >= 0 && !this.game) {
-          this.players.splice(i, 1);
-          if (this.vip === client.pid) this.vip = this.players[0]?.id || null;
+        if (i >= 0) {
+          const p = this.players[i];
+          if (this.game && !this.game.over) this.botify(p);
+          this.remove(p);
+          if (p.client === client) p.client = null;
           this.broadcastLobby();
+          if (this.game) { this.pushState(); this.scheduleBots(); }
         }
         break;
       }
@@ -220,7 +263,7 @@ export class Room {
   lobbyInfo() {
     return {
       t: 'lobby', code: this.code, joinUrl: this.joinUrl, selected: this.selected, fillBots: this.fillBots, lang: this.lang,
-      players: this.players.map(p => ({ id: p.id, name: p.name, color: p.color, avatar: p.avatar, online: !!p.client, vip: p.id === this.vip })),
+      players: this.players.map(p => ({ id: p.id, name: p.name, color: p.color, avatar: p.avatar, online: !!p.client, bot: !!p.botObjs?.length, vip: p.id === this.vip })),
       playing: !!this.game, games: Object.fromEntries(Object.entries(GAMES).map(([k, g]) => [k, g.meta])),
     };
   }
@@ -234,7 +277,7 @@ export class Room {
 
   seats() {
     const G = GAMES[this.selected];
-    const seats = this.players.slice(0, G.meta.max).map(p => ({ id: p.id, name: p.name, color: p.color, avatar: p.avatar, bot: false }));
+    const seats = this.players.filter(p => p.client).slice(0, G.meta.max).map(p => ({ id: p.id, name: p.name, color: p.color, avatar: p.avatar, bot: false }));
     let target = Math.max(G.meta.min, seats.length);
     if (this.fillBots) target = Math.max(target, G.meta.botFill || G.meta.min);
     target = Math.min(target, G.meta.max);
@@ -248,8 +291,9 @@ export class Room {
   }
 
   startGame() {
-    if (!this.players.length) return;
+    if (!this.players.some(p => p.client)) return;
     clearInterval(this.ticker);
+    this.players.forEach(p => { p.botObjs = null; });
     const G = GAMES[this.selected];
     this.game = new G(this.seats(), { lang: this.lang });
     this.gameKey = this.selected;
@@ -302,8 +346,9 @@ export class Room {
   endGame() {
     clearTimeout(this.botTimer); clearInterval(this.ticker);
     this.game = null;
+    this.players.forEach(p => { p.botObjs = null; });
     this.broadcastLobby();
   }
 
-  close() { clearTimeout(this.botTimer); clearInterval(this.ticker); }
+  close() { clearTimeout(this.botTimer); clearInterval(this.ticker); clearInterval(this.sweeper); }
 }

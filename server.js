@@ -72,8 +72,11 @@ wss.on('connection', ws => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     try { await handle(client, m); } catch (e) { console.error(e); client.send({ t: 'error', msg: 'e.internal' }); }
   });
+  ws.alive = true; ws.on('pong', () => { ws.alive = true; });
   ws.on('close', () => client.room?.disconnect(client));
 });
+// a phone that vanished without closing its socket (no signal, battery) stops answering pings
+setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 10000);
 
 async function handle(client, m) {
   if (m.t === 'host') {

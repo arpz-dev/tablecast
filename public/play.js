@@ -301,3 +301,6 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // rejoin straight away if we were already in this room
 if (code && name && localStorage.getItem('tc-pid-' + code)) join();
+// closing the tab or the browser: tell the big screen right away instead of letting it wait for the silence
+addEventListener('pagehide', () => { if (!conn) return; conn.close(); conn = null; connOpen = false; });
+addEventListener('pageshow', e => { if (e.persisted && pid && !conn) join(); });

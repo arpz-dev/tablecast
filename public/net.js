@@ -73,6 +73,12 @@ function hostPeerToPeer(onMessage, onStatus, lang) {
   }
 
   // ---- direct route (WebRTC through PeerJS) ----
+  // a phone that is closed or loses signal does not always close the channel: phones ping, forget the silent ones
+  const direct = new Set();
+  setInterval(() => {
+    const now = Date.now();
+    for (const c of direct) if (c.pings && now - c.seen > 16000) { direct.delete(c); room?.disconnect(c); try { c.conn.close(); } catch {} }
+  }, 4000);
   async function start(code, attempt = 0) {
     await loadScript('vendor/qrcode-generator/qrcode.js');
     // if the PeerJS broker is slow or down, open the room anyway: phones will come through the relay
@@ -82,7 +88,14 @@ function hostPeerToPeer(onMessage, onStatus, lang) {
     peer.on('open', () => { clearTimeout(fallback); log('direct route ready'); createRoom(code); });
     peer.on('connection', conn => {
       const client = { via: 'direct', send: m => conn.open && conn.send(m), close: () => conn.close() };
-      conn.on('data', m => fromPhone(client, m));
+      direct.add(client); client.conn = conn;
+      conn.on('data', m => {
+        client.seen = Date.now();
+        if (m?.t === '_ping') { client.pings = true; return client.send({ t: '_pong' }); }
+        if (m?.t === '_bye') return conn.close();
+        fromPhone(client, m);
+      });
+      conn.on('close', () => direct.delete(client));
       conn.on('close', () => room?.disconnect(client));
       conn.on('error', () => room?.disconnect(client));
     });
@@ -193,7 +206,8 @@ function playerPeerToPeer(code, onOpen, onMessage, onClose, onError) {
   // ---- direct ----
   function tryDirect() {
     let conn = null, open = false;
-    const r = { via: 'direct', send: m => conn?.open && conn.send(m), close: () => conn?.close() };
+    let beat = null, lastPong = 0;
+    const r = { via: 'direct', send: m => conn?.open && conn.send(m), close: () => { clearInterval(beat); if (conn?.open) try { conn.send({ t: '_bye' }); } catch {} conn?.close(); } };
     attempts.push(r.close);
     const timer = setTimeout(() => !open && VIA !== 'direct' && tryRelay(), DIRECT_WAIT);
     const giveUp = setTimeout(() => !open && failed('direct'), 15000);
@@ -202,9 +216,18 @@ function playerPeerToPeer(code, onOpen, onMessage, onClose, onError) {
       const onPeerError = e => { if (e.type === 'peer-unavailable' && !open) { clearTimeout(giveUp); peer.off('error', onPeerError); failed('direct'); } };
       peer.on('error', onPeerError);
       conn = peer.connect(PEER_PREFIX + code, { serialization: 'json', reliable: true });
-      conn.on('open', () => { open = true; clearTimeout(timer); clearTimeout(giveUp); peer.off('error', onPeerError); use(r); });
-      conn.on('data', m => route === r && onMessage(m));
-      conn.on('close', () => { peer.off('error', onPeerError); dropped(r); });
+      conn.on('open', () => {
+        open = true; clearTimeout(timer); clearTimeout(giveUp); peer.off('error', onPeerError); use(r);
+        // keep telling the big screen we are here; no answer for a while means the link is dead
+        lastPong = Date.now();
+        beat = setInterval(() => {
+          if (Date.now() - lastPong > 16000) { clearInterval(beat); conn.close(); return dropped(r); }
+          r.send({ t: '_ping' });
+        }, 5000);
+        r.send({ t: '_ping' });
+      });
+      conn.on('data', m => { if (m?.t === '_pong') { lastPong = Date.now(); return; } route === r && onMessage(m); });
+      conn.on('close', () => { clearInterval(beat); peer.off('error', onPeerError); dropped(r); });
     }, () => { clearTimeout(timer); clearTimeout(giveUp); failed('direct'); });
   }
 

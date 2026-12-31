@@ -95,9 +95,9 @@ export default class Tapas {
     if (m.a === 'pick') return this.pickCard(p, m.i | 0);
     if (m.a === 'undo' && this.phase === 'pick' && p.pick != null) { p.pick = null; return; }
   }
-  botToAct() { return this.over ? null : this.phase === 'show' || this.players.every(q => q.pick != null) ? 'clock' : null; }
+  botToAct() { return this.over ? null : this.phase === 'show' || this.players.every(q => q.pick != null) || this.players.some(q => q.bot && q.pick == null && q.hand.length) ? 'clock' : null; }
   botDelay() { return this.phase === 'show' ? Math.max(30, this.until - Date.now()) : 600; }
-  botStep() { if (this.phase === 'show') this.deal(); else if (this.players.every(q => q.pick != null)) this.reveal(); }
+  botStep() { if (this.phase !== 'show') this.botPicks(); if (this.phase === 'show') this.deal(); else if (this.players.every(q => q.pick != null)) this.reveal(); }
   publicState() {
     return { players: this.players.map(p => ({ ...pub(p), score: p.score, last: p.last, flan: p.flan, cards: p.hand.length, picked: p.pick != null, played: p.played.map(x => x.k + (x.x3 ? '*' : '')) })),
       round: this.round, rounds: ROUNDS, phase: this.phase, revealId: this.revealId, over: this.over, winner: this.winner, msg: this.msg };
