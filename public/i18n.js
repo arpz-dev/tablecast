@@ -4,6 +4,7 @@
 
 import EXTRA from './text/index.js';
 import SETTINGS from './lang/settings.js';
+import NAMES from './lang/names.js';
 import ca from './lang/ca.js';
 import gl from './lang/gl.js';
 import eu from './lang/eu.js';
@@ -320,6 +321,8 @@ const D = {
 for (const [code, dict] of Object.entries(EXTRA)) Object.assign(D[code] ||= {}, dict);
 for (const [code, dict] of Object.entries({ ca, gl, eu, de, nl, pl, ro })) Object.assign(D[code] ||= {}, dict);
 for (const [code, dict] of Object.entries(SETTINGS)) Object.assign(D[code] ||= {}, dict);
+// last: the names each country really uses for its games
+for (const [code, dict] of Object.entries(NAMES)) Object.assign(D[code] ||= {}, dict);
 
 let lang = DEFAULT_LANG;
 const listeners = new Set();
