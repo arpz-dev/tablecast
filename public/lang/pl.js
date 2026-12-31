@@ -104,4 +104,12 @@ export default {
   'game.burro': 'Burro', 'desc.burro': 'Podajcie jednocześnie kartę w lewo. Cztery takie same? Krzyknij BURRO! Wszyscy klepią w stół; ostatnia ręka dostaje literę.',
   'game.simon': 'Echo', 'desc.simon': 'Duży ekran wyświetla sekwencję kolorów, a wszyscy powtarzają ją na telefonie. Co rundę jedno światło więcej. Kto zapamięta najwięcej?',
   'game.potato': 'Gorący ziemniak', 'desc.potato': 'Rozwiąż szybkie działanie, aby rzucić skwierczącego ziemniaka dalej, zanim wybuchnie. Lont jest tajny: stracisz dwa życia i odpadasz.',
+  'game.blocks': "Deszcz klocków", 'desc.blocks': "Spadają klocki z czterech kwadratów: przesuwaj je i obracaj na telefonie, żeby zapełniać całe rzędy. Każdy ma swoją studnię na telewizorze, a kto zrobi dwa rzędy lub więcej naraz, dorzuca innym szare rzędy od dołu. Kto dojdzie do góry, odpada.",
+  'game.tiles': "Remik z kamieniami", 'desc.tiles': "Kamienie od 1 do 13 w czterech kolorach i dwa jokery. Wykładaj grupy tej samej liczby i ciągi jednego koloru (za pierwszym razem co najmniej 30 punktów) i dokładaj do układów na stole. Wygrywa ten, kto pierwszy pozbędzie się kamieni.",
+  'game.shark': "Kłapiący rekin", 'desc.shark': "Po kolei każdy wciska jeden ząb rekina. Jeden z nich, tajny, sprawia, że paszcza się zatrzaskuje: ugryziony traci życie. Wygrywa ostatni, który nie stracił obu.",
+  'game.sneak': "Szachrujący szop", 'desc.sneak': "Zagraj kartę o jeden wyższą lub niższą od tej na stosie. I wolno oszukiwać! Pozbywaj się kart po kryjomu, ale strażnik ma kilka sekund, żeby cię przyłapać. Wygrywa ten, kto pierwszy nie ma kart.",
+  'game.estate': "Miasto na sprzedaż", 'desc.estate': "Rzuć kośćmi, okrążaj planszę i kupuj działki, na których stajesz. Kto stanie na twojej, płaci czynsz: podwójny z parą koloru i dużo większy z domami. Bankrut odpada.",
+  'game.tapas': "Runda tapas", 'desc.tapas': "Zatrzymaj jedną tapas z ręki, a resztę podaj w lewo; wszyscy odkrywają naraz. Krokiety, tortilla, patatas bravas, szynka, przekąski z aioli i flan: każda punktuje inaczej. Trzy rundy.",
+  'game.robots': "Złomboty", 'desc.robots': "Zbuduj robota z czterech działających części w różnych kolorach. Psuj roboty innych, naprawiaj i opancerzaj swojego, kradnij i wymieniaj części. Wygrywa ten, kto pierwszy skończy robota.",
+  'game.colors': "Kolorowy zawrót", 'desc.colors': "Zagraj kartę w tym samym kolorze lub z tym samym symbolem. Stop, Zmiana kierunku, +2, a czarne karty zmieniają kolor (+4 każe też dobrać cztery). Wygrywa ten, kto pierwszy pozbędzie się kart.",
 };

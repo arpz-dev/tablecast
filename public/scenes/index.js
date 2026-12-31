@@ -76,5 +76,13 @@ import cinquillo from './cinquillo.js';
 import burro from './burro.js';
 import simon from './simon.js';
 import potato from './potato.js';
+import blocks from './blocks.js';
+import tiles from './tiles.js';
+import shark from './shark.js';
+import sneak from './sneak.js';
+import estate from './estate.js';
+import tapas from './tapas.js';
+import robots from './robots.js';
+import colors from './colors.js';
 
-export const VIEWS = { parcheesi, domino, chess, goose, connect4, checkers, reversi, battleship, tictactoe, mancala, ur, senet, carrom, morris, gomoku, dots, tower, backgammon, go, nim, faces, sticks, cardhouse, blackjack, memory, hilo, market, eights, seven, hearts, poker, brisca, tute, escoba, cinquillo, burro, chinchon, yacht, pig, liar, snakes, farkle, shutbox, reflex, horses, rps, chinos, gobble, simon, potato, karaoke, bingo, sketch, blind, telephone, forehead, rounds, wheel, basta, secret, bluff, phrases, bowling, pool, pingpong, darts, penalty, hockey, hoops, golf, archery, bocce, marbles, frog, peg, codebreak, fifteen, mines };
+export const VIEWS = { parcheesi, domino, chess, goose, connect4, checkers, reversi, battleship, tictactoe, mancala, ur, senet, carrom, morris, gomoku, dots, tower, backgammon, go, nim, faces, sticks, cardhouse, blackjack, memory, hilo, market, eights, seven, hearts, poker, brisca, tute, escoba, cinquillo, burro, chinchon, yacht, pig, liar, snakes, farkle, shutbox, reflex, horses, rps, chinos, gobble, simon, potato, blocks, tiles, shark, sneak, estate, tapas, robots, colors, karaoke, bingo, sketch, blind, telephone, forehead, rounds, wheel, basta, secret, bluff, phrases, bowling, pool, pingpong, darts, penalty, hockey, hoops, golf, archery, bocce, marbles, frog, peg, codebreak, fifteen, mines };

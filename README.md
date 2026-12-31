@@ -8,7 +8,7 @@ Put tablerov on a TV, laptop or projector and the board appears in 3D. Players s
 
 ## Games
 
-78 games in seven categories, each with its own illustrated cover, from games played 4,500 years ago to modern party games and the classics of Spanish bars and playgrounds. The home screen shows only the games, as a grid of cards: filter them by category or by how many people are playing, scroll down (or use the arrow keys) to browse. Click a game (or press Enter) to open its sheet: the name, a short explanation, the 3D table behind it and the QR code on the side to join. ‹ › go to the previous or next game, Esc closes it.
+86 games in seven categories, each with its own illustrated cover, from games played 4,500 years ago to modern party games and the classics of Spanish bars and playgrounds. The home screen shows only the games, as a grid of cards: filter them by category or by how many people are playing, scroll down (or use the arrow keys) to browse. Click a game (or press Enter) to open its sheet: the name, a short explanation, the 3D table behind it and the QR code on the side to join. ‹ › go to the previous or next game, Esc closes it.
 
 **Board games**
 
@@ -38,6 +38,8 @@ Put tablerov on a TV, laptop or projector and the board appears in 3D. Players s
 | Face Detective | 2-10 | Two teams, 24 faces on two 3D boards. Ask yes/no questions to find the other team's secret person. |
 | Pick-up Sticks | 1-6 | Lift sticks out of the heap without moving the others. With motion controls, keep the phone still. |
 | House of Cards | 1-10 | Build a five-storey card castle together, one card per turn. Whoever knocks it down loses. |
+| Tile Rummy | 2-4 | 106 numbered tiles and two jokers: lay down groups and runs (30 points the first time), then add to the table. First with an empty rack wins. |
+| City for Sale | 2-6 | Roll round a board of 24 squares buying plots; rent doubles with the colour pair and grows with houses. Go broke and you're out. |
 
 **Card games**
 
@@ -48,6 +50,10 @@ Put tablerov on a TV, laptop or projector and the board appears in 3D. Players s
 | Higher or Lower | 1-10 | Everyone guesses at once whether the next card is higher or lower. 15 cards. |
 | Fruit Market | 2-8 | An original pick-and-pass game: everyone keeps one card at the same time and passes the rest. Apples, baskets, grape bunches, a watermelon race, bananas for variety, worms and the birds that eat them. 3 rounds. |
 | Crazy Eights | 2-8 | Follow the suit or the rank; eights are wild and change the suit. First out of cards wins. |
+| Sneaky Raccoon | 3-8 | Play one above or below the pile, or slip a card away in secret: the guard has a few seconds to point at the cheat. |
+| Tapas Round | 2-8 | Keep one tapa, pass the rest to the left, reveal together. Croquettes, omelette, bravas, ham, snacks with garlic sauce and flan score in different ways. Three rounds. |
+| Scrap Bots | 2-6 | Build a robot from four working parts of different colours; break, fix, armour, steal and swap parts. |
+| Colour Clash | 2-10 | Match the colour or the symbol; Skip, Reverse, +2 and black cards that change the colour (+4 too). |
 | Seven and a Half | 1-7 | The Spanish-deck classic against the bank: get close to 7½ without going over; face cards are worth ½. |
 | Hearts | 4 | Tricks for four (bots fill the table): avoid hearts and the queen of spades, or take them all to shoot the moon. Up to 50 points. |
 | Texas Hold'em | 2-10 | Poker with play chips: blinds that rise every 6 hands, side pots for all-ins, bots that bluff now and then. |
@@ -81,6 +87,8 @@ Put tablerov on a TV, laptop or projector and the board appears in 3D. Players s
 | Gobblers | 1-8 | Hungry monsters around a round arena. Tap (or jerk the phone) to lunge and swallow the balls rolling past. Most balls wins. |
 | Echo | 1-10 | Watch the coloured lights and repeat the sequence on your phone. One more light each round; miss and you are out. |
 | Hot Potato | 2-10 | Solve the quick sum on your phone to pass the potato on before it explodes. Two lives each. |
+| Snappy Shark | 2-10 | Press one of the shark's teeth in turn; the secret one makes it snap shut. Two lives each. |
+| Block Rain | 1-6 | Falling four-square pieces, one well per player on the TV; clearing two rows or more pushes grey rows up on the others. |
 
 **Words & drawing** (everyone plays at once, up to 10)
 

@@ -79,13 +79,21 @@ import Cinquillo from '../games/cinquillo.js';
 import Burro from '../games/burro.js';
 import Simon from '../games/simon.js';
 import Potato from '../games/potato.js';
+import Blocks from '../games/blocks.js';
+import Tiles from '../games/tiles.js';
+import Shark from '../games/shark.js';
+import Sneak from '../games/sneak.js';
+import Estate from '../games/estate.js';
+import Tapas from '../games/tapas.js';
+import Robots from '../games/robots.js';
+import Colors from '../games/colors.js';
 
 export const GAMES = {
   parcheesi: Parcheesi, domino: Domino, chess: Chess, goose: Goose, connect4: Connect4, checkers: Checkers, reversi: Reversi, battleship: Battleship, tictactoe: TicTacToe, mancala: Mancala,
   ur: Ur, senet: Senet, carrom: Carrom, morris: Morris, gomoku: Gomoku, dots: Dots, tower: Tower, backgammon: Backgammon, go: Go, nim: Nim, faces: Faces, sticks: Sticks, cardhouse: CardHouse,
   blackjack: Blackjack, memory: Memory, hilo: HiLo, market: Market, eights: Eights, seven: Seven, hearts: Hearts, poker: Poker, brisca: Brisca, tute: Tute, escoba: Escoba, cinquillo: Cinquillo, burro: Burro, chinchon: Chinchon,
   yacht: Yacht, pig: Pig, liar: Liar, snakes: Snakes, farkle: Farkle, shutbox: ShutBox,
-  reflex: Reflex, horses: Horses, rps: RPS, chinos: Chinos, gobble: Gobble, simon: Simon, potato: Potato, karaoke: Karaoke, bingo: Bingo,
+  reflex: Reflex, horses: Horses, rps: RPS, chinos: Chinos, gobble: Gobble, simon: Simon, potato: Potato, blocks: Blocks, tiles: Tiles, shark: Shark, sneak: Sneak, estate: Estate, tapas: Tapas, robots: Robots, colors: Colors, karaoke: Karaoke, bingo: Bingo,
   sketch: Sketch, blind: Blind, telephone: Telephone, forehead: Forehead, rounds: Rounds, wheel: Wheel, basta: Basta, secret: Secret, bluff: Bluff, phrases: Phrases,
   bowling: Bowling, pool: Pool, pingpong: PingPong, darts: Darts, penalty: Penalty, hockey: Hockey, hoops: Hoops, golf: Golf, archery: Archery, bocce: Bocce, marbles: Marbles, frog: Frog,
   peg: Peg, codebreak: CodeBreak, fifteen: Fifteen, mines: Mines,

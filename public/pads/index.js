@@ -71,5 +71,13 @@ import cinquillo from './cinquillo.js';
 import burro from './burro.js';
 import simon from './simon.js';
 import potato from './potato.js';
+import blocks from './blocks.js';
+import tiles from './tiles.js';
+import shark from './shark.js';
+import sneak from './sneak.js';
+import estate from './estate.js';
+import tapas from './tapas.js';
+import robots from './robots.js';
+import colors from './colors.js';
 
-export const PADS = { connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, peg, codebreak, fifteen, tictactoe, mancala, blackjack, memory, pig, reflex, horses, penalty, ur, morris, gomoku, dots, liar, hilo, snakes, hockey, hoops, mines, tower, backgammon, go, nim, farkle, shutbox, market, eights, seven: blackjack, hearts, golf, archery, bocce, rps, sketch, telephone, forehead, rounds, wheel, basta, secret, bluff, phrases, karaoke, bingo, faces, brisca, chinchon, poker, sticks, cardhouse, blind: sketch, marbles, carrom, frog, senet, escoba, tute, chinos, gobble, pool, cinquillo, burro, simon, potato };
+export const PADS = { connect4, checkers, reversi, battleship, yacht, bowling, pingpong, darts, peg, codebreak, fifteen, tictactoe, mancala, blackjack, memory, pig, reflex, horses, penalty, ur, morris, gomoku, dots, liar, hilo, snakes, hockey, hoops, mines, tower, backgammon, go, nim, farkle, shutbox, market, eights, seven: blackjack, hearts, golf, archery, bocce, rps, sketch, telephone, forehead, rounds, wheel, basta, secret, bluff, phrases, karaoke, bingo, faces, brisca, chinchon, poker, sticks, cardhouse, blind: sketch, marbles, carrom, frog, senet, escoba, tute, chinos, gobble, pool, cinquillo, burro, simon, potato, blocks, tiles, shark, sneak, estate, tapas, robots, colors };

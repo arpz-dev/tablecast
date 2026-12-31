@@ -104,4 +104,12 @@ export default {
   'game.burro': 'Burro', 'desc.burro': 'Pasade unha carta á esquerda, todos á vez. Catro iguais? Berra BURRO! Todos baten na mesa; a última man leva unha letra.',
   'game.simon': 'Eco de cores', 'desc.simon': 'A pantalla grande acende unha secuencia de cores e todos a repiten no móbil. Unha luz máis cada rolda. Quen lembra máis?',
   'game.potato': 'Pataca quente', 'desc.potato': 'Resolve unha suma rápida para pasar a pataca antes de que estoupe. A mecha é secreta: se perdes dúas vidas, quedas fóra.',
+  'game.blocks': "Chuvia de bloques", 'desc.blocks': "Caen pezas de catro cadrados: móveas e xíraas desde o móbil para completar filas. Cada un ten o seu pozo na tele e, se fas dúas filas ou máis á vez, aos demais sóbenlles filas grises. Quen chega arriba queda fóra.",
+  'game.tiles': "Rummy de fichas", 'desc.tiles': "Fichas do 1 ao 13 en catro cores e dous comodíns. Baixa tríos do mesmo número e escaleiras dunha cor (a primeira vez, 30 puntos ou máis) e engade fichas ás xogadas da mesa. Gaña quen quede sen fichas.",
+  'game.shark': "Quenlla ñam ñam", 'desc.shark': "Por quendas, cada un preme un dente da quenlla. Un deles, secreto, fai que peche a boca de golpe: quen é mordido perde unha vida. Gaña o último que non perdeu as dúas.",
+  'game.sneak': "Mapache trampulleiro", 'desc.sneak': "Bota unha carta xusto por riba ou por baixo da do monte. E pódense facer trampas! Agocha cartas ás escondidas, pero o vixiante ten uns segundos para pillarte. O primeiro sen cartas gaña.",
+  'game.estate': "Cidade en venda", 'desc.estate': "Tira os dados, dá voltas ao taboleiro e compra os soares nos que caes. Quen caia nos teus págache aluguer, o dobre coa parella de cor e moito máis con casas. Se te arruínas, fóra.",
+  'game.tapas': "De tapas", 'desc.tapas': "Escolle unha tapa da man e pasa o resto á esquerda; todos as amosades á vez. Croquetas, tortilla, bravas, xamón, pinchos con allada e flan: cada tapa puntúa á súa maneira. Tres roldas.",
+  'game.robots': "Robots chatarra", 'desc.robots': "Monta un robot con catro pezas de cores distintas que funcionen. Pon avarías nos robots dos demais, arranxa e blinda o teu, rouba e troca pezas. O primeiro co robot completo gaña.",
+  'game.colors': "Coloriños", 'desc.colors': "Bota carta da mesma cor ou o mesmo símbolo. Salta, cambio de sentido, +2, e as negras cambian a cor (a +4 ademais fai roubar catro). O primeiro que queda sen cartas gaña.",
 };

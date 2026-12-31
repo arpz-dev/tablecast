@@ -104,4 +104,12 @@ export default {
   'game.burro': 'Burro', 'desc.burro': 'Dați toți deodată o carte spre stânga. Patru la fel? Strigă BURRO! Toți bat în masă; ultima mână primește o literă.',
   'game.simon': 'Ecoul culorilor', 'desc.simon': 'Ecranul mare aprinde o secvență de culori și toți o repetă pe telefon. Încă o lumină în fiecare rundă. Cine ține minte cel mai mult?',
   'game.potato': 'Cartoful fierbinte', 'desc.potato': 'Rezolvă repede un calcul ca să arunci cartoful sfârâind mai departe înainte să explodeze. Fitilul e secret: pierzi două vieți și ieși.',
+  'game.blocks': "Ploaie de blocuri", 'desc.blocks': "Cad piese din patru pătrate: mută-le și rotește-le de pe telefon ca să umpli rânduri întregi. Fiecare are puțul lui pe televizor, iar cine face două rânduri sau mai multe deodată le urcă celorlalți rânduri gri. Cine ajunge sus iese.",
+  'game.tiles': "Remi cu piese", 'desc.tiles': "Piese de la 1 la 13 în patru culori și doi jokeri. Așază grupuri cu același număr și serii de aceeași culoare (prima dată cel puțin 30 de puncte) și adaugă piese la formațiile de pe masă. Câștigă cine rămâne primul fără piese.",
+  'game.shark': "Rechinul mușcător", 'desc.shark': "Pe rând, fiecare apasă un dinte al rechinului. Unul dintre ei, secret, îi închide gura brusc: cine e mușcat pierde o viață. Câștigă ultimul care nu le-a pierdut pe amândouă.",
+  'game.sneak': "Ratonul trișor", 'desc.sneak': "Pune o carte exact cu unu mai mare sau mai mică decât cea de pe teanc. Și ai voie să trișezi! Ascunde cărți pe furiș, dar paznicul are câteva secunde să te prindă. Câștigă primul fără cărți.",
+  'game.estate': "Oraș de vânzare", 'desc.estate': "Dă cu zarurile, mergi în jurul tablei și cumpără terenurile pe care ajungi. Cine ajunge pe ale tale îți plătește chirie: dublă cu perechea de culoare și mult mai mare cu case. Dacă dai faliment, ieși.",
+  'game.tapas': "Runda de tapas", 'desc.tapas': "Păstrează o tapa din mână și dă restul la stânga; toți arată deodată. Crochete, tortilla, patatas bravas, jamón, gustări cu aioli și flan: fiecare punctează altfel. Trei runde.",
+  'game.robots': "Roboți din fiare vechi", 'desc.robots': "Construiește un robot din patru piese funcționale de culori diferite. Strică roboții celorlalți, repară-l și blindează-l pe al tău, fură și schimbă piese. Câștigă primul cu robotul complet.",
+  'game.colors': "Ciocnirea culorilor", 'desc.colors': "Pune o carte de aceeași culoare sau cu același simbol. Stop, Inversare, +2, iar cărțile negre schimbă culoarea (+4 mai trage și patru). Câștigă primul fără cărți.",
 };

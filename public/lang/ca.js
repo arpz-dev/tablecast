@@ -104,4 +104,12 @@ export default {
   'game.burro': 'Burro', 'desc.burro': 'Passeu una carta a l’esquerra, tots alhora. Quatre iguals? Crida BURRO! Tothom pica la taula; l’última mà s’emporta una lletra.',
   'game.simon': 'Eco de colors', 'desc.simon': 'La pantalla gran encén una seqüència de colors i tothom la repeteix al mòbil. Una llum més cada ronda. Qui en recorda més?',
   'game.potato': 'Patata calenta', 'desc.potato': 'Resol una suma ràpida per passar la patata abans que esclati. La metxa és secreta: si perds dues vides, quedes fora.',
+  'game.blocks': "Pluja de blocs", 'desc.blocks': "Cauen peces de quatre quadrats: mou-les i gira-les des del mòbil per completar files. Cadascú té el seu pou a la tele i, si fas dues files o més de cop, als altres els pugen files grises. Qui arriba a dalt, queda fora.",
+  'game.tiles': "Rummy de fitxes", 'desc.tiles': "Fitxes de l’1 al 13 en quatre colors i dos comodins. Baixa grups del mateix número i escales d’un color (la primera vegada, 30 punts o més) i afegeix fitxes a les jugades de la taula. Guanya qui es queda sense fitxes.",
+  'game.shark': "Tauró nyam nyam", 'desc.shark': "Per torns, cadascú prem una dent del tauró. Una d’elles, secreta, li fa tancar la boca de cop: qui és mossegat perd una vida. Guanya l’últim que no les ha perdut totes dues.",
+  'game.sneak': "Ós rentador trampós", 'desc.sneak': "Tira una carta just per sobre o per sota de la de la pila. I es poden fer trampes! Amaga cartes d’amagat, però el vigilant té uns segons per enxampar-te. El primer sense cartes guanya.",
+  'game.estate': "Ciutat en venda", 'desc.estate': "Tira els daus, fes voltes al tauler i compra els solars on caus. Qui caigui als teus et paga lloguer, el doble amb la parella de color i molt més amb cases. Si t’arruïnes, fora.",
+  'game.tapas': "De tapes", 'desc.tapas': "Tria una tapa de la mà i passa la resta a l’esquerra; tothom les ensenya alhora. Croquetes, truita, braves, pernil, pinxos amb allioli i flam: cada tapa puntua a la seva manera. Tres rondes.",
+  'game.robots': "Robots ferralla", 'desc.robots': "Munta un robot amb quatre peces de colors diferents que funcionin. Posa avaries als robots dels altres, arregla i blinda el teu, roba i intercanvia peces. El primer amb el robot complet guanya.",
+  'game.colors': "Colorins", 'desc.colors': "Tira carta del mateix color o el mateix símbol. Salta, canvi de sentit, +2, i les negres canvien el color (la +4 a més fa robar-ne quatre). El primer que es queda sense cartes guanya.",
 };

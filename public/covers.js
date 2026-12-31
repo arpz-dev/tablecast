@@ -84,6 +84,37 @@ const stick = (x1, y1, x2, y2, c, w = 5) => `<line x1="${x1}" y1="${y1}" x2="${x
 
 // ---- the covers ----
 const C = {
+  blocks: () => [bg('#0f172a', '#312e81', 'grid', 'rgba(255,255,255,.06)'),
+    `<rect x="96" y="6" width="128" height="160" rx="8" fill="#020617" stroke="#e5484d" stroke-width="4" ${shadow}/>`,
+    ...[[0, 6, '#22d3ee'], [1, 6, '#22d3ee'], [2, 6, '#22d3ee'], [3, 6, '#22d3ee'], [4, 6, '#a855f7'], [5, 6, '#a855f7'], [6, 6, '#a855f7'], [0, 5, '#22c55e'], [1, 5, '#22c55e'], [5, 5, '#a855f7'], [6, 5, '#f97316'], [7, 6, '#f97316'], [7, 5, '#f97316'], [7, 4, '#f97316'], [0, 4, '#ef4444'], [1, 4, '#ef4444'], [3, 1, '#facc15'], [4, 1, '#facc15'], [3, 2, '#facc15'], [4, 2, '#facc15']]
+      .map(([x, y, c]) => `<rect x="${102 + x * 15}" y="${30 + y * 18}" width="14" height="16" rx="3" fill="${c}"/><rect x="${104 + x * 15}" y="${32 + y * 18}" width="10" height="4" rx="2" fill="rgba(255,255,255,.35)"/>`),
+    `<path d="M160 52 v20 m-8 -8 l8 8 l8 -8" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>`],
+  tiles: () => [bg('#1e3a5f', '#0b1a2e', 'dots', 'rgba(255,255,255,.07)'),
+    `<rect x="40" y="118" width="240" height="22" rx="6" fill="#6b4423" ${shadow}/>`,
+    ...[[7, '#d62839'], [7, '#1d6fe0'], [7, '#1b1b22']].map(([n, c], k) => tile(110 + k * 36, 60, 34, n, '#fffaf0', c, -4 + k * 2)),
+    ...[[10, '#e08a00'], [11, '#e08a00'], ['☺', '#d62839'], [13, '#e08a00']].map(([n, c], k) => tile(92 + k * 40, 104, 36, n, '#fffaf0', c))],
+  shark: () => [bg('#0ea5e9', '#0c4a6e', 'waves', 'rgba(255,255,255,.1)'),
+    `<g ${shadow}><path d="M40 110 Q60 30 160 26 Q260 30 280 110 Z" fill="#3b82c4"/><path d="M60 112 Q160 160 260 112 Z" fill="#f1f5f9"/><path d="M72 108 Q160 78 248 108 Q160 140 72 108Z" fill="#e2475d"/></g>`,
+    ...Array.from({ length: 9 }, (_, i) => { const x = 88 + i * 18, y = 112 - Math.sin((i / 8) * Math.PI) * 12; return `<path d="M${x - 7} ${y} L${x} ${y - 16} L${x + 7} ${y}Z" fill="${i === 5 ? '#fde047' : '#fff'}"/>`; }),
+    `<circle cx="118" cy="56" r="9" fill="#fff"/><circle cx="120" cy="56" r="4.5" fill="#111"/><circle cx="202" cy="56" r="9" fill="#fff"/><circle cx="200" cy="56" r="4.5" fill="#111"/>`, emo(258, 40, '👆', 34)],
+  sneak: () => [bg('#4c1d95', '#1e1b4b', 'stars', 'rgba(255,255,255,.06)'),
+    ...[3, 4, 5].map((n, k) => rot(112 + k * 34, 92, -18 + k * 18, `<g ${shadow}><rect x="-24" y="-34" width="48" height="68" rx="8" fill="#fcd34d"/>${txt(0, -4, n, 28, '#3b2412')}</g>`)),
+    emo(232, 60, '🦝', 64), emo(70, 54, '👮', 40), rot(250, 120, 30, `<g ${shadow}><rect x="-14" y="-20" width="28" height="40" rx="5" fill="#fcd34d" opacity=".7"/></g>`)],
+  estate: () => [bg('#14532d', '#052e16', 'grid', 'rgba(255,255,255,.05)'),
+    `<g ${shadow}><rect x="60" y="14" width="200" height="140" rx="6" fill="#e9f5ec"/></g><rect x="88" y="34" width="144" height="100" fill="#123a2a"/>`,
+    ...['#8b5a2b', '#38bdf8', '#e879f9', '#f97316', '#ef4444', '#facc15', '#22c55e', '#2563eb'].map((c, k) => `<rect x="${92 + k * 18}" y="18" width="16" height="10" fill="${c}"/>`),
+    `<rect x="132" y="58" width="22" height="22" fill="#16a34a"/><path d="M128 60 L143 46 L158 60Z" fill="#15803d"/><rect x="166" y="64" width="18" height="16" fill="#16a34a"/><path d="M163 66 L175 55 L187 66Z" fill="#15803d"/>`,
+    die(108, 108, 4, -12, 26), die(212, 104, 3, 14, 26), txt(160, 112, '$', 22, '#facc15')],
+  tapas: () => [bg('#9a3412', '#431407', 'diamonds', 'rgba(255,255,255,.07)'),
+    ...[['🧆', -20], ['🍳', -8], ['🍟', 4], ['🍮', 16]].map(([e, d], k) => rot(82 + k * 52, 86, d, `<g ${shadow}><rect x="-26" y="-38" width="52" height="76" rx="8" fill="#fff7ed" stroke="${['#b45309', '#facc15', '#ef4444', '#f59e0b'][k]}" stroke-width="5"/>${emo(0, 0, e, 30)}</g>`)),
+    emo(270, 40, '🫒', 26), emo(50, 140, '🐙', 26)],
+  robots: () => [bg('#111827', '#374151', 'bricks', 'rgba(255,255,255,.05)'),
+    `<g ${shadow}><rect x="132" y="30" width="56" height="40" rx="10" fill="#ef4444"/><circle cx="148" cy="48" r="6" fill="#fff"/><circle cx="172" cy="48" r="6" fill="#fff"/><rect x="124" y="74" width="72" height="52" rx="10" fill="#3b82f6"/>
+      <rect x="104" y="80" width="16" height="40" rx="8" fill="#22c55e"/><rect x="200" y="80" width="16" height="40" rx="8" fill="#22c55e" opacity=".35"/><circle cx="138" cy="138" r="14" fill="#facc15"/><circle cx="182" cy="138" r="14" fill="#facc15"/></g>`,
+    `<line x1="160" y1="30" x2="160" y2="14" stroke="#e879f9" stroke-width="4"/><circle cx="160" cy="12" r="6" fill="#e879f9"/>`, emo(240, 60, '⚡', 34), emo(76, 50, '🔧', 30)],
+  colors: () => [bg('#e5484d', '#2f7bff', 'confetti', 'rgba(255,255,255,.15)', 40),
+    ...[['#e5484d', '7', -24], ['#f5c518', '+2', -8], ['#2fb36b', '⇄', 8], ['#16161c', '✦', 24]].map(([c, v, d], k) => rot(100 + k * 40, 88, d, `<g ${shadow}><rect x="-28" y="-42" width="56" height="84" rx="8" fill="#fff"/><rect x="-24" y="-38" width="48" height="76" rx="6" fill="${c}"/><ellipse rx="18" ry="28" fill="#fff" transform="rotate(-20)"/>${txt(0, 1, v, 20, c === '#16161c' ? '#e5484d' : c)}</g>`))],
+
   parcheesi: () => [bg('#ff4d4d', '#ffb21e', 'checks', 'rgba(255,255,255,.10)'),
     rot(160, 78, 45, `<g ${shadow}><rect x="-52" y="-52" width="104" height="104" rx="8" fill="#fffaf0"/><rect x="-52" y="-52" width="46" height="46" rx="6" fill="#e11d2a"/><rect x="6" y="-52" width="46" height="46" rx="6" fill="#1d4ed8"/><rect x="-52" y="6" width="46" height="46" rx="6" fill="#16a34a"/><rect x="6" y="6" width="46" height="46" rx="6" fill="#f7c600"/><circle r="10" fill="#fff" stroke="#ddd"/></g>`),
     pawn(70, 120, 1.3, '#e11d2a'), pawn(250, 118, 1.3, '#1d4ed8'), die(226, 50, 5, 18, 34)],

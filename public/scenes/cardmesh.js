@@ -19,12 +19,13 @@ function backTexture() {
     g.fillStyle = '#db2777'; g.beginPath(); g.arc(w / 2, h / 2, 12, 0, Math.PI * 2); g.fill();
   });
 }
-// face(text, color) or a French card { r, s }
+// face(text, color) or a French card { r, s }; the newer games pass { key, paint(g, w, h) } to draw their own face
 function faceTexture(card) {
   return canvasTex(256, 360, (g, w, h) => {
     g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#ddd6c8'; g.lineWidth = 4; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 16); g.stroke();
     g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (card.paint) { card.paint(g, w, h); return; }
     if (card.sym) { g.font = '150px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; g.fillText(card.sym, w / 2, h / 2 + 8); return; }
     if (card.es) {
       // Spanish deck: the suit's colour as a frame, the number in the corners, the suit (and the figure) in the middle
@@ -45,7 +46,7 @@ function faceTexture(card) {
     g.fillText(card.r > 10 ? rank : suit, w / 2, h / 2 + 6);
   });
 }
-const keyOf = c => c.sym || `${c.es ? 'es' : ''}${c.r}${c.s}`;
+const keyOf = c => c.key || c.sym || `${c.es ? 'es' : ''}${c.r}${c.s}`;
 function faceMat(card) {
   const k = keyOf(card);
   if (!faces.has(k)) { const m = new THREE.MeshStandardMaterial({ map: faceTexture(card), roughness: 0.5 }); m.userData.shared = true; faces.set(k, m); }
